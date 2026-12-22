@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import { useFetch } from '../../hooks/useFetch';
 import { resolveMediaUrl } from '../../services/api';
+import { usePageContent } from '../../context/PageContentContext';
 import { TechMarquee } from '../../components/common/TechMarquee';
 import { Hero3DCanvas } from '../../components/engineering/Hero3DCanvas';
 import { LoadPathSimulator } from '../../components/engineering/LoadPathSimulator';
@@ -48,6 +49,12 @@ import lemmaFourImg from '../../assets/lemma-four.jpg';
 export const Home = () => {
   const navigate = useNavigate();
   const [activeBrotherIndex, setActiveBrotherIndex] = useState(0);
+  const { section } = usePageContent('home');
+  const heroCms = section('hero');
+  const disciplinesCms = section('disciplines');
+  const brotherhoodBarCms = section('brotherhoodBar');
+  const featuredCms = section('featuredProjects');
+  const ctaCms = section('ctaBanner');
 
   const brotherhoodMembers = [
     {
@@ -131,21 +138,22 @@ export const Home = () => {
     }
   ];
 
-  const rotatingDisciplines = [
+  const rotatingDisciplines = (heroCms.rotatingList || '')
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean);
+  const safeRotatingDisciplines = rotatingDisciplines.length > 0 ? rotatingDisciplines : [
     'ASTU 5th Year Civil Engineering',
-    'Reinforced Concrete & Shear Walls',
-    'Practical Construction & Site Supervision',
-    'Highway Alignment & ERA Standards',
-    'B.Sc. Graduation Capstone Defense'
+    'Reinforced Concrete & Shear Walls'
   ];
   const [disciplineIndex, setDisciplineIndex] = useState(0);
 
   useEffect(() => {
     const timer = setInterval(() => {
-      setDisciplineIndex((prev) => (prev + 1) % rotatingDisciplines.length);
+      setDisciplineIndex((prev) => (prev + 1) % safeRotatingDisciplines.length);
     }, 3200);
     return () => clearInterval(timer);
-  }, []);
+  }, [safeRotatingDisciplines.length]);
 
   const { data: settingsData } = useFetch('/settings', {
     settings: {
@@ -167,40 +175,11 @@ export const Home = () => {
 
   const settings = settingsData?.settings || settingsData || {};
 
-  const coreDisciplines = [
-    {
-      icon: Building2,
-      tag: 'EBCS EN 1992',
-      title: 'Multi-Story RC Structural Design',
-      desc: 'Dual-core shear walls, moment frames, and high-ductility seismic detailing compliant with EBCS EN 1992 and Eurocode 2.',
-      spec1: '3D ETABS dynamic response spectrum',
-      spec2: 'Ductility Class High (DCH) joint pass'
-    },
-    {
-      icon: Activity,
-      tag: 'ERA 2024 Standards',
-      title: 'Highway Alignment & Geometric Corridors',
-      desc: 'Route layout, horizontal/vertical curvature design, and mass-haul cut-and-fill optimization adhering strictly to ERA manuals.',
-      spec1: 'Civil 3D corridor & profile geometry',
-      spec2: 'Hydraulic culvert sizing & earthwork balance'
-    },
-    {
-      icon: ShieldCheck,
-      tag: 'EBCS 7 / ASTM',
-      title: 'Geotechnical & Soil Stabilization',
-      desc: 'Borehole log evaluation, direct shear parameters, and foundation mitigation on Rift Valley expansive black cotton soils.',
-      spec1: 'Deep caisson socketing in volcanic bedrock',
-      spec2: 'Chemical lime stabilization & swelling control'
-    },
-    {
-      icon: HardHat,
-      tag: 'OCC Site Practice',
-      title: 'Field Supervision & Concrete Quality Control',
-      desc: 'Practical site engineering during OCC internships: Total Station topography, slump tests, cube compressive testing, and BBS scheduling.',
-      spec1: 'Rebar placement verification & BBS audits',
-      spec2: 'Field Density Testing (FDT) compaction'
-    }
-  ];
+  const disciplineIconCycle = [Building2, Activity, ShieldCheck, HardHat];
+  const coreDisciplines = (disciplinesCms.items || []).map((item, idx) => ({
+    ...item,
+    icon: disciplineIconCycle[idx % disciplineIconCycle.length]
+  }));
 
   const defaultFeaturedProjects = [
     {
@@ -339,7 +318,7 @@ export const Home = () => {
               <MountReveal delay={0.03}>
                 <div className="inline-flex items-center gap-2 py-1 text-xs font-mono font-bold text-[#D3AE36] pointer-events-auto">
                   <span className="w-2 h-2 rounded-full bg-[#D3AE36] animate-pulse" />
-                  <span>ASTU SoCEA Civil Engineering · Class of 2026</span>
+                  <span>{heroCms.eyebrow}</span>
                 </div>
               </MountReveal>
 
@@ -351,11 +330,10 @@ export const Home = () => {
               >
                 <h1 className="font-extrabold text-3xl sm:text-4xl md:text-[2.6rem] xl:text-[2.9rem] tracking-tight leading-tight text-[#1E2025] dark:text-[#F8F9FA]">
                   <span className="block">
-                    {settings.heroHeadlineLine1 || 'Engineering Ethiopia.'}
+                    {heroCms.headlineLine1 || settings.heroHeadlineLine1 || 'Engineering Ethiopia.'}
                   </span>
                   <span className="text-[#D3AE36] block">
-                    {settings.heroHeadlineAccent ? `${settings.heroHeadlineAccent} ` : 'ASTU '}
-                    {settings.heroHeadlineLine2 || 'Civil 5th Year.'}
+                    {heroCms.headlineLine2 || 'ASTU Civil 5th Year.'}
                   </span>
                 </h1>
               </motion.div>
@@ -369,15 +347,15 @@ export const Home = () => {
                 <div className="flex items-center gap-2">
                   <span className="w-1.5 h-1.5 rounded-full bg-[#D3AE36]" />
                   <span className="text-xs font-mono uppercase tracking-wider text-[#1E2025]/80 dark:text-[#F8F9FA]/80 font-bold">
-                    ASTU SoCEA · Class of 2026 Brotherhood
+                    {heroCms.cohortBadge}
                   </span>
                   <span className="text-xs font-mono text-[#D3AE36] font-bold">
-                    · 5th-Year Capstone
+                    {heroCms.cohortSubBadge}
                   </span>
                 </div>
 
                 <p className="text-[#1E2025]/90 dark:text-[#F8F9FA]/90 font-medium text-sm sm:text-base leading-relaxed text-left">
-                  Final-year Civil Engineering team at <strong className="text-[#D3AE36] font-bold">Adama Science and Technology University (ASTU)</strong>. Graduating together as brothers, we combine ETABS and Civil 3D design with practical site construction, concrete quality control, and field surveying across Ethiopia.
+                  {heroCms.bioText}
                 </p>
 
                 {/* Rotating Focus Tag */}
@@ -385,14 +363,14 @@ export const Home = () => {
                   <span className="font-semibold text-[#1E2025]/60 dark:text-[#F8F9FA]/60 uppercase tracking-wider text-[10px]">Active Focus:</span>
                   <AnimatePresence mode="wait">
                     <motion.span
-                      key={disciplineIndex}
+                      key={disciplineIndex % safeRotatingDisciplines.length}
                       initial={{ opacity: 0, y: 8 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -8 }}
                       transition={{ duration: 0.25 }}
                       className="font-bold text-[#D3AE36] underline decoration-[#D3AE36] decoration-2 underline-offset-4 inline-block"
                     >
-                      {rotatingDisciplines[disciplineIndex]}
+                      {safeRotatingDisciplines[disciplineIndex % safeRotatingDisciplines.length]}
                     </motion.span>
                   </AnimatePresence>
                 </div>
@@ -409,7 +387,7 @@ export const Home = () => {
                   onClick={() => navigate('/projects')}
                   className="relative overflow-hidden rounded-full bg-[#D3AE36] hover:bg-[#C29F2F] active:scale-95 text-[#12151C] px-6 sm:px-7 py-3 sm:py-3.5 font-bold text-xs tracking-widest uppercase transition-all flex items-center gap-2 group cursor-pointer shrink-0 shadow-md hover:shadow-lg border-none"
                 >
-                  <span className="relative z-10">EXPLORE PROJECTS</span>
+                  <span className="relative z-10">{heroCms.primaryCta}</span>
                   <ArrowRight size={15} className="group-hover:translate-x-1 transition-transform shrink-0 relative z-10" />
                 </button>
 
@@ -417,7 +395,7 @@ export const Home = () => {
                   onClick={() => setIsVideoModalOpen(true)}
                   className="rounded-full text-[#1E2025] dark:text-[#F8F9FA] hover:text-[#D3AE36] dark:hover:text-[#D3AE36] active:scale-95 px-5 sm:px-6 py-3 sm:py-3.5 font-bold text-xs tracking-widest uppercase transition-all flex items-center gap-2 cursor-pointer shrink-0 border-none"
                 >
-                  <span>WATCH SHOWREEL</span>
+                  <span>{heroCms.secondaryCta}</span>
                   <Play size={12} className="fill-[#D3AE36] text-[#D3AE36] shrink-0" />
                 </button>
               </motion.div>
@@ -438,8 +416,8 @@ export const Home = () => {
                   <span className="block text-[10px] sm:text-[11px] uppercase font-mono tracking-wider text-[#1E2025]/60 dark:text-[#F8F9FA]/60 font-semibold mt-1">Capstone Works</span>
                 </ScrollListItem>
                 <ScrollListItem>
-                  <span className="block text-2xl sm:text-3xl font-black text-[#D3AE36] font-mono leading-none">100%</span>
-                  <span className="block text-[10px] sm:text-[11px] uppercase font-mono tracking-wider text-[#1E2025]/60 dark:text-[#F8F9FA]/60 font-semibold mt-1">Defense Ready</span>
+                  <span className="block text-2xl sm:text-3xl font-black text-[#D3AE36] font-mono leading-none">{heroCms.kpi3Value}</span>
+                  <span className="block text-[10px] sm:text-[11px] uppercase font-mono tracking-wider text-[#1E2025]/60 dark:text-[#F8F9FA]/60 font-semibold mt-1">{heroCms.kpi3Label}</span>
                 </ScrollListItem>
               </ScrollListGroup>
 
@@ -566,17 +544,17 @@ export const Home = () => {
             <ScrollReveal variant="fade">
               <div className="inline-flex items-center gap-2 px-3 py-1 text-xs font-mono text-[#D3AE36] mb-3 font-semibold">
                 <span className="w-2 h-2 rounded-full bg-[#D3AE36] animate-pulse" />
-                Core Disciplines &amp; Academic Synergy
+                {disciplinesCms.eyebrow}
               </div>
             </ScrollReveal>
             <ScrollTextMask showRule ruleAlign="center">
               <h2 className="text-3xl md:text-5xl font-extrabold text-[#1E2025] tracking-tight mb-4 dark:text-[#F8F9FA]">
-                Design Rigor. <span className="text-[#D3AE36]">Site Execution.</span>
+                {disciplinesCms.titlePrefix} <span className="text-[#D3AE36]">{disciplinesCms.titleAccent}</span>
               </h2>
             </ScrollTextMask>
             <ScrollReveal variant="rise" delay={0.12}>
               <p className="text-[#1E2025]/85 dark:text-[#F8F9FA]/85 text-sm md:text-base leading-relaxed mt-4">
-                <KineticWords text="At ASTU, we bridge finite element theoretical modeling with real construction practice — turning complex codes into durable, buildable physical assets." />
+                <KineticWords text={disciplinesCms.subtitle} />
               </p>
             </ScrollReveal>
           </div>
@@ -673,10 +651,10 @@ export const Home = () => {
                 <div className="flex items-center justify-between pb-2 text-xs font-mono">
                   <div className="flex items-center gap-2 text-[#D3AE36] font-bold">
                     <Users size={14} />
-                    <span>ASTU SoCEA Civil Engineering Brotherhood · Class of 2026</span>
+                    <span>{brotherhoodBarCms.barLabel}</span>
                   </div>
                   <Link to="/about" className="text-xs font-bold text-[#D3AE36] hover:underline flex items-center gap-1">
-                    <span>Full Cohort</span> <ChevronRight size={13} />
+                    <span>{brotherhoodBarCms.linkLabel}</span> <ChevronRight size={13} />
                   </Link>
                 </div>
 
@@ -728,17 +706,17 @@ export const Home = () => {
               <ScrollReveal variant="fade">
                 <div className="inline-flex items-center gap-2 px-3 py-1 text-xs font-mono text-[#D3AE36] mb-3 font-semibold">
                   <span className="w-2 h-2 rounded-full bg-[#D3AE36] animate-pulse" />
-                  Featured B.Sc. Capstone Works
+                  {featuredCms.eyebrow}
                 </div>
               </ScrollReveal>
               <ScrollTextMask showRule ruleAlign="left">
                 <h2 className="text-3xl md:text-5xl font-extrabold text-[#1E2025] tracking-tight dark:text-[#F8F9FA]">
-                  Selected Milestone <span className="text-[#D3AE36]">Projects.</span>
+                  {featuredCms.titlePrefix} <span className="text-[#D3AE36]">{featuredCms.titleAccent}</span>
                 </h2>
               </ScrollTextMask>
               <ScrollReveal variant="rise" delay={0.12}>
                 <p className="text-[#1E2025]/85 dark:text-[#F8F9FA]/85 text-sm md:text-base mt-3 max-w-2xl leading-relaxed">
-                  Engineering multi-story RC frames, prestressed bridges, and expansive clay mat footings designed to Ethiopian Building Code Standards (EBCS) &amp; ERA Manuals.
+                  {featuredCms.subtitle}
                 </p>
               </ScrollReveal>
             </div>
@@ -748,7 +726,7 @@ export const Home = () => {
                 to="/projects" 
                 className="rounded-full bg-black/[0.04] dark:bg-white/[0.06] px-6 py-3 text-xs font-mono font-bold uppercase tracking-wider text-[#1E2025] dark:text-[#F8F9FA] hover:text-[#D3AE36] transition-all flex items-center gap-2 shrink-0 self-start md:self-auto"
               >
-                <span>View All 25+ Works</span>
+                <span>{featuredCms.viewAllLabel}</span>
                 <ArrowUpRight size={14} className="text-[#D3AE36]" />
               </Link>
             </ScrollReveal>
@@ -862,13 +840,13 @@ export const Home = () => {
               <div className="space-y-3 max-w-2xl">
                 <div className="inline-flex items-center gap-2 px-3 py-1 text-xs font-mono text-[#D3AE36] font-semibold bg-[#D3AE36]/10 rounded-full w-max">
                   <span className="w-2 h-2 rounded-full bg-[#D3AE36] animate-pulse" />
-                  Direct Consultation &amp; Graduate Recruitment
+                  {ctaCms.badge}
                 </div>
                 <h3 className="text-2xl sm:text-3xl font-extrabold text-[#1E2025] dark:text-[#F8F9FA] tracking-tight">
-                  Have an Infrastructure Project or Graduate Role in Mind?
+                  {ctaCms.headline}
                 </h3>
                 <p className="text-xs sm:text-sm text-[#1E2025]/80 dark:text-[#F8F9FA]/80 leading-relaxed">
-                  Connect directly with Lemma Amensisa &amp; ASTU SoCEA Civil Engineering Team. Available for graduate structural roles, B.Sc. capstone collaborations, and site supervision across Ethiopia.
+                  {ctaCms.description}
                 </p>
               </div>
 
@@ -879,7 +857,7 @@ export const Home = () => {
                   className="rounded-full bg-[#D3AE36] hover:bg-[#C29F2F] text-[#12151C] px-6 sm:px-7 py-3.5 font-bold text-xs font-mono uppercase tracking-wider transition-all flex items-center gap-2 shadow-sm active:scale-95 cursor-pointer"
                 >
                   <Phone size={14} />
-                  <span>Call +251 934 830 919</span>
+                  <span>{ctaCms.phoneLabel}</span>
                 </a>
                 
                 <Link
@@ -887,7 +865,7 @@ export const Home = () => {
                   className="rounded-full bg-black/[0.04] dark:bg-white/[0.06] text-[#1E2025] dark:text-[#F8F9FA] hover:text-[#D3AE36] px-6 py-3.5 font-bold text-xs font-mono uppercase tracking-wider transition-all flex items-center gap-2 active:scale-95"
                 >
                   <Mail size={14} className="text-[#D3AE36]" />
-                  <span>Send Inquiry</span>
+                  <span>{ctaCms.inquiryLabel}</span>
                 </Link>
               </div>
 

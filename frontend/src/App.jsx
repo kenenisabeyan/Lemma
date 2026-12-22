@@ -3,6 +3,7 @@ import { Routes, Route, useLocation, Navigate } from 'react-router-dom';
 import { motion, MotionConfig } from 'framer-motion';
 import { AuthProvider } from './context/AuthProvider';
 import { ThemeProvider } from './context/ThemeContext';
+import { PageContentProvider } from './context/PageContentContext';
 import { useAuth } from './hooks/useAuth';
 import api from './services/api';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
@@ -37,6 +38,7 @@ import { ManageInquiries } from './pages/admin/ManageInquiries';
 import { ManageMedia } from './pages/admin/ManageMedia';
 import { ManageResources } from './pages/admin/ManageResources';
 import { ManageFaqs } from './pages/admin/ManageFaqs';
+import { ManagePageContents } from './pages/admin/ManagePageContents';
 import { Settings } from './pages/admin/Settings';
 
 // Scroll to Top, Hash Anchor & Page Title Manager
@@ -66,13 +68,16 @@ const ScrollToTop = () => {
       '/admin/media': 'Manage Media | Lemma - CIVIL ENG | ASTU',
       '/admin/resources': 'Manage Resources | Lemma - CIVIL ENG | ASTU',
       '/admin/faqs': 'Manage FAQs | Lemma - CIVIL ENG | ASTU',
+      '/admin/pages': 'Pages & Sections CMS | Lemma - CIVIL ENG | ASTU',
       '/admin/settings': 'Settings | Lemma - CIVIL ENG | ASTU'
     };
 
     if (pathname.startsWith('/projects/')) {
       document.title = 'Case Study | Lemma - CIVIL ENG | ASTU';
     } else if (pathname.startsWith('/insights/')) {
-      document.title = 'Research Insight | Lemma - CIVIL ENG | ASTU';
+      document.title = 'News & Research | Lemma - CIVIL ENG | ASTU';
+    } else if (pathname.startsWith('/admin/pages/')) {
+      document.title = 'Edit Page Sections | Lemma - CIVIL ENG | ASTU';
     } else {
       document.title = titles[pathname] || 'Lemma | CIVIL ENG | ASTU';
     }
@@ -182,6 +187,7 @@ export default function App() {
   return (
     <ThemeProvider>
       <MotionConfig reducedMotion="user">
+      <PageContentProvider>
       <AuthProvider>
         <ScrollToTop />
         <SiteMetadataSync />
@@ -210,6 +216,8 @@ export default function App() {
         <Route path="/admin/testimonials" element={<ProtectedRoute><ManageTestimonials /></ProtectedRoute>} />
         <Route path="/admin/resources" element={<ProtectedRoute><ManageResources /></ProtectedRoute>} />
         <Route path="/admin/faqs" element={<ProtectedRoute><ManageFaqs /></ProtectedRoute>} />
+        <Route path="/admin/pages" element={<ProtectedRoute><ManagePageContents /></ProtectedRoute>} />
+        <Route path="/admin/pages/:pageKey" element={<ProtectedRoute><ManagePageContents /></ProtectedRoute>} />
         <Route path="/admin/inquiries" element={<ProtectedRoute><ManageInquiries /></ProtectedRoute>} />
         <Route path="/admin/media" element={<ProtectedRoute><ManageMedia /></ProtectedRoute>} />
         <Route path="/admin/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
@@ -228,6 +236,7 @@ export default function App() {
         </Routes>
         </ErrorBoundary>
     </AuthProvider>
+      </PageContentProvider>
       </MotionConfig>
     </ThemeProvider>
   );

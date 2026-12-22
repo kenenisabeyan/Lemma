@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Plus, Edit2, Trash2, FileText, Search, Clock, Sparkles, BookOpen } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Plus, Edit2, Trash2, FileText, Search, Clock, BookOpen, ExternalLink } from 'lucide-react';
 import { AdminSidebar } from '../../components/layout/AdminSidebar';
 import { Modal } from '../../components/common/Modal';
 import { useFetch } from '../../hooks/useFetch';
@@ -17,7 +18,7 @@ export const ManageInsights = () => {
 
   const [formData, setFormData] = useState({
     title: '',
-    category: 'Structural Mechanics',
+    category: 'Engineering News',
     excerpt: '',
     content: '',
     readTime: '5 min read',
@@ -26,6 +27,8 @@ export const ManageInsights = () => {
   });
 
   const baseCategories = [
+    'Engineering News',
+    'Engineering Blog',
     'Structural Mechanics',
     'Geotechnical Engineering',
     'Hydraulic & Highway',
@@ -48,7 +51,7 @@ export const ManageInsights = () => {
     setImageFile(null);
     setFormData({
       title: '',
-      category: 'Structural Mechanics',
+      category: 'Engineering News',
       excerpt: '',
       content: '',
       readTime: '5 min read',
@@ -125,21 +128,21 @@ export const ManageInsights = () => {
           <div>
             <div className="inline-flex items-center gap-2 rounded-full border border-[#D3AE36]/40 bg-[#232936] px-3.5 py-1 text-xs font-mono text-[#D3AE36] mb-2 shadow-sm">
               <span className="w-2 h-2 rounded-full bg-[#D3AE36] animate-pulse"></span>
-              Publications & Engineering Notes CMS
+              News, Blogs &amp; Technical Insights CMS
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold text-[#F8F9FA] uppercase tracking-wider">
-              Technical Insights
+              News, Blogs &amp; Insights
             </h1>
             <p className="text-xs font-mono text-[#9CA3AF] mt-1">
-              Publish engineering updates, code changes, and peer-reviewed design whitepapers
+              Create, categorize, update, and publish engineering news, blog articles &amp; peer-reviewed research papers
             </p>
           </div>
 
           <button
             onClick={handleOpenAdd}
-            className="rounded-full bg-[#D3AE36] text-[#12151C] px-5 py-2.5 text-xs font-mono font-extrabold uppercase tracking-wider hover:bg-white hover:scale-105 active:scale-95 transition-all shadow-[0_0_20px_rgba(211,174,54,0.25)] flex items-center gap-2 shrink-0"
+            className="rounded-full bg-[#D3AE36] text-[#12151C] px-5 py-2.5 text-xs font-mono font-extrabold uppercase tracking-wider hover:bg-white hover:scale-105 active:scale-95 transition-all shadow-[0_0_20px_rgba(211,174,54,0.25)] flex items-center gap-2 shrink-0 cursor-pointer"
           >
-            <Plus size={16} /> Publish Article
+            <Plus size={16} /> Publish Post / News
           </button>
         </div>
 
@@ -241,17 +244,26 @@ export const ManageInsights = () => {
                 </div>
 
                 <div className="flex items-center gap-2 self-end sm:self-center shrink-0">
+                  <Link
+                    to={`/insights/${item.slug || item.id}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rounded-xl p-2.5 bg-[#12151C] text-[#9CA3AF] border border-[#333] hover:text-[#D3AE36] hover:border-[#D3AE36] transition-all shadow-sm"
+                    title="Preview Live Post"
+                  >
+                    <ExternalLink size={14} />
+                  </Link>
                   <button
                     onClick={() => handleOpenEdit(item)}
-                    className="rounded-xl p-2.5 bg-[#12151C] text-[#D3AE36] border border-[#333] hover:border-[#D3AE36] hover:scale-105 active:scale-95 transition-all shadow-sm"
-                    title="Edit Article"
+                    className="rounded-xl p-2.5 bg-[#12151C] text-[#D3AE36] border border-[#333] hover:border-[#D3AE36] hover:scale-105 active:scale-95 transition-all shadow-sm cursor-pointer"
+                    title="Edit Post"
                   >
                     <Edit2 size={14} />
                   </button>
                   <button
                     onClick={() => handleDelete(item.id)}
-                    className="rounded-xl p-2.5 bg-red-950/20 text-red-400 border border-red-500/30 hover:bg-red-600 hover:text-white hover:scale-105 active:scale-95 transition-all shadow-sm"
-                    title="Delete Article"
+                    className="rounded-xl p-2.5 bg-red-950/20 text-red-400 border border-red-500/30 hover:bg-red-600 hover:text-white hover:scale-105 active:scale-95 transition-all shadow-sm cursor-pointer"
+                    title="Delete Post"
                   >
                     <Trash2 size={14} />
                   </button>
