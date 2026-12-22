@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { 
   FileCheck2, 
   ShieldCheck, 
@@ -10,6 +11,7 @@ import {
   ChevronRight,
   ExternalLink
 } from 'lucide-react';
+import { SlidingFilterTab, ScrollListGroup, ScrollListItem } from '../common/ScrollMotion';
 
 export const CodeComplianceMatrix = () => {
   const [activeCode, setActiveCode] = useState('EBCS EN 1998:2015');
@@ -110,17 +112,15 @@ export const CodeComplianceMatrix = () => {
         {/* Code Selector Pills */}
         <div className="flex flex-wrap gap-2 p-1.5 rounded-2xl">
           {Object.keys(codesData).map((codeKey) => (
-            <button
+            <SlidingFilterTab
               key={codeKey}
+              isActive={activeCode === codeKey}
+              layoutGroup="compliance-code-pill"
               onClick={() => setActiveCode(codeKey)}
-              className={`rounded-xl px-3.5 py-2 text-xs font-mono font-bold uppercase tracking-wider transition-all cursor-pointer ${
-                activeCode === codeKey
-                  ? 'bg-[#D3AE36] text-[#12151C] shadow-xs'
-                  : 'text-[#1E2025] dark:text-[#F8F9FA]/70 hover:text-[#D3AE36]'
-              }`}
+              inactiveTextClass="text-[#1E2025] dark:text-[#F8F9FA]/70 hover:text-[#D3AE36]"
             >
               {codeKey}
-            </button>
+            </SlidingFilterTab>
           ))}
         </div>
       </div>
@@ -167,7 +167,15 @@ export const CodeComplianceMatrix = () => {
       </div>
 
       {/* Main Content (12-Col Grid) */}
-      <div className="grid lg:grid-cols-12 gap-8 items-start relative z-10">
+      <AnimatePresence mode="wait">
+      <motion.div
+        key={`${activeCode}-${riskCategory}`}
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: -8 }}
+        transition={{ duration: 0.25 }}
+        className="grid lg:grid-cols-12 gap-8 items-start relative z-10"
+      >
         
         {/* Left Column: Parameter Metrics (7 cols) */}
         <div className="lg:col-span-7 flex flex-col gap-6">
@@ -180,9 +188,9 @@ export const CodeComplianceMatrix = () => {
             </p>
           </div>
 
-          <div className="grid sm:grid-cols-2 gap-4">
+          <ScrollListGroup immediate stagger={0.055} className="grid sm:grid-cols-2 gap-4">
             {currentCode.parameters.map((param, i) => (
-              <div key={i} className="p-4 flex flex-col justify-between">
+              <ScrollListItem key={i} className="p-4 flex flex-col justify-between rounded-2xl bg-black/[0.02] dark:bg-white/[0.03]">
                 <div>
                   <span className="text-[10px] font-mono uppercase text-[#1E2025]/80 dark:text-[#F8F9FA]/70 block mb-1 font-semibold">
                     {param.label}
@@ -194,35 +202,36 @@ export const CodeComplianceMatrix = () => {
                 <span className="text-[10px] font-mono text-[#D3AE36] font-medium block mt-2 pt-2">
                   {param.note}
                 </span>
-              </div>
+              </ScrollListItem>
             ))}
-          </div>
+          </ScrollListGroup>
         </div>
 
         {/* Right Column: Code Checklist & Certification Stamp (5 cols) */}
-        <div className="lg:col-span-5 p-6 sm:p-7 flex flex-col justify-between">
+        <div className="lg:col-span-5 p-6 sm:p-7 rounded-2xl bg-black/[0.02] dark:bg-white/[0.03] flex flex-col justify-between">
           <div>
             <h5 className="text-xs font-mono font-bold uppercase text-[#D3AE36] tracking-wider mb-4 flex items-center gap-2">
               <ShieldCheck size={16} /> Engineering Verification Audit
             </h5>
 
-            <div className="flex flex-col gap-2 font-mono text-xs mb-6">
+            <ScrollListGroup immediate stagger={0.05} className="flex flex-col gap-2 font-mono text-xs mb-6">
               {currentCode.checklist.map((item, idx) => (
-                <div key={idx} className="flex items-start gap-2.5 py-1.5">
-                  <CheckCircle2 size={14} className="text-emerald-600 shrink-0 mt-0.5" />
+                <ScrollListItem key={idx} className="flex items-start gap-2.5 py-1.5">
+                  <CheckCircle2 size={14} className="text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                   <span className="text-[#1E2025] dark:text-[#F8F9FA] text-[11px] leading-snug">{item}</span>
-                </div>
+                </ScrollListItem>
               ))}
-            </div>
+            </ScrollListGroup>
           </div>
 
           <div className="pt-4 flex items-center justify-between text-xs font-mono text-[#1E2025] dark:text-[#F8F9FA]/70">
-            <span>Audit Status: <span className="text-emerald-600 font-bold">100% Code Verified</span></span>
+            <span>Audit Status: <span className="text-emerald-600 dark:text-emerald-400 font-bold">100% Code Verified</span></span>
             <span className="text-[#D3AE36] font-bold">ASTU SoCEA Verified · Class of 2026</span>
           </div>
         </div>
 
-      </div>
+      </motion.div>
+      </AnimatePresence>
 
     </div>
   );

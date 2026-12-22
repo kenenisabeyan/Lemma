@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { 
   BookOpen, 
   Search, 
@@ -11,6 +12,11 @@ import {
   Activity,
   CheckCircle2
 } from 'lucide-react';
+import {
+  ScrollReveal,
+  ScrollSpotlightCard,
+  SlidingFilterTab
+} from '../common/ScrollMotion';
 
 export const EngineeringGlossary = () => {
   const [activeCategory, setActiveCategory] = useState('All');
@@ -135,21 +141,20 @@ export const EngineeringGlossary = () => {
       </div>
 
       {/* Category Tabs */}
+      <ScrollReveal variant="fade">
       <div className="relative z-10 flex flex-wrap gap-2 my-6">
         {categories.map((cat) => (
-          <button
+          <SlidingFilterTab
             key={cat}
+            isActive={activeCategory === cat}
+            layoutGroup="glossary-category-pill"
             onClick={() => setActiveCategory(cat)}
-            className={`px-4 py-2 rounded-full text-xs font-mono font-bold uppercase tracking-wider transition-all duration-200 cursor-pointer ${
-              activeCategory === cat
-                ? 'bg-[#D3AE36] text-[#12151C] shadow-[0_4px_14px_rgba(211,174,54,0.3)] font-extrabold'
-                : 'bg-black/[0.04] dark:bg-white/[0.05] text-zinc-600 dark:text-[#F8F9FA]/70 hover:text-[#D3AE36]'
-            }`}
           >
             {cat}
-          </button>
+          </SlidingFilterTab>
         ))}
       </div>
+      </ScrollReveal>
 
       {/* Grid of Glossary Items */}
       <div className="relative z-10 grid md:grid-cols-2 gap-6 my-6">
@@ -169,8 +174,9 @@ export const EngineeringGlossary = () => {
         ) : filtered.map((item, idx) => {
           const isExpanded = selectedTerm === item.term;
           return (
-            <div
-              key={idx}
+            <ScrollSpotlightCard
+              key={item.term}
+              delay={Math.min(idx * 0.06, 0.25)}
               className="rounded-3xl bg-black/[0.03] dark:bg-white/[0.04] p-6 sm:p-7 hover:bg-black/[0.05] dark:hover:bg-white/[0.06] transition-all duration-300 flex flex-col justify-between group"
             >
               <div>
@@ -199,8 +205,16 @@ export const EngineeringGlossary = () => {
                 </p>
 
                 {/* Expanded Detailed Breakdown */}
+                <AnimatePresence initial={false}>
                 {isExpanded && (
-                  <div className="mt-4 pt-4 border-t border-black/5 dark:border-white/5 space-y-3 animate-in fade-in duration-200 text-xs">
+                  <motion.div
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: 'auto' }}
+                    exit={{ opacity: 0, height: 0 }}
+                    transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+                    className="overflow-hidden"
+                  >
+                  <div className="mt-4 pt-4 border-t border-black/5 dark:border-white/5 space-y-3 text-xs">
                     <div className="p-3.5 rounded-xl bg-black/[0.03] dark:bg-white/[0.05]">
                       <strong className="text-[#D3AE36] block mb-1 font-bold">✦ Engineering Mechanics:</strong>
                       <p className="text-[#1E2025]/90 dark:text-[#F8F9FA]/90 leading-relaxed">{item.explanation}</p>
@@ -210,7 +224,9 @@ export const EngineeringGlossary = () => {
                       <p className="text-[#1E2025]/90 dark:text-[#F8F9FA]/90 leading-relaxed">{item.significance}</p>
                     </div>
                   </div>
+                  </motion.div>
                 )}
+                </AnimatePresence>
               </div>
 
               <div className="mt-4 pt-3.5 border-t border-black/5 dark:border-white/5 flex items-center justify-between">
@@ -225,7 +241,7 @@ export const EngineeringGlossary = () => {
                   {item.code}
                 </span>
               </div>
-            </div>
+            </ScrollSpotlightCard>
           );
         })}
       </div>

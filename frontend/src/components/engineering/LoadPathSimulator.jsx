@@ -15,6 +15,7 @@ import {
   BookOpen
 } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
+import { SlidingFilterTab, ScrollListGroup, ScrollListItem } from '../common/ScrollMotion';
 
 export const LoadPathSimulator = () => {
   const { isDark } = useTheme();
@@ -211,46 +212,22 @@ export const LoadPathSimulator = () => {
 
         {/* Load Mode Selector Pills */}
         <div className="flex flex-wrap gap-2">
-          <button
-            onClick={() => setLoadMode('wind')}
-            className={`rounded-full px-4 py-2 text-xs font-mono font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all cursor-pointer ${
-              loadMode === 'wind'
-                ? 'bg-[#D3AE36] text-[#12151C] shadow-sm'
-                : 'text-[#1E2025]/80 dark:text-[#F8F9FA]/80 hover:text-[#D3AE36] dark:hover:text-[#D3AE36] bg-black/[0.03] dark:bg-white/[0.04]'
-            }`}
-          >
-            <Wind size={13} /> Wind Lateral
-          </button>
-          <button
-            onClick={() => setLoadMode('seismic')}
-            className={`rounded-full px-4 py-2 text-xs font-mono font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all cursor-pointer ${
-              loadMode === 'seismic'
-                ? 'bg-[#D3AE36] text-[#12151C] shadow-sm'
-                : 'text-[#1E2025]/80 dark:text-[#F8F9FA]/80 hover:text-[#D3AE36] dark:hover:text-[#D3AE36] bg-black/[0.03] dark:bg-white/[0.04]'
-            }`}
-          >
-            <Activity size={13} /> Seismic NLRHA
-          </button>
-          <button
-            onClick={() => setLoadMode('gravity')}
-            className={`rounded-full px-4 py-2 text-xs font-mono font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all cursor-pointer ${
-              loadMode === 'gravity'
-                ? 'bg-[#D3AE36] text-[#12151C] shadow-sm'
-                : 'text-[#1E2025]/80 dark:text-[#F8F9FA]/80 hover:text-[#D3AE36] dark:hover:text-[#D3AE36] bg-black/[0.03] dark:bg-white/[0.04]'
-            }`}
-          >
-            <ArrowDown size={13} /> Gravity Path
-          </button>
-          <button
-            onClick={() => setLoadMode('thermal')}
-            className={`rounded-full px-4 py-2 text-xs font-mono font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all cursor-pointer ${
-              loadMode === 'thermal'
-                ? 'bg-[#D3AE36] text-[#12151C] shadow-sm'
-                : 'text-[#1E2025]/80 dark:text-[#F8F9FA]/80 hover:text-[#D3AE36] dark:hover:text-[#D3AE36] bg-black/[0.03] dark:bg-white/[0.04]'
-            }`}
-          >
-            <Zap size={13} /> Thermal &amp; Creep
-          </button>
+          {[
+            { id: 'wind', label: 'Wind Lateral', Icon: Wind },
+            { id: 'seismic', label: 'Seismic NLRHA', Icon: Activity },
+            { id: 'gravity', label: 'Gravity Path', Icon: ArrowDown },
+            { id: 'thermal', label: 'Thermal & Creep', Icon: Zap }
+          ].map(({ id, label, Icon }) => (
+            <SlidingFilterTab
+              key={id}
+              isActive={loadMode === id}
+              layoutGroup="loadpath-mode-pill"
+              onClick={() => setLoadMode(id)}
+              inactiveTextClass="text-[#1E2025]/80 dark:text-[#F8F9FA]/80 hover:text-[#D3AE36] dark:hover:text-[#D3AE36] bg-black/[0.03] dark:bg-white/[0.04]"
+            >
+              <Icon size={13} /> {label}
+            </SlidingFilterTab>
+          ))}
         </div>
       </div>
 
@@ -480,10 +457,10 @@ export const LoadPathSimulator = () => {
           </div>
 
           {/* Telemetry Metrics Bento 4-Box */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 font-mono pt-2">
+          <ScrollListGroup stagger={0.06} className="grid grid-cols-2 sm:grid-cols-4 gap-3 font-mono pt-2">
             
             {/* Metric 1 */}
-            <div className="p-3.5 rounded-2xl bg-black/[0.02] dark:bg-white/[0.03]">
+            <ScrollListItem className="p-3.5 rounded-2xl bg-black/[0.02] dark:bg-white/[0.03]">
               <div className="flex items-center gap-1 text-[10px] uppercase text-[#1E2025]/60 dark:text-[#F8F9FA]/60 font-semibold mb-1">
                 <span>{metrics.baseShearSymbol}</span>
                 <sub className="text-[9px] -bottom-0.5">{metrics.baseShearSub}</sub>
@@ -495,10 +472,10 @@ export const LoadPathSimulator = () => {
               <span className="text-[10px] text-[#D3AE36] font-semibold block mt-1 truncate">
                 {metrics.baseShearNote}
               </span>
-            </div>
+            </ScrollListItem>
 
             {/* Metric 2 */}
-            <div className="p-3.5 rounded-2xl bg-black/[0.02] dark:bg-white/[0.03]">
+            <ScrollListItem className="p-3.5 rounded-2xl bg-black/[0.02] dark:bg-white/[0.03]">
               <div className="flex items-center gap-1 text-[10px] uppercase text-[#1E2025]/60 dark:text-[#F8F9FA]/60 font-semibold mb-1">
                 <span>{metrics.driftSymbol}</span>
                 <sub className="text-[9px] -bottom-0.5">{metrics.driftSub}</sub>
@@ -510,10 +487,10 @@ export const LoadPathSimulator = () => {
               <span className={`text-[10px] font-semibold block mt-1 truncate ${metrics.driftPass ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600'}`}>
                 {metrics.driftNote}
               </span>
-            </div>
+            </ScrollListItem>
 
             {/* Metric 3 */}
-            <div className="p-3.5 rounded-2xl bg-black/[0.02] dark:bg-white/[0.03]">
+            <ScrollListItem className="p-3.5 rounded-2xl bg-black/[0.02] dark:bg-white/[0.03]">
               <div className="flex items-center gap-1 text-[10px] uppercase text-[#1E2025]/60 dark:text-[#F8F9FA]/60 font-semibold mb-1">
                 <span>{metrics.momentSymbol}</span>
                 <sub className="text-[9px] -bottom-0.5">{metrics.momentSub}</sub>
@@ -525,10 +502,10 @@ export const LoadPathSimulator = () => {
               <span className="text-[10px] text-[#D3AE36] font-semibold block mt-1 truncate">
                 {metrics.momentNote}
               </span>
-            </div>
+            </ScrollListItem>
 
             {/* Metric 4 */}
-            <div className="p-3.5 rounded-2xl bg-black/[0.02] dark:bg-white/[0.03]">
+            <ScrollListItem className="p-3.5 rounded-2xl bg-black/[0.02] dark:bg-white/[0.03]">
               <div className="flex items-center gap-1 text-[10px] uppercase text-[#1E2025]/60 dark:text-[#F8F9FA]/60 font-semibold mb-1">
                 <span>{metrics.dissipationSymbol}</span>
                 <sub className="text-[9px] -bottom-0.5">{metrics.dissipationSub}</sub>
@@ -540,9 +517,9 @@ export const LoadPathSimulator = () => {
               <span className="text-[10px] text-[#1E2025]/70 dark:text-[#F8F9FA]/70 block mt-1 truncate">
                 {metrics.dissipationNote}
               </span>
-            </div>
+            </ScrollListItem>
 
-          </div>
+          </ScrollListGroup>
 
           {/* Stamped Verification Bar */}
           <div className="pt-3 flex flex-wrap justify-between items-center text-xs font-mono text-[#1E2025]/75 dark:text-[#F8F9FA]/75 gap-2">

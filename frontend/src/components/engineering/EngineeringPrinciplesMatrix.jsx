@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { ScrollListGroup, ScrollListItem } from '../common/ScrollMotion';
 import { 
   ShieldCheck, 
   Wind, 
@@ -158,12 +160,19 @@ export const EngineeringPrinciplesMatrix = () => {
             <button
               key={principle.id}
               onClick={() => setActiveTab(principle.id)}
-              className={`p-3.5 text-left transition-all duration-200 flex flex-col justify-between cursor-pointer rounded-xl ${
+              className={`relative p-3.5 text-left transition-all duration-200 flex flex-col justify-between cursor-pointer rounded-xl ${
                 isActive
-                  ? 'bg-black/[0.05] dark:bg-white/[0.06] border-l-2 border-[#D3AE36]'
-                  : 'border-l-2 border-transparent hover:bg-black/[0.02] dark:hover:bg-white/[0.03]'
+                  ? 'bg-black/[0.05] dark:bg-white/[0.06]'
+                  : 'hover:bg-black/[0.02] dark:hover:bg-white/[0.03]'
               }`}
             >
+              {isActive && (
+                <motion.span
+                  layoutId="principle-active-bar"
+                  transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                  className="absolute left-0 top-2 bottom-2 w-[3px] rounded-full bg-[#D3AE36]"
+                />
+              )}
               <div className="flex items-center justify-between mb-2">
                 <div className={`p-1.5 rounded-lg transition-colors ${
                   isActive 
@@ -187,7 +196,15 @@ export const EngineeringPrinciplesMatrix = () => {
       </div>
 
       {/* Principle Detail Dossier */}
-      <div className="py-2">
+      <AnimatePresence mode="wait">
+      <motion.div
+        key={activeTab}
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: -8 }}
+        transition={{ duration: 0.25 }}
+        className="py-2"
+      >
         <div className="flex flex-col lg:flex-row justify-between lg:items-center gap-4 pb-4 mb-6">
           <div>
             <span className="text-[10px] font-mono uppercase tracking-widest text-[#D3AE36] font-bold">
@@ -411,9 +428,9 @@ export const EngineeringPrinciplesMatrix = () => {
                 Lab Verified
               </span>
             </div>
-            <div className="space-y-2.5">
+            <ScrollListGroup immediate stagger={0.06} className="space-y-2.5">
               {currentPrinciple.metrics.map((metric, idx) => (
-                <div 
+                <ScrollListItem 
                   key={idx} 
                   className="p-3 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] flex items-center justify-between gap-3 text-xs transition-all"
                 >
@@ -423,14 +440,15 @@ export const EngineeringPrinciplesMatrix = () => {
                   <span className="text-xs font-mono font-extrabold text-[#D3AE36] px-2.5 py-1 rounded-lg bg-[#D3AE36]/15">
                     {metric.value}
                   </span>
-                </div>
+                </ScrollListItem>
               ))}
-            </div>
+            </ScrollListGroup>
           </div>
 
         </div>
 
-      </div>
+      </motion.div>
+      </AnimatePresence>
 
     </div>
   );

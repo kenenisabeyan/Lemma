@@ -12,6 +12,7 @@ import {
   Compass, 
   Maximize2 
 } from 'lucide-react';
+import { SlidingFilterTab } from '../common/ScrollMotion';
 
 export const BlueprintInspector = () => {
   const [activeLayer, setActiveLayer] = useState('wireframe'); // 'render', 'wireframe', 'rebar'
@@ -88,37 +89,22 @@ export const BlueprintInspector = () => {
         </div>
 
         {/* Layer Switcher Tabs */}
-        <div className="flex gap-2">
-          <button
-            onClick={() => setActiveLayer('render')}
-            className={`px-3.5 py-2 rounded-xl text-xs font-mono font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all ${
-              activeLayer === 'render'
-                ? 'bg-[#D3AE36] text-[#12151C]'
-                : 'text-[#1E2025] hover:text-[#D3AE36] dark:text-[#F8F9FA]'
-            }`}
-          >
-            <Eye size={13} /> 1. Architecture
-          </button>
-          <button
-            onClick={() => setActiveLayer('wireframe')}
-            className={`px-3.5 py-2 rounded-xl text-xs font-mono font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all ${
-              activeLayer === 'wireframe'
-                ? 'bg-[#D3AE36] text-[#12151C]'
-                : 'text-[#1E2025] hover:text-[#D3AE36] dark:text-[#F8F9FA]'
-            }`}
-          >
-            <Layers size={13} /> 2. FEA Wireframe
-          </button>
-          <button
-            onClick={() => setActiveLayer('rebar')}
-            className={`px-3.5 py-2 rounded-xl text-xs font-mono font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all ${
-              activeLayer === 'rebar'
-                ? 'bg-[#D3AE36] text-[#12151C]'
-                : 'text-[#1E2025] hover:text-[#D3AE36] dark:text-[#F8F9FA]'
-            }`}
-          >
-            <Ruler size={13} /> 3. Rebar & PT
-          </button>
+        <div className="flex flex-wrap gap-2">
+          {[
+            { id: 'render', label: '1. Architecture', Icon: Eye },
+            { id: 'wireframe', label: '2. FEA Wireframe', Icon: Layers },
+            { id: 'rebar', label: '3. Rebar & PT', Icon: Ruler }
+          ].map(({ id, label, Icon }) => (
+            <SlidingFilterTab
+              key={id}
+              isActive={activeLayer === id}
+              layoutGroup="inspector-layer-pill"
+              onClick={() => setActiveLayer(id)}
+              inactiveTextClass="text-[#1E2025] hover:text-[#D3AE36] dark:text-[#F8F9FA]"
+            >
+              <Icon size={13} /> {label}
+            </SlidingFilterTab>
+          ))}
         </div>
       </div>
 

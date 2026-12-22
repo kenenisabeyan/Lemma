@@ -12,6 +12,8 @@ import {
   Layers,
   ShieldCheck
 } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { ScrollListGroup, ScrollListItem } from '../common/ScrollMotion';
 
 export const ValueEngineeringCalculator = () => {
   const navigate = useNavigate();
@@ -163,7 +165,7 @@ export const ValueEngineeringCalculator = () => {
               onChange={(e) => setFloorArea(Number(e.target.value))}
               className="w-full accent-[#D3AE36] h-2 bg-zinc-200 dark:bg-[#12151C] rounded-lg cursor-pointer"
             />
-            <div className="flex justify-between text-[10px] font-mono text-[#1E2025] mt-1">
+            <div className="flex justify-between text-[10px] font-mono text-zinc-500 dark:text-[#F8F9FA]/60 mt-1">
               <span>6,000 sq ft</span>
               <span>Total GFA: {(totalArea / 1000).toFixed(0)}k sq ft</span>
               <span>35,000 sq ft</span>
@@ -179,55 +181,61 @@ export const ValueEngineeringCalculator = () => {
             <span className="text-xs font-mono uppercase font-bold text-[#D3AE36] tracking-widest block mb-1">
               Estimated Construction Capital Savings
             </span>
-            <div className="text-4xl sm:text-5xl font-extrabold text-[#1E2025] font-mono tracking-tight mb-2 dark:text-[#F8F9FA]">
-              ${(estimatedSavingsUSD / 1000000).toFixed(2)}M <span className="text-sm text-emerald-600 font-normal">USD</span>
-            </div>
-            <p className="text-xs text-[#1E2025] font-mono leading-relaxed mb-6">
+            <motion.div
+              key={estimatedSavingsUSD}
+              initial={{ opacity: 0.7, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.25 }}
+              className="text-4xl sm:text-5xl font-extrabold text-[#1E2025] font-mono tracking-tight mb-2 dark:text-[#F8F9FA]"
+            >
+              ${(estimatedSavingsUSD / 1000000).toFixed(2)}M <span className="text-sm text-emerald-500 font-normal">USD</span>
+            </motion.div>
+            <p className="text-xs text-[#1E2025]/80 dark:text-[#F8F9FA]/75 font-mono leading-relaxed mb-6">
               Achieved through member slenderness optimization, post-tensioned tendon layout, and finite element stress redistribution.
             </p>
 
             {/* Metrics Grid */}
-            <div className="grid grid-cols-2 gap-4 font-mono">
-              <div className="py-2">
-                <div className="flex items-center gap-1 text-[10px] uppercase text-[#1E2025] mb-1">
-                  <TrendingDown size={11} className="text-emerald-600" /> Concrete Volume
+            <ScrollListGroup stagger={0.06} className="grid grid-cols-2 gap-4 font-mono">
+              <ScrollListItem className="p-3 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04]">
+                <div className="flex items-center gap-1 text-[10px] uppercase text-zinc-500 dark:text-[#F8F9FA]/60 mb-1">
+                  <TrendingDown size={11} className="text-emerald-500" /> Concrete Volume
                 </div>
                 <div className="text-lg font-extrabold text-[#1E2025] dark:text-[#F8F9FA]">
-                  {concreteSavedM3.toLocaleString()} <span className="text-xs font-normal text-[#1E2025]">m³</span>
+                  {concreteSavedM3.toLocaleString()} <span className="text-xs font-normal text-zinc-500 dark:text-[#F8F9FA]/60">m³</span>
                 </div>
                 <div className="text-[10px] text-[#D3AE36] font-semibold mt-0.5">Reduced Dead Load</div>
-              </div>
+              </ScrollListItem>
 
-              <div className="py-2">
-                <div className="flex items-center gap-1 text-[10px] uppercase text-[#1E2025] mb-1">
-                  <TrendingDown size={11} className="text-emerald-600" /> Steel Tonnage
+              <ScrollListItem className="p-3 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04]">
+                <div className="flex items-center gap-1 text-[10px] uppercase text-zinc-500 dark:text-[#F8F9FA]/60 mb-1">
+                  <TrendingDown size={11} className="text-emerald-500" /> Steel Tonnage
                 </div>
                 <div className="text-lg font-extrabold text-[#1E2025] dark:text-[#F8F9FA]">
-                  {steelSavedTons.toLocaleString()} <span className="text-xs font-normal text-[#1E2025]">tons</span>
+                  {steelSavedTons.toLocaleString()} <span className="text-xs font-normal text-zinc-500 dark:text-[#F8F9FA]/60">tons</span>
                 </div>
                 <div className="text-[10px] text-[#D3AE36] font-semibold mt-0.5">Optimized Sections</div>
-              </div>
+              </ScrollListItem>
 
-              <div className="py-2">
-                <div className="flex items-center gap-1 text-[10px] uppercase text-[#1E2025] mb-1">
-                  <Leaf size={11} className="text-emerald-600" /> Embodied Carbon
+              <ScrollListItem className="p-3 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04]">
+                <div className="flex items-center gap-1 text-[10px] uppercase text-zinc-500 dark:text-[#F8F9FA]/60 mb-1">
+                  <Leaf size={11} className="text-emerald-500" /> Embodied Carbon
                 </div>
-                <div className="text-lg font-extrabold text-emerald-600">
-                  {carbonOffsetTons.toLocaleString()} <span className="text-xs font-normal text-[#1E2025]">t CO₂e</span>
+                <div className="text-lg font-extrabold text-emerald-500">
+                  {carbonOffsetTons.toLocaleString()} <span className="text-xs font-normal text-zinc-500 dark:text-[#F8F9FA]/60">t CO₂e</span>
                 </div>
-                <div className="text-[10px] text-emerald-600 font-semibold mt-0.5">LEED Carbon Credits</div>
-              </div>
+                <div className="text-[10px] text-emerald-500 font-semibold mt-0.5">LEED Carbon Credits</div>
+              </ScrollListItem>
 
-              <div className="py-2">
-                <div className="flex items-center gap-1 text-[10px] uppercase text-[#1E2025] mb-1">
+              <ScrollListItem className="p-3 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04]">
+                <div className="flex items-center gap-1 text-[10px] uppercase text-zinc-500 dark:text-[#F8F9FA]/60 mb-1">
                   <Clock size={11} className="text-[#D3AE36]" /> Schedule Offset
                 </div>
                 <div className="text-lg font-extrabold text-[#1E2025] dark:text-[#F8F9FA]">
-                  {weeksSaved} <span className="text-xs font-normal text-[#1E2025]">Weeks</span>
+                  {weeksSaved} <span className="text-xs font-normal text-zinc-500 dark:text-[#F8F9FA]/60">Weeks</span>
                 </div>
                 <div className="text-[10px] text-[#D3AE36] font-semibold mt-0.5">Earlier Substantial Date</div>
-              </div>
-            </div>
+              </ScrollListItem>
+            </ScrollListGroup>
           </div>
 
           {/* CTA Box */}
@@ -236,13 +244,13 @@ export const ValueEngineeringCalculator = () => {
               <div className="text-xs font-mono font-bold text-[#1E2025] uppercase dark:text-[#F8F9FA]">
                 Want a Capstone Quantity &amp; Value Engineering Review?
               </div>
-              <div className="text-[11px] text-[#1E2025] font-mono mt-0.5">
+              <div className="text-[11px] text-[#1E2025]/75 dark:text-[#F8F9FA]/70 font-mono mt-0.5">
                 Consult with our ASTU 5th-year student cohort for independent rebar tonnage and concrete volume audit.
               </div>
             </div>
             <button
               onClick={() => navigate('/contact#contact-form')}
-              className="rounded-full bg-[#D3AE36] text-[#12151C] hover:bg-[#C29F2F] px-6 py-3 text-xs font-mono font-extrabold uppercase tracking-wider transition-all shrink-0 flex items-center gap-1.5"
+              className="rounded-full bg-[#D3AE36] text-[#12151C] hover:bg-[#C29F2F] px-6 py-3 text-xs font-mono font-extrabold uppercase tracking-wider transition-all shrink-0 flex items-center gap-1.5 cursor-pointer"
             >
               Connect With Brothers <ArrowUpRight size={13} />
             </button>

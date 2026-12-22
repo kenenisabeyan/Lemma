@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { motion } from 'framer-motion';
 import * as THREE from 'three';
 import { useTheme } from '../../context/ThemeContext';
 import { Activity, Layers, Cpu, Eye, Compass, RotateCcw, ShieldCheck, Zap } from 'lucide-react';
@@ -755,14 +756,21 @@ export const Hero3DCanvas = ({ className = '', showControls = true }) => {
                 key={id}
                 type="button"
                 onClick={() => setActiveMode(id)}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono font-bold transition-colors ${
+                className={`relative inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono font-bold transition-colors cursor-pointer ${
                   active
-                    ? 'bg-[#D3AE36] text-white'
+                    ? 'text-[#12151C]'
                     : 'text-[#64748B] dark:text-[#94A3B8] hover:text-[#1E2025] dark:hover:text-white'
                 }`}
               >
-                <Icon className="w-3 h-3" />
-                {label}
+                {active && (
+                  <motion.span
+                    layoutId="hero-3d-telemetry-pill"
+                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                    className="absolute inset-0 rounded-full bg-[#D3AE36]"
+                  />
+                )}
+                <Icon className="w-3 h-3 relative z-10" />
+                <span className="relative z-10">{label}</span>
               </button>
             );
           })}

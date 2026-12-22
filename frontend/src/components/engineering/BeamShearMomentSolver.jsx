@@ -14,6 +14,7 @@ import {
   Download,
   Printer
 } from 'lucide-react';
+import { SlidingFilterTab, ScrollListGroup, ScrollListItem } from '../common/ScrollMotion';
 
 export const BeamShearMomentSolver = () => {
   const [supportType, setSupportType] = useState('simply-supported'); // 'simply-supported', 'cantilever', 'fixed-fixed'
@@ -273,17 +274,15 @@ export const BeamShearMomentSolver = () => {
             { id: 'cantilever', label: 'Cantilever' },
             { id: 'fixed-fixed', label: 'Fixed-Fixed' }
           ].map((type) => (
-            <button
+            <SlidingFilterTab
               key={type.id}
+              isActive={supportType === type.id}
+              layoutGroup="beam-support-pill"
               onClick={() => setSupportType(type.id)}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-mono font-bold uppercase tracking-wider transition-all cursor-pointer ${
-                supportType === type.id
-                  ? 'bg-[#D3AE36] text-[#12151C] shadow-[0_2px_10px_rgba(211,174,54,0.3)] font-extrabold'
-                  : 'bg-black/[0.04] dark:bg-white/[0.05] text-[#1E2025] dark:text-[#F8F9FA]/70 hover:text-[#D3AE36]'
-              }`}
+              inactiveTextClass="bg-black/[0.04] dark:bg-white/[0.05] text-[#1E2025] dark:text-[#F8F9FA]/70 hover:text-[#D3AE36]"
             >
               {type.label}
-            </button>
+            </SlidingFilterTab>
           ))}
         </div>
       </div>
@@ -541,29 +540,29 @@ export const BeamShearMomentSolver = () => {
           </div>
 
           {/* Telemetry Evaluation Box */}
-          <div className="p-4 sm:p-5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] grid grid-cols-2 sm:grid-cols-4 gap-4 mt-6 text-xs font-mono">
-            <div className="py-1">
+          <ScrollListGroup stagger={0.055} className="p-4 sm:p-5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] grid grid-cols-2 sm:grid-cols-4 gap-4 mt-6 text-xs font-mono">
+            <ScrollListItem className="py-1">
               <span className="text-[10px] text-zinc-500 dark:text-[#F8F9FA]/60 block font-bold uppercase">MAX MOMENT (M<sub>u</sub>):</span>
               <span className="text-[#D3AE36] font-black text-sm">{results.maxMoment} kN·m</span>
-            </div>
-            <div className="py-1">
+            </ScrollListItem>
+            <ScrollListItem className="py-1">
               <span className="text-[10px] text-zinc-500 dark:text-[#F8F9FA]/60 block font-bold uppercase">MAX SHEAR (V<sub>u</sub>):</span>
               <span className="text-blue-500 font-black text-sm">{results.maxShear} kN</span>
-            </div>
-            <div className="py-1">
+            </ScrollListItem>
+            <ScrollListItem className="py-1">
               <span className="text-[10px] text-zinc-500 dark:text-[#F8F9FA]/60 block font-bold uppercase">MAX DEFLECTION (Δ):</span>
               <span className={`font-black text-sm ${results.isPassL360 ? 'text-emerald-500' : 'text-rose-500'}`}>
                 {results.deflection} mm
               </span>
-            </div>
-            <div className="py-1">
+            </ScrollListItem>
+            <ScrollListItem className="py-1">
               <span className="text-[10px] text-zinc-500 dark:text-[#F8F9FA]/60 block font-bold uppercase">IBC DEFLECTION CHECK:</span>
               <span className={`inline-flex items-center gap-1 font-extrabold text-xs ${results.isPassL360 ? 'text-emerald-500' : 'text-rose-500'}`}>
                 {results.isPassL360 ? <CheckCircle2 size={13} /> : <AlertTriangle size={13} />}
                 {results.isPassL360 ? 'PASS (≤ L/360)' : 'EXCEEDS L/360'}
               </span>
-            </div>
-          </div>
+            </ScrollListItem>
+          </ScrollListGroup>
 
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
             <span className="text-[11px] font-mono text-zinc-500 dark:text-[#F8F9FA]/60">
