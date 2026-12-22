@@ -11,14 +11,19 @@ import {
   Download,
   HelpCircle,
   MessageSquareQuote,
-  Activity
+  Activity,
+  LayoutGrid,
+  ArrowUpRight
 } from 'lucide-react';
 import { AdminSidebar } from '../../components/layout/AdminSidebar';
 import { useFetch } from '../../hooks/useFetch';
 import api from '../../services/api';
+import { PAGE_CMS_CONFIG } from '../../utils/pageContentSchema';
+import { usePageContent } from '../../context/PageContentContext';
 
 export const Dashboard = () => {
   const navigate = useNavigate();
+  const { contents } = usePageContent();
   const { data: projectsData } = useFetch('/projects');
   const { data: inquiriesData } = useFetch('/contact');
   const { data: insightsData } = useFetch('/insights');
@@ -76,16 +81,22 @@ export const Dashboard = () => {
 
           <div className="flex gap-3">
             <button
-              onClick={() => navigate('/admin/projects')}
+              onClick={() => navigate('/admin/pages')}
               className="rounded-full bg-[#D3AE36] text-[#12151C] px-5 py-2.5 text-xs font-mono font-extrabold uppercase tracking-wider hover:bg-white transition-all shadow-[0_0_15px_rgba(211,174,54,0.25)] flex items-center gap-1.5 active:scale-95"
             >
-              <Plus size={14} /> Add Project
+              <LayoutGrid size={14} /> Edit Page Sections
             </button>
             <button
-              onClick={() => navigate('/admin/media')}
+              onClick={() => navigate('/admin/insights')}
               className="rounded-full bg-[#232936] text-[#F8F9FA] border border-[#333] hover:border-[#D3AE36] px-5 py-2.5 text-xs font-mono font-bold uppercase tracking-wider transition-all flex items-center gap-1.5 active:scale-95"
             >
-              <Video size={14} /> Hero Video
+              <FileText size={14} /> News &amp; Blogs
+            </button>
+            <button
+              onClick={() => navigate('/admin/projects')}
+              className="rounded-full bg-[#232936] text-[#F8F9FA] border border-[#333] hover:border-[#D3AE36] px-5 py-2.5 text-xs font-mono font-bold uppercase tracking-wider transition-all flex items-center gap-1.5 active:scale-95"
+            >
+              <Plus size={14} /> Add Project
             </button>
           </div>
         </div>
@@ -184,6 +195,74 @@ export const Dashboard = () => {
               <Icon size={17} className="text-[#D3AE36]" />
             </button>
           ))}
+        </div>
+
+        {/* Website Pages & Sections CMS Directory */}
+        <div className="mb-10 rounded-2xl bg-[#232936]/75 border border-[#333]/80 p-6 sm:p-7 shadow-xl">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-5 mb-6 border-b border-[#26282D]">
+            <div>
+              <div className="flex items-center gap-2 text-[10px] font-mono font-bold uppercase tracking-widest text-[#D3AE36] mb-1">
+                <LayoutGrid size={13} /> Content Divided by Pages &amp; Sections
+              </div>
+              <h2 className="text-lg font-extrabold text-[#F8F9FA] uppercase tracking-wider">
+                Edit All Site Pages, Sections, News &amp; Blogs
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={() => navigate('/admin/pages')}
+              className="rounded-full bg-[#D3AE36] hover:bg-white text-[#12151C] px-5 py-2 text-xs font-mono font-extrabold uppercase tracking-wider transition-all flex items-center gap-1.5 cursor-pointer"
+            >
+              <span>Open Page CMS Studio</span>
+              <ArrowUpRight size={14} />
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+            {PAGE_CMS_CONFIG.map((pg) => {
+              const customCount = pg.sections.filter((s) => Boolean(contents?.[pg.pageKey]?.[s.sectionKey])).length;
+              return (
+                <div
+                  key={pg.pageKey}
+                  onClick={() => navigate(`/admin/pages/${pg.pageKey}`)}
+                  className="group rounded-xl bg-[#12151C] border border-[#2D3137] hover:border-[#D3AE36] p-4 transition-all cursor-pointer flex flex-col justify-between gap-3"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2 mb-1.5">
+                      <span className="text-[10px] font-mono font-bold text-[#D3AE36]">
+                        PAGE {pg.num}
+                      </span>
+                      <span className={`text-[9px] font-mono px-2 py-0.5 rounded-full ${
+                        customCount > 0 ? 'bg-emerald-500/15 text-emerald-400' : 'bg-[#232936] text-[#9CA3AF]'
+                      }`}>
+                        {customCount}/{pg.sections.length} edited
+                      </span>
+                    </div>
+                    <h3 className="text-sm font-bold text-[#F8F9FA] group-hover:text-[#D3AE36] transition-colors">
+                      {pg.title}
+                    </h3>
+                    <div className="mt-2 space-y-1">
+                      {pg.sections.slice(0, 3).map((sec) => (
+                        <span key={sec.sectionKey} className="block text-[10px] font-mono text-[#9CA3AF] truncate">
+                          • {sec.title}
+                        </span>
+                      ))}
+                      {pg.sections.length > 3 && (
+                        <span className="block text-[10px] font-mono text-[#D3AE36]">
+                          +{pg.sections.length - 3} more section{pg.sections.length - 3 > 1 ? 's' : ''}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="pt-2 border-t border-[#26282D] flex items-center justify-between text-[10px] font-mono font-bold text-[#D3AE36]">
+                    <span>Edit Sections</span>
+                    <ArrowUpRight size={12} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
 
         {/* Inquiries & Quick Management Table (Alazar Bento Containers) */}

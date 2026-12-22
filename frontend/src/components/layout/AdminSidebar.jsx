@@ -16,7 +16,8 @@ import {
   HelpCircle,
   Menu,
   X,
-  ExternalLink
+  ExternalLink,
+  LayoutGrid
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 
@@ -28,9 +29,10 @@ export const AdminSidebar = () => {
 
   const menuItems = [
     { name: 'Dashboard', path: '/admin/dashboard', icon: LayoutDashboard, tag: 'Live' },
-    { name: 'Projects & Studies', path: '/admin/projects', icon: FolderKanban },
+    { name: 'Pages & Sections CMS', path: '/admin/pages', icon: LayoutGrid, tag: '01-10', matchPrefix: true },
+    { name: 'News, Blogs & Insights', path: '/admin/insights', icon: FileText, tag: 'Posts' },
+    { name: 'Projects & Capstones', path: '/admin/projects', icon: FolderKanban },
     { name: 'Engineering Services', path: '/admin/services', icon: Wrench },
-    { name: 'Insights & Notes', path: '/admin/insights', icon: FileText },
     { name: 'Client Reviews', path: '/admin/testimonials', icon: MessageSquareQuote },
     { name: 'Technical FAQs', path: '/admin/faqs', icon: HelpCircle },
     { name: 'Doc Resources', path: '/admin/resources', icon: Download },
@@ -100,7 +102,9 @@ export const AdminSidebar = () => {
           </span>
           {menuItems.map((item) => {
             const Icon = item.icon;
-            const isActive = location.pathname === item.path;
+            const isActive = item.matchPrefix
+              ? location.pathname.startsWith(item.path)
+              : location.pathname === item.path;
             return (
               <NavLink
                 key={item.path}
