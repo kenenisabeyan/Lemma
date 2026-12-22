@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { Routes, Route, useLocation, Navigate } from 'react-router-dom';
-import { MotionConfig } from 'framer-motion';
+import { motion, MotionConfig } from 'framer-motion';
 import { AuthProvider } from './context/AuthProvider';
 import { ThemeProvider } from './context/ThemeContext';
 import { useAuth } from './hooks/useAuth';
@@ -139,6 +139,7 @@ const ProtectedRoute = ({ children }) => {
 
 // Layout Wrapper for Public Pages
 const PublicLayout = ({ children }) => {
+  const { pathname } = useLocation();
   const [scrollProgress, setScrollProgress] = React.useState(0);
 
   React.useEffect(() => {
@@ -162,7 +163,16 @@ const PublicLayout = ({ children }) => {
       />
       <Navbar />
       <ScrollTelemetryHUD />
-      <main className="bg-[#F8F9FA] dark:bg-[#12151C] min-h-screen text-[#1E2025] dark:text-[#F8F9FA] transition-colors duration-200">{children}</main>
+      <main className="bg-[#F8F9FA] dark:bg-[#12151C] min-h-screen text-[#1E2025] dark:text-[#F8F9FA] transition-colors duration-200">
+        <motion.div
+          key={pathname}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+        >
+          {children}
+        </motion.div>
+      </main>
       <Footer />
     </>
   );

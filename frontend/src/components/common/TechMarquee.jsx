@@ -1,7 +1,30 @@
-import React from 'react';
-import { ShieldCheck, Cpu } from 'lucide-react';
+import React, { useRef, useState } from 'react';
+import { motion, useScroll, useVelocity, useSpring, useTransform, useAnimationFrame, useMotionValue } from 'framer-motion';
 
 export const TechMarquee = ({ className = '' }) => {
+  const trackRef = useRef(null);
+  const [isPaused, setIsPaused] = useState(false);
+  const baseX = useMotionValue(0);
+
+  const { scrollY } = useScroll();
+  const scrollVelocity = useVelocity(scrollY);
+  const smoothVelocity = useSpring(scrollVelocity, { damping: 50, stiffness: 320 });
+  const velocityFactor = useTransform(smoothVelocity, [0, 1200], [0, 3.2], { clamp: false });
+
+  useAnimationFrame((_, delta) => {
+    if (isPaused || !trackRef.current) return;
+    const halfWidth = trackRef.current.scrollWidth / 2;
+    if (halfWidth <= 0) return;
+
+    const dt = Math.min(delta, 50) / 1000;
+    const boost = velocityFactor.get();
+    const moveBy = -52 * dt * (1 + Math.abs(boost) * 0.65) * (boost < -0.45 ? -1 : 1);
+
+    let next = baseX.get() + moveBy;
+    if (next <= -halfWidth) next += halfWidth;
+    if (next > 0) next -= halfWidth;
+    baseX.set(next);
+  });
   const marqueeItems = [
     { category: 'ASTU CORE', title: 'ASTU SoCEA Brotherhood · Class of 2026' },
     { category: 'FEA / ETABS', title: 'ETABS 3D Seismic Dynamic Analysis' },
@@ -41,9 +64,17 @@ export const TechMarquee = ({ className = '' }) => {
           </span>
         </div>
 
-        {/* Marquee Track with Masked Fade Edges */}
-        <div className="flex-1 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]">
-          <div className="animate-marquee flex items-center gap-8 sm:gap-10 py-1">
+        {/* Marquee Track with Masked Fade Edges & Scroll-Velocity Momentum */}
+        <div
+          className="flex-1 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]"
+          onMouseEnter={() => setIsPaused(true)}
+          onMouseLeave={() => setIsPaused(false)}
+        >
+          <motion.div
+            ref={trackRef}
+            style={{ x: baseX }}
+            className="flex w-max items-center gap-8 sm:gap-10 py-1 will-change-transform"
+          >
             {marqueeItems.concat(marqueeItems).map((item, idx) => (
               <div 
                 key={idx} 
@@ -65,7 +96,7 @@ export const TechMarquee = ({ className = '' }) => {
                 </span>
               </div>
             ))}
-          </div>
+          </motion.div>
         </div>
 
       </div>

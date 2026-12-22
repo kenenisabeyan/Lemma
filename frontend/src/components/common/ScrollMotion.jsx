@@ -1,5 +1,5 @@
 import React, { useRef } from 'react';
-import { motion, useScroll, useTransform, useSpring } from 'framer-motion';
+import { motion, useScroll, useTransform, useSpring, useMotionValue } from 'framer-motion';
 
 export const ARCHITECTURAL_EASE = [0.22, 1, 0.36, 1];
 export const SCROLL_VIEWPORT = { once: true, amount: 0.12 };
@@ -296,6 +296,67 @@ export const ScrollDatumDivider = ({ label, className = '' }) => {
         viewport={SCROLL_VIEWPORT}
         transition={{ duration: 0.85, ease: ARCHITECTURAL_EASE }}
         className="flex-1 h-px origin-left bg-gradient-to-l from-transparent via-[#D3AE36]/40 to-[#D3AE36]"
+      />
+    </div>
+  );
+};
+
+/**
+ * Spring-damped 3D cursor-tilt container with smooth scroll entrance for media/hero spotlights.
+ */
+export const ScrollTiltFrame = ({ children, className = '', maxTilt = 5, delay = 0 }) => {
+  const rxRaw = useMotionValue(0);
+  const ryRaw = useMotionValue(0);
+  const rotateX = useSpring(rxRaw, { stiffness: 180, damping: 24 });
+  const rotateY = useSpring(ryRaw, { stiffness: 180, damping: 24 });
+
+  const handleMouseMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width - 0.5;
+    const py = (e.clientY - rect.top) / rect.height - 0.5;
+    rxRaw.set(-py * maxTilt * 2);
+    ryRaw.set(px * maxTilt * 2);
+  };
+
+  const handleMouseLeave = () => {
+    rxRaw.set(0);
+    ryRaw.set(0);
+  };
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 24, scale: 0.97 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      viewport={SCROLL_VIEWPORT}
+      transition={{ duration: 0.65, delay, ease: ARCHITECTURAL_EASE }}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      style={{ perspective: 950, rotateX, rotateY }}
+      className={`will-change-transform ${className}`}
+    >
+      {children}
+    </motion.div>
+  );
+};
+
+/**
+ * Scroll-scrubbed vertical progression rail for multi-phase engineering narratives and timelines.
+ */
+export const ScrollScrubBeam = ({ containerRef, className = '' }) => {
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ['start 75%', 'end 70%']
+  });
+  const scaleY = useSpring(scrollYProgress, { stiffness: 140, damping: 26 });
+
+  return (
+    <div
+      aria-hidden="true"
+      className={`pointer-events-none absolute top-0 bottom-0 w-[2px] bg-[#1E2025]/10 dark:bg-white/10 overflow-hidden ${className}`}
+    >
+      <motion.div
+        style={{ scaleY, height: '100%' }}
+        className="w-full origin-top bg-gradient-to-b from-[#D3AE36] via-[#F5E7B2] to-[#D3AE36] shadow-[0_0_12px_rgba(211,174,54,0.65)]"
       />
     </div>
   );

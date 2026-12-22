@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { 
   Mail, 
@@ -8,12 +8,35 @@ import {
   Linkedin, 
   ChevronUp,
   Copy,
-  Check
+  Check,
+  Clock
 } from 'lucide-react';
 import lemmaImg from '../../assets/lemma.JPG';
+import { ScrollReveal } from '../common/ScrollMotion';
+
+const formatAdamaTime = () => {
+  try {
+    return new Intl.DateTimeFormat('en-US', {
+      timeZone: 'Africa/Addis_Ababa',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true
+    }).format(new Date());
+  } catch {
+    return '';
+  }
+};
 
 export const Footer = () => {
   const [copied, setCopied] = useState(false);
+  const [adamaTime, setAdamaTime] = useState(formatAdamaTime);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setAdamaTime(formatAdamaTime());
+    }, 30000);
+    return () => clearInterval(interval);
+  }, []);
 
   const handleCopyEmail = () => {
     navigator.clipboard.writeText('lemmayezedlij21@gmail.com');
@@ -49,6 +72,7 @@ export const Footer = () => {
         {/* ========================================================================= */}
         {/* TOP: PERSONAL HERO CTA (WARM, DIRECT, RECRUITER-FRIENDLY)                 */}
         {/* ========================================================================= */}
+        <ScrollReveal variant="rise">
         <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 pb-10 border-b border-white/5">
           
           {/* Avatar + Personal Introduction */}
@@ -113,10 +137,12 @@ export const Footer = () => {
           </div>
 
         </div>
+        </ScrollReveal>
 
         {/* ========================================================================= */}
         {/* MIDDLE: MINIMALIST PERSONAL DETAILS, SOCIALS & INLINE NAV                 */}
         {/* ========================================================================= */}
+        <ScrollReveal variant="fade" delay={0.08}>
         <div className="py-7 flex flex-col md:flex-row justify-between items-start md:items-center gap-6 border-b border-white/5">
           
           {/* Minimalist Horizontal Navigation */}
@@ -170,17 +196,26 @@ export const Footer = () => {
               <Phone size={14} />
             </a>
             <span className="text-zinc-700">|</span>
-            <div className="flex items-center gap-1.5 text-xs text-[#F8F9FA]/70 font-mono">
-              <MapPin size={13} className="text-[#D3AE36]" />
-              <span>Adama, Ethiopia</span>
+            <div className="flex items-center gap-3 text-xs text-[#F8F9FA]/70 font-mono">
+              <span className="flex items-center gap-1.5">
+                <MapPin size={13} className="text-[#D3AE36]" />
+                <span>Adama, Ethiopia</span>
+              </span>
+              {adamaTime && (
+                <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/5 text-[10px] text-[#D3AE36]">
+                  <Clock size={10} /> {adamaTime} EAT
+                </span>
+              )}
             </div>
           </div>
 
         </div>
+        </ScrollReveal>
 
         {/* ========================================================================= */}
         {/* BOTTOM: PERSONAL SIGNATURE, COPYRIGHT & BACK TO TOP                      */}
         {/* ========================================================================= */}
+        <ScrollReveal variant="fade" delay={0.14}>
         <div className="pt-6 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-[#F8F9FA]/60 font-mono">
           <p className="text-center sm:text-left">
             Designed &amp; Engineered by <strong className="text-[#F8F9FA] font-bold">Lemma Amensisa</strong> · &copy; {new Date().getFullYear()}
@@ -200,6 +235,7 @@ export const Footer = () => {
             </button>
           </div>
         </div>
+        </ScrollReveal>
 
       </div>
     </footer>

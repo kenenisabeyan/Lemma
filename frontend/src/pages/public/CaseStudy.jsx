@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { 
   MapPin, 
   Calendar, 
@@ -22,7 +23,17 @@ import { Modal } from '../../components/common/Modal';
 import { useFetch } from '../../hooks/useFetch';
 import { resolveMediaUrl } from '../../services/api';
 import { BlueprintInspector } from '../../components/engineering/BlueprintInspector';
+import { BlueprintReveal } from '../../components/engineering/BlueprintReveal';
 import { Hero3DCanvas } from '../../components/engineering/Hero3DCanvas';
+import {
+  ScrollReveal,
+  ScrollTextMask,
+  ScrollSpotlightCard,
+  ScrollParallax,
+  ScrollTiltFrame,
+  ScrollDatumDivider,
+  ScrollScrubBeam
+} from '../../components/common/ScrollMotion';
 
 const parseSoftwareList = (raw) => {
   if (Array.isArray(raw)) return raw;
@@ -164,6 +175,7 @@ export const CaseStudyPage = () => {
   const { slug } = useParams();
   const navigate = useNavigate();
   const [copied, setCopied] = useState(false);
+  const phasesRef = useRef(null);
 
   const { data, loading, error } = useFetch(`/projects/${slug}`);
   const { data: allData } = useFetch('/projects');
@@ -323,7 +335,9 @@ export const CaseStudyPage = () => {
           </div>
 
           {/* Main Project Feature Image */}
-          <div className="relative aspect-[16/9] rounded-3xl overflow-hidden mb-10 group border border-zinc-200/80 dark:border-[#31394D] shadow-sm">
+          <ScrollParallax offsetPx={14} scaleRange={[0.985, 1.015]} className="mb-10">
+          <ScrollTiltFrame maxTilt={4}>
+          <div className="relative aspect-[16/9] rounded-3xl overflow-hidden group border border-zinc-200/80 dark:border-[#31394D] shadow-sm">
             <img
               src={resolveMediaUrl(project.imageUrl)}
               alt={project.title}
@@ -337,33 +351,35 @@ export const CaseStudyPage = () => {
               <span className="text-zinc-300 hidden sm:inline font-semibold">ASTU SoCEA VERIFIED • EBCS EN &amp; ERA COMPLIANT</span>
             </div>
           </div>
+          </ScrollTiltFrame>
+          </ScrollParallax>
 
           {/* Structural Metadata Bar (4 DIV Cards) */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 py-2">
-            <div className="bg-black/[0.03] dark:bg-white/[0.04] rounded-2xl p-4">
+            <ScrollSpotlightCard delay={0.04} className="bg-black/[0.03] dark:bg-white/[0.04] rounded-2xl p-4">
               <span className="text-[10px] font-mono uppercase text-[#1E2025]/60 dark:text-[#F8F9FA]/60 block mb-1">Geographic Location</span>
               <span className="text-sm font-bold text-[#1E2025] dark:text-[#F8F9FA] flex items-center gap-1.5">
                 <MapPin size={14} className="text-[#D3AE36]" /> {project.location}
               </span>
-            </div>
-            <div className="bg-black/[0.03] dark:bg-white/[0.04] rounded-2xl p-4">
+            </ScrollSpotlightCard>
+            <ScrollSpotlightCard delay={0.09} className="bg-black/[0.03] dark:bg-white/[0.04] rounded-2xl p-4">
               <span className="text-[10px] font-mono uppercase text-[#1E2025]/60 dark:text-[#F8F9FA]/60 block mb-1">Completion Year</span>
               <span className="text-sm font-bold text-[#1E2025] dark:text-[#F8F9FA] flex items-center gap-1.5">
                 <Calendar size={14} className="text-[#D3AE36]" /> {project.year}
               </span>
-            </div>
-            <div className="bg-black/[0.03] dark:bg-white/[0.04] rounded-2xl p-4">
+            </ScrollSpotlightCard>
+            <ScrollSpotlightCard delay={0.14} className="bg-black/[0.03] dark:bg-white/[0.04] rounded-2xl p-4">
               <span className="text-[10px] font-mono uppercase text-[#1E2025]/60 dark:text-[#F8F9FA]/60 block mb-1">Structural Role</span>
               <span className="text-sm font-bold text-[#1E2025] dark:text-[#F8F9FA] flex items-center gap-1.5">
                 <ShieldCheck size={14} className="text-[#D3AE36]" /> {project.role || 'Lead Structural Engineer'}
               </span>
-            </div>
-            <div className="bg-black/[0.03] dark:bg-white/[0.04] rounded-2xl p-4">
+            </ScrollSpotlightCard>
+            <ScrollSpotlightCard delay={0.19} className="bg-black/[0.03] dark:bg-white/[0.04] rounded-2xl p-4">
               <span className="text-[10px] font-mono uppercase text-[#1E2025]/60 dark:text-[#F8F9FA]/60 block mb-1">Client / Authority</span>
               <span className="text-sm font-bold text-[#1E2025] dark:text-[#F8F9FA] flex items-center gap-1.5 truncate">
                 <Building size={14} className="text-[#D3AE36] shrink-0" /> {project.client || 'ASTU SoCEA'}
               </span>
-            </div>
+            </ScrollSpotlightCard>
           </div>
 
         </div>
@@ -377,30 +393,36 @@ export const CaseStudyPage = () => {
           
           {/* System & Material Specifications Grid (2 DIV Cards) */}
           <div className="grid md:grid-cols-2 gap-6 mb-12">
-            <div className="bg-black/[0.03] dark:bg-white/[0.04] rounded-3xl p-6 sm:p-7">
+            <ScrollReveal variant="slideLeft">
+            <ScrollSpotlightCard className="bg-black/[0.03] dark:bg-white/[0.04] rounded-3xl p-6 sm:p-7 h-full">
               <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-[#D3AE36] mb-3 flex items-center gap-2">
                 <Layers size={16} /> Lateral &amp; Gravity Structural System
               </h3>
               <p className="text-sm text-[#1E2025]/85 dark:text-[#F8F9FA]/85 leading-relaxed">
                 {project.structuralSystem}
               </p>
-            </div>
+            </ScrollSpotlightCard>
+            </ScrollReveal>
 
-            <div className="bg-black/[0.03] dark:bg-white/[0.04] rounded-3xl p-6 sm:p-7">
+            <ScrollReveal variant="slideRight">
+            <ScrollSpotlightCard className="bg-black/[0.03] dark:bg-white/[0.04] rounded-3xl p-6 sm:p-7 h-full">
               <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-[#D3AE36] mb-3 flex items-center gap-2">
                 <Building size={16} /> Primary Materials Specified
               </h3>
               <p className="text-sm text-[#1E2025]/85 dark:text-[#F8F9FA]/85 leading-relaxed">
                 {project.materials}
               </p>
-            </div>
+            </ScrollSpotlightCard>
+            </ScrollReveal>
           </div>
 
-          {/* 5-STEP CASE STUDY NARRATIVE (Modern Clear DIV Cards) */}
-          <div className="flex flex-col gap-6">
+          {/* 5-STEP CASE STUDY NARRATIVE (Modern Clear DIV Cards + Scroll Scrub Spine) */}
+          <div ref={phasesRef} className="relative pl-6 sm:pl-8 flex flex-col gap-6">
+            <ScrollScrubBeam containerRef={phasesRef} className="left-0" />
             
             {/* Step 1: Overview */}
-            <div className="rounded-3xl bg-black/[0.03] dark:bg-white/[0.04] p-6 sm:p-7 transition-all">
+            <ScrollReveal variant="rise" delay={0.04}>
+            <ScrollSpotlightCard className="rounded-3xl bg-black/[0.03] dark:bg-white/[0.04] p-6 sm:p-7 transition-all">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#D3AE36]/10 text-[#D3AE36] font-mono text-[10px] font-bold uppercase tracking-wider mb-3">
                 <span>✦</span> Phase 01 • Context &amp; Scope
               </div>
@@ -408,10 +430,12 @@ export const CaseStudyPage = () => {
               <p className="text-sm sm:text-base text-[#1E2025]/85 dark:text-[#F8F9FA]/85 leading-relaxed">
                 {project.description}
               </p>
-            </div>
+            </ScrollSpotlightCard>
+            </ScrollReveal>
 
             {/* Step 2: Challenge */}
-            <div className="rounded-3xl bg-black/[0.03] dark:bg-white/[0.04] p-6 sm:p-7 transition-all">
+            <ScrollReveal variant="rise" delay={0.06}>
+            <ScrollSpotlightCard className="rounded-3xl bg-black/[0.03] dark:bg-white/[0.04] p-6 sm:p-7 transition-all">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#D3AE36]/10 text-[#D3AE36] font-mono text-[10px] font-bold uppercase tracking-wider mb-3">
                 <span>✦</span> Phase 02 • Technical Boundary
               </div>
@@ -422,10 +446,12 @@ export const CaseStudyPage = () => {
               <div className="p-3 rounded-xl bg-black/[0.04] dark:bg-white/[0.06] font-mono text-xs text-[#D3AE36] font-semibold">
                 EBCS EN 1998 Seismic Drift &amp; Local Geotechnical Settlement Mitigations Enforced
               </div>
-            </div>
+            </ScrollSpotlightCard>
+            </ScrollReveal>
 
             {/* Step 3: Engineering Approach */}
-            <div className="rounded-3xl bg-black/[0.03] dark:bg-white/[0.04] p-6 sm:p-7 transition-all">
+            <ScrollReveal variant="rise" delay={0.08}>
+            <ScrollSpotlightCard className="rounded-3xl bg-black/[0.03] dark:bg-white/[0.04] p-6 sm:p-7 transition-all">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#D3AE36]/10 text-[#D3AE36] font-mono text-[10px] font-bold uppercase tracking-wider mb-3">
                 <span>✦</span> Phase 03 • Mechanics &amp; Simulation
               </div>
@@ -437,10 +463,12 @@ export const CaseStudyPage = () => {
                 <Cpu className="text-[#D3AE36] shrink-0" size={20} />
                 <span>Full 3D dynamic response spectrum analysis, lateral stiffness checks, and seismic shear wall distribution validated against EBCS EN 1998 Zone 4 and EBCS EN 1992.</span>
               </div>
-            </div>
+            </ScrollSpotlightCard>
+            </ScrollReveal>
 
             {/* Step 4: Solution */}
-            <div className="rounded-3xl bg-black/[0.03] dark:bg-white/[0.04] p-6 sm:p-7 transition-all">
+            <ScrollReveal variant="rise" delay={0.1}>
+            <ScrollSpotlightCard className="rounded-3xl bg-black/[0.03] dark:bg-white/[0.04] p-6 sm:p-7 transition-all">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#D3AE36]/10 text-[#D3AE36] font-mono text-[10px] font-bold uppercase tracking-wider mb-3">
                 <span>✦</span> Phase 04 • Implementation
               </div>
@@ -448,10 +476,12 @@ export const CaseStudyPage = () => {
               <p className="text-sm sm:text-base text-[#1E2025]/85 dark:text-[#F8F9FA]/85 leading-relaxed">
                 {project.solution}
               </p>
-            </div>
+            </ScrollSpotlightCard>
+            </ScrollReveal>
 
             {/* Step 5: Result */}
-            <div className="rounded-3xl bg-black/[0.04] dark:bg-white/[0.05] p-6 sm:p-7 transition-all">
+            <ScrollReveal variant="zoom" delay={0.12}>
+            <ScrollSpotlightCard className="rounded-3xl bg-black/[0.04] dark:bg-white/[0.05] p-6 sm:p-7 transition-all">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#D3AE36] text-[#12151C] font-mono text-[10px] font-black uppercase tracking-wider mb-3">
                 <CheckCircle2 size={13} /> Phase 05 • Performance Verification
               </div>
@@ -459,7 +489,8 @@ export const CaseStudyPage = () => {
               <p className="text-base sm:text-lg text-[#1E2025] dark:text-[#F8F9FA] font-bold leading-relaxed">
                 {project.result}
               </p>
-            </div>
+            </ScrollSpotlightCard>
+            </ScrollReveal>
 
           </div>
 
@@ -472,20 +503,29 @@ export const CaseStudyPage = () => {
       <section className="py-20 sm:py-24 bg-[#F8F9FA] dark:bg-[#12151C] transition-colors">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
+          <ScrollDatumDivider label="CAD Inspection & Layer Control" className="mb-10" />
           <div className="mb-10 text-center max-w-2xl mx-auto">
-            <div className="inline-flex items-center gap-2 text-xs font-mono font-bold text-[#D3AE36] mb-2 uppercase tracking-wider">
-              <span className="w-2 h-2 rounded-full bg-[#D3AE36] animate-pulse"></span>
-              Multi-Layer CAD Telemetry Board
-            </div>
-            <h3 className="text-2xl lg:text-3xl font-black text-[#1E2025] dark:text-[#F8F9FA] tracking-tight mb-2">
-              Interactive Drawing <span className="text-[#D3AE36]">Dossier &amp; FEA Inspector.</span>
-            </h3>
-            <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
-              Examine the engineering layers for this structure: toggle between 3D non-linear stress wireframes, physical architectural finishes, and high-strength rebar / post-tensioning profiles.
-            </p>
+            <ScrollReveal variant="fade">
+              <div className="inline-flex items-center gap-2 text-xs font-mono font-bold text-[#D3AE36] mb-2 uppercase tracking-wider">
+                <span className="w-2 h-2 rounded-full bg-[#D3AE36] animate-pulse"></span>
+                Multi-Layer CAD Telemetry Board
+              </div>
+            </ScrollReveal>
+            <ScrollTextMask showRule ruleAlign="center">
+              <h3 className="text-2xl lg:text-3xl font-black text-[#1E2025] dark:text-[#F8F9FA] tracking-tight mb-2">
+                Interactive Drawing <span className="text-[#D3AE36]">Dossier &amp; FEA Inspector.</span>
+              </h3>
+            </ScrollTextMask>
+            <ScrollReveal variant="rise" delay={0.1}>
+              <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mt-2">
+                Examine the engineering layers for this structure: toggle between 3D non-linear stress wireframes, physical architectural finishes, and high-strength rebar / post-tensioning profiles.
+              </p>
+            </ScrollReveal>
           </div>
 
-          <BlueprintInspector />
+          <ScrollReveal variant="rise" delay={0.08}>
+            <BlueprintInspector />
+          </ScrollReveal>
 
           {/* Software Stack Used */}
           <div className="pt-12 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-t border-zinc-200/80 dark:border-[#31394D]/60 mt-12">
@@ -527,11 +567,15 @@ export const CaseStudyPage = () => {
               </div>
 
               <div className="grid md:grid-cols-2 gap-6">
-                {relatedProjects.map((rel) => (
-                  <Link
+                {relatedProjects.map((rel, idx) => (
+                  <ScrollSpotlightCard
                     key={rel.id}
+                    delay={idx * 0.09}
+                    className="rounded-3xl bg-transparent sm:bg-black/[0.02] sm:dark:bg-white/[0.03] p-6 transition-all group"
+                  >
+                  <Link
                     to={`/projects/${rel.slug}`}
-                    className="rounded-3xl bg-transparent sm:bg-black/[0.02] sm:dark:bg-white/[0.03] p-6 transition-all group flex flex-col justify-between"
+                    className="flex flex-col justify-between h-full"
                   >
                     <div>
                       <span className="text-[10px] font-mono text-[#D3AE36] uppercase tracking-wider block mb-2 font-bold">{rel.category}</span>
@@ -542,12 +586,14 @@ export const CaseStudyPage = () => {
                       Open Case Study <ArrowUpRight size={12} />
                     </span>
                   </Link>
+                  </ScrollSpotlightCard>
                 ))}
               </div>
             </div>
           )}
 
           {/* Bottom Consultation CTA Architectural DIV Card */}
+          <BlueprintReveal>
           <div className="p-8 sm:p-10 rounded-3xl bg-transparent sm:bg-black/[0.02] sm:dark:bg-white/[0.03] transition-all flex flex-col md:flex-row items-center justify-between gap-8">
             <div className="text-left max-w-2xl space-y-2">
               <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-[#D3AE36] font-bold">
@@ -569,6 +615,7 @@ export const CaseStudyPage = () => {
               <ArrowUpRight size={15} />
             </button>
           </div>
+          </BlueprintReveal>
 
         </div>
       </section>

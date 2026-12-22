@@ -20,6 +20,15 @@ import {
 import { useFetch } from '../../hooks/useFetch';
 import { resolveMediaUrl } from '../../services/api';
 import { formatDate } from '../../utils/formatDates';
+import { BlueprintReveal } from '../../components/engineering/BlueprintReveal';
+import {
+  ScrollReveal,
+  ScrollTextMask,
+  ScrollSpotlightCard,
+  ScrollParallax,
+  ScrollTiltFrame,
+  ScrollDatumDivider
+} from '../../components/common/ScrollMotion';
 
 export const InsightDetail = () => {
   const { slug } = useParams();
@@ -183,10 +192,14 @@ Analyzing cumulative cut-fill volumes across chainages minimizes costly external
 
           {/* Featured Image */}
           {article.imageUrl && (
-            <div className="aspect-[16/9] rounded-3xl overflow-hidden mb-12 relative shadow-md">
-              <img src={resolveMediaUrl(article.imageUrl)} alt={article.title} className="w-full h-full object-cover" />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent pointer-events-none" />
-            </div>
+            <ScrollParallax offsetPx={14} scaleRange={[0.985, 1.015]} className="mb-12">
+            <ScrollTiltFrame maxTilt={4}>
+              <div className="aspect-[16/9] rounded-3xl overflow-hidden relative shadow-md">
+                <img src={resolveMediaUrl(article.imageUrl)} alt={article.title} className="w-full h-full object-cover" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent pointer-events-none" />
+              </div>
+            </ScrollTiltFrame>
+            </ScrollParallax>
           )}
 
           {/* Article Body Content */}
@@ -194,30 +207,37 @@ Analyzing cumulative cut-fill volumes across chainages minimizes costly external
             {article.content.split('\n\n').map((paragraph, index) => {
               if (paragraph.startsWith('### ')) {
                 return (
-                  <h3 key={index} className="text-xl sm:text-2xl font-black text-[#1E2025] dark:text-[#F8F9FA] text-left pt-6 pb-2 border-l-4 border-[#D3AE36] pl-4">
-                    {paragraph.replace('### ', '')}
-                  </h3>
+                  <ScrollTextMask key={index} showRule ruleAlign="left" delay={0.04}>
+                    <h3 className="text-xl sm:text-2xl font-black text-[#1E2025] dark:text-[#F8F9FA] text-left pt-6 pb-2 border-l-4 border-[#D3AE36] pl-4">
+                      {paragraph.replace('### ', '')}
+                    </h3>
+                  </ScrollTextMask>
                 );
               }
               if (paragraph.startsWith('- ')) {
                 const bullets = paragraph.split('\n- ');
                 return (
-                  <ul key={index} className="space-y-2 pl-4 list-disc text-sm sm:text-base text-[#1E2025]/90 dark:text-[#F8F9FA]/90">
-                    {bullets.map((b, i) => (
-                      <li key={i}>{b.replace(/^- /, '')}</li>
-                    ))}
-                  </ul>
+                  <ScrollReveal key={index} variant="rise" delay={0.05}>
+                    <ul className="space-y-2 pl-4 list-disc text-sm sm:text-base text-[#1E2025]/90 dark:text-[#F8F9FA]/90">
+                      {bullets.map((b, i) => (
+                        <li key={i}>{b.replace(/^- /, '')}</li>
+                      ))}
+                    </ul>
+                  </ScrollReveal>
                 );
               }
               return (
-                <p key={index} className="text-[#1E2025]/90 dark:text-[#F8F9FA]/90 leading-relaxed text-sm sm:text-base">
-                  {paragraph}
-                </p>
+                <ScrollReveal key={index} variant="rise" delay={0.04}>
+                  <p className="text-[#1E2025]/90 dark:text-[#F8F9FA]/90 leading-relaxed text-sm sm:text-base">
+                    {paragraph}
+                  </p>
+                </ScrollReveal>
               );
             })}
           </div>
 
           {/* Academic & ASTU Formal Citation Box */}
+          <BlueprintReveal>
           <div className="rounded-3xl bg-black/[0.03] dark:bg-white/[0.04] p-6 sm:p-8">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 pb-3 border-b border-black/5 dark:border-white/5">
               <div className="flex items-center gap-2 text-xs font-mono text-[#D3AE36]">
@@ -261,6 +281,7 @@ Analyzing cumulative cut-fill volumes across chainages minimizes costly external
               </button>
             </div>
           </div>
+          </BlueprintReveal>
 
         </div>
       </section>
@@ -270,8 +291,10 @@ Analyzing cumulative cut-fill volumes across chainages minimizes costly external
       {/* ========================================================================= */}
       <section className="py-20 sm:py-24 bg-[#DFE2EB] dark:bg-[#1E2025] transition-colors">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          <ScrollDatumDivider label="Research Continuity & Collaboration" className="mb-10" />
           
           {/* Article Footer & Consultation Link */}
+          <ScrollReveal variant="zoom">
           <div className="rounded-3xl bg-black/[0.03] dark:bg-white/[0.04] p-6 sm:p-8 mb-12 flex flex-col sm:flex-row justify-between items-center gap-6">
             <div className="text-left max-w-xl">
               <h4 className="text-xl font-black text-[#1E2025] dark:text-[#F8F9FA] mb-1">
@@ -286,19 +309,26 @@ Analyzing cumulative cut-fill volumes across chainages minimizes costly external
               Connect With Brothers <ArrowUpRight size={14} />
             </button>
           </div>
+          </ScrollReveal>
 
           {/* Related Articles */}
           {related.length > 0 && (
             <div>
-              <h3 className="text-2xl font-black text-[#1E2025] dark:text-[#F8F9FA] mb-6">
-                More <span className="text-[#D3AE36]">Engineering Insights</span>
-              </h3>
+              <ScrollTextMask showRule ruleAlign="left" className="mb-6">
+                <h3 className="text-2xl font-black text-[#1E2025] dark:text-[#F8F9FA]">
+                  More <span className="text-[#D3AE36]">Engineering Insights</span>
+                </h3>
+              </ScrollTextMask>
               <div className="grid sm:grid-cols-2 gap-6">
-                {related.map(rel => (
-                  <Link
+                {related.map((rel, idx) => (
+                  <ScrollSpotlightCard
                     key={rel.id}
+                    delay={idx * 0.08}
+                    className="rounded-3xl bg-black/[0.03] dark:bg-white/[0.04] p-6 sm:p-7 hover:bg-black/[0.05] dark:hover:bg-white/[0.06] transition-all group"
+                  >
+                  <Link
                     to={`/insights/${rel.slug}`}
-                    className="rounded-3xl bg-black/[0.03] dark:bg-white/[0.04] p-6 sm:p-7 hover:bg-black/[0.05] dark:hover:bg-white/[0.06] transition-all group flex flex-col justify-between"
+                    className="flex flex-col justify-between h-full"
                   >
                     <div>
                       <span className="text-[10px] font-mono text-[#D3AE36] uppercase tracking-wider block mb-2 font-bold">{rel.category}</span>
@@ -308,6 +338,7 @@ Analyzing cumulative cut-fill volumes across chainages minimizes costly external
                       Read Article <ArrowUpRight size={13} />
                     </span>
                   </Link>
+                  </ScrollSpotlightCard>
                 ))}
               </div>
             </div>

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { 
@@ -30,13 +30,15 @@ import {
   ScrollTextMask,
   KineticWords,
   ScrollSpotlightCard,
-  ScrollDatumDivider
+  ScrollDatumDivider,
+  ScrollScrubBeam
 } from '../../components/common/ScrollMotion';
 
 export const Experience = () => {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('milestones');
   const [selectedMilestoneIdx, setSelectedMilestoneIdx] = useState(0);
+  const timelineRef = useRef(null);
 
   const engineeringMilestones = [
     {
@@ -452,7 +454,8 @@ export const Experience = () => {
             transition={{ duration: 0.28 }}
             className="mb-24"
           >
-            <div className="flex flex-col gap-8 relative border-l-2 border-[#1E2025]/15 dark:border-white/15 pl-8 ml-4">
+            <div ref={timelineRef} className="flex flex-col gap-8 relative pl-8 ml-4">
+              <ScrollScrubBeam containerRef={timelineRef} className="left-0" />
               {CAREER_TIMELINE.map((item, index) => (
                 <ScrollReveal key={index} variant="slideRight" delay={index * 0.08} className="relative group">
                   <div className="absolute -left-[45px] top-6 w-5 h-5 rounded-full bg-[#DFE2EB] dark:bg-[#1E2025] border-2 border-[#D3AE36] group-hover:scale-125 transition-transform shadow-xs flex items-center justify-center">
