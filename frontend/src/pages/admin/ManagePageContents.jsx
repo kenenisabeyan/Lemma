@@ -28,6 +28,115 @@ import { PAGE_CMS_CONFIG, resolveSectionMedia } from '../../utils/pageContentSch
 import { usePageContent } from '../../context/PageContentContext';
 import api from '../../services/api';
 
+const BUILTIN_IMAGE_PRESETS = [
+  { value: 'asset:lemma', label: 'Photo 1' },
+  { value: 'asset:lemma-two', label: 'Photo 2' },
+  { value: 'asset:lemma-three', label: 'Photo 3' },
+  { value: 'asset:lemma-four', label: 'Site Photo 4' }
+];
+
+const ImageFieldControl = ({ value, onChange, alt, isUploading, onFileSelect, compact = false }) => {
+  const resolvedSrc = value ? resolveSectionMedia(value, '') : '';
+
+  return (
+    <div
+      className={
+        compact
+          ? 'space-y-2.5 p-2.5 rounded-xl bg-[#12151C]/70 border border-[#2D3137]'
+          : 'space-y-3 p-3.5 rounded-xl bg-[#12151C] border border-[#333]'
+      }
+    >
+      <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center">
+        {resolvedSrc ? (
+          <img
+            src={resolvedSrc}
+            alt={alt}
+            className={
+              compact
+                ? 'w-12 h-12 rounded-xl object-cover border border-[#333] shrink-0 bg-[#181C26]'
+                : 'w-14 h-14 rounded-xl object-cover border border-[#333] shrink-0 bg-[#181C26]'
+            }
+          />
+        ) : (
+          <div
+            className={
+              compact
+                ? 'w-12 h-12 rounded-xl border border-dashed border-[#333] shrink-0 bg-[#181C26] flex items-center justify-center text-[9px] font-mono text-[#6C757D]'
+                : 'w-14 h-14 rounded-xl border border-dashed border-[#333] shrink-0 bg-[#181C26] flex items-center justify-center text-[10px] font-mono text-[#6C757D]'
+            }
+          >
+            IMG
+          </div>
+        )}
+        <input
+          type="text"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder="/uploads/... or https://... or asset:lemma"
+          className="flex-1 w-full bg-[#181C26] border border-[#333] focus:border-[#D3AE36] rounded-xl px-3.5 py-2.5 text-xs font-mono text-[#F8F9FA] focus:outline-none"
+        />
+        <label
+          className={
+            compact
+              ? 'px-3 py-2 rounded-xl bg-[#232936] border border-[#D3AE36]/40 hover:bg-[#D3AE36] hover:text-[#12151C] text-[#D3AE36] text-[11px] font-mono font-bold uppercase cursor-pointer inline-flex items-center gap-1.5 shrink-0 transition-colors'
+              : 'px-4 py-2.5 rounded-xl bg-[#D3AE36]/15 border border-[#D3AE36]/40 hover:bg-[#D3AE36] text-[#D3AE36] hover:text-[#12151C] text-xs font-mono font-bold uppercase cursor-pointer inline-flex items-center gap-1.5 shrink-0 transition-colors'
+          }
+        >
+          <Upload size={compact ? 12 : 13} />
+          <span>{isUploading ? 'Uploading...' : compact ? 'Upload' : 'Upload Image'}</span>
+          <input
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              e.target.value = '';
+              if (f) onFileSelect(f);
+            }}
+          />
+        </label>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-1.5">
+        <span className="text-[10px] font-mono uppercase tracking-wider text-[#6C757D] mr-1">
+          Presets:
+        </span>
+        {BUILTIN_IMAGE_PRESETS.map((preset) => {
+          const isSelected = value === preset.value;
+          return (
+            <button
+              key={preset.value}
+              type="button"
+              onClick={() => onChange(preset.value)}
+              className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-lg border text-[10px] font-mono font-bold transition-colors ${
+                isSelected
+                  ? 'bg-[#D3AE36]/20 border-[#D3AE36] text-[#D3AE36]'
+                  : 'bg-[#181C26] border-[#2D3137] text-[#9CA3AF] hover:border-[#D3AE36]/50 hover:text-[#F8F9FA]'
+              }`}
+            >
+              <img
+                src={resolveSectionMedia(preset.value, '')}
+                alt={preset.label}
+                className="w-3.5 h-3.5 rounded object-cover"
+              />
+              <span>{preset.label}</span>
+            </button>
+          );
+        })}
+        {value && (
+          <button
+            type="button"
+            onClick={() => onChange('')}
+            className="ml-auto px-2 py-1 rounded-lg bg-[#181C26] border border-[#2D3137] hover:border-red-500/40 text-[10px] font-mono text-[#9CA3AF] hover:text-red-400 transition-colors"
+          >
+            Clear
+          </button>
+        )}
+      </div>
+    </div>
+  );
+};
+
 export const ManagePageContents = () => {
   const { pageKey: routePageKey } = useParams();
   const navigate = useNavigate();
@@ -766,45 +875,21 @@ export const ManagePageContents = () => {
                                             className="w-full bg-[#181C26] border border-[#333] focus:border-[#D3AE36] rounded-xl px-3.5 py-2.5 text-xs text-[#F8F9FA] focus:outline-none"
                                           />
                                         ) : sub.type === 'image' ? (
-                                          <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center">
-                                            {subVal && (
-                                              <img
-                                                src={resolveSectionMedia(subVal, '')}
-                                                alt={itemHeading}
-                                                className="w-12 h-12 rounded-xl object-cover border border-[#333] shrink-0"
-                                              />
-                                            )}
-                                            <input
-                                              type="text"
-                                              value={subVal}
-                                              onChange={(e) =>
-                                                handleArrayItemChange(field.name, idx, sub.name, e.target.value)
-                                              }
-                                              placeholder="/uploads/... or https://... or asset:lemma"
-                                              className="flex-1 w-full bg-[#181C26] border border-[#333] focus:border-[#D3AE36] rounded-xl px-3.5 py-2 text-xs font-mono text-[#F8F9FA] focus:outline-none"
-                                            />
-                                            <label className="px-3 py-2 rounded-xl bg-[#232936] border border-[#D3AE36]/40 hover:bg-[#D3AE36] hover:text-[#12151C] text-[#D3AE36] text-[11px] font-mono font-bold uppercase cursor-pointer inline-flex items-center gap-1.5 shrink-0">
-                                              <Upload size={12} />
-                                              <span>
-                                                {uploadingField === `${field.name}-${idx}-${sub.name}`
-                                                  ? 'Uploading...'
-                                                  : 'Upload'}
-                                              </span>
-                                              <input
-                                                type="file"
-                                                accept="image/*"
-                                                className="hidden"
-                                                onChange={(e) => {
-                                                  const f = e.target.files?.[0];
-                                                  if (!f) return;
-                                                  setUploadingField(`${field.name}-${idx}-${sub.name}`);
-                                                  handleImageUpload(f, (url) =>
-                                                    handleArrayItemChange(field.name, idx, sub.name, url)
-                                                  );
-                                                }}
-                                              />
-                                            </label>
-                                          </div>
+                                          <ImageFieldControl
+                                            value={subVal}
+                                            onChange={(val) =>
+                                              handleArrayItemChange(field.name, idx, sub.name, val)
+                                            }
+                                            alt={itemHeading}
+                                            isUploading={uploadingField === `${field.name}-${idx}-${sub.name}`}
+                                            onFileSelect={(f) => {
+                                              setUploadingField(`${field.name}-${idx}-${sub.name}`);
+                                              handleImageUpload(f, (url) =>
+                                                handleArrayItemChange(field.name, idx, sub.name, url)
+                                              );
+                                            }}
+                                            compact
+                                          />
                                         ) : (
                                           <input
                                             type="text"
@@ -835,37 +920,16 @@ export const ManagePageContents = () => {
                       <label className="block text-[10px] font-mono uppercase tracking-wider text-[#9CA3AF] mb-1.5 font-bold">
                         {field.label}
                       </label>
-                      <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 p-3 rounded-xl bg-[#12151C] border border-[#333]">
-                        {val && (
-                          <img
-                            src={resolveSectionMedia(val, '')}
-                            alt={field.label}
-                            className="w-14 h-14 rounded-xl object-cover border border-[#333] shrink-0"
-                          />
-                        )}
-                        <input
-                          type="text"
-                          value={val}
-                          onChange={(e) => handleFieldChange(field.name, e.target.value)}
-                          placeholder="/uploads/... or https://... or asset:lemma"
-                          className="flex-1 w-full bg-[#181C26] border border-[#333] focus:border-[#D3AE36] rounded-xl px-3.5 py-2.5 text-xs font-mono text-[#F8F9FA] focus:outline-none"
-                        />
-                        <label className="px-4 py-2.5 rounded-xl bg-[#D3AE36]/15 border border-[#D3AE36]/40 hover:bg-[#D3AE36] text-[#D3AE36] hover:text-[#12151C] text-xs font-mono font-bold uppercase cursor-pointer inline-flex items-center gap-1.5 shrink-0">
-                          <Upload size={13} />
-                          <span>{uploadingField === field.name ? 'Uploading...' : 'Upload Image'}</span>
-                          <input
-                            type="file"
-                            accept="image/*"
-                            className="hidden"
-                            onChange={(e) => {
-                              const f = e.target.files?.[0];
-                              if (!f) return;
-                              setUploadingField(field.name);
-                              handleImageUpload(f, (url) => handleFieldChange(field.name, url));
-                            }}
-                          />
-                        </label>
-                      </div>
+                      <ImageFieldControl
+                        value={val}
+                        onChange={(nextVal) => handleFieldChange(field.name, nextVal)}
+                        alt={field.label}
+                        isUploading={uploadingField === field.name}
+                        onFileSelect={(f) => {
+                          setUploadingField(field.name);
+                          handleImageUpload(f, (url) => handleFieldChange(field.name, url));
+                        }}
+                      />
                     </div>
                   );
                 }
