@@ -13,6 +13,17 @@ if (resolvedBaseURL.startsWith('http://') || resolvedBaseURL.startsWith('https:/
   }
 }
 
+export const getApiBaseUrl = () => resolvedBaseURL;
+
+export const resolveMediaUrl = (url) => {
+  if (!url || typeof url !== 'string') return url;
+  if (url.startsWith('/uploads/') && (resolvedBaseURL.startsWith('http://') || resolvedBaseURL.startsWith('https://'))) {
+    const backendOrigin = resolvedBaseURL.replace(/\/api$/, '');
+    return `${backendOrigin}${url}`;
+  }
+  return url;
+};
+
 const api = axios.create({
   baseURL: resolvedBaseURL,
   headers: {

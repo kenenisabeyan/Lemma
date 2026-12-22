@@ -31,6 +31,10 @@ export const Footer = () => {
     { name: 'Projects', path: '/projects' },
     { name: 'Services', path: '/services' },
     { name: 'Experience', path: '/experience' },
+    { name: 'Insights', path: '/insights' },
+    { name: 'Resources', path: '/resources' },
+    { name: 'Testimonials', path: '/testimonials' },
+    { name: 'FAQ', path: '/faq' },
     { name: 'Contact', path: '/contact#contact-form' }
   ];
 
@@ -150,7 +154,7 @@ export const Footer = () => {
               <Linkedin size={15} />
             </a>
             <a
-              href="https://t.me"
+              href="https://t.me/lemmaamensisa"
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Telegram"

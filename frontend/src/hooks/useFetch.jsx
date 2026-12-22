@@ -1,10 +1,16 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import api from '../services/api';
 
 export const useFetch = (url, fallbackData = null) => {
   const [data, setData] = useState(fallbackData);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [reloadKey, setReloadKey] = useState(0);
+  const fallbackRef = useRef(fallbackData);
+
+  const refetch = useCallback(() => {
+    setReloadKey((prev) => prev + 1);
+  }, []);
 
   useEffect(() => {
     let isMounted = true;
@@ -21,7 +27,9 @@ export const useFetch = (url, fallbackData = null) => {
         if (isMounted) {
           console.warn(`[useFetch] API endpoint ${url} failed, using fallback data if available:`, err.message);
           setError(err);
-          if (fallbackData) setData(fallbackData);
+          if (fallbackRef.current !== null && fallbackRef.current !== undefined) {
+            setData(fallbackRef.current);
+          }
         }
       })
       .finally(() => {
@@ -29,7 +37,7 @@ export const useFetch = (url, fallbackData = null) => {
       });
 
     return () => { isMounted = false; };
-  }, [url]);
+  }, [url, reloadKey]);
 
-  return { data, loading, error, setData };
+  return { data, loading, error, setData, refetch };
 };

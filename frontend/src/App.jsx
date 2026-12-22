@@ -18,6 +18,7 @@ import { CaseStudyPage } from './pages/public/CaseStudy';
 import { InsightsPage } from './pages/public/InsightsPage';
 import { InsightDetail } from './pages/public/InsightDetail';
 import { ResourcesPage } from './pages/public/ResourcesPage';
+import { TestimonialsPage } from './pages/public/TestimonialsPage';
 import { FaqPage } from './pages/public/FaqPage';
 import { Contact } from './pages/public/Contact';
 
@@ -48,6 +49,7 @@ const ScrollToTop = () => {
       '/experience': 'Experience | Lemma - CIVIL ENG | ASTU',
       '/insights': 'Insights | Lemma - CIVIL ENG | ASTU',
       '/resources': 'Resources | Lemma - CIVIL ENG | ASTU',
+      '/testimonials': 'Testimonials | Lemma - CIVIL ENG | ASTU',
       '/contact': 'Contact | Lemma - CIVIL ENG | ASTU',
       '/faq': 'FAQ | Lemma - CIVIL ENG | ASTU',
       '/admin/login': 'Admin Portal | Lemma - CIVIL ENG | ASTU',
@@ -152,7 +154,7 @@ export default function App() {
         <Route path="/insights" element={<PublicLayout><InsightsPage /></PublicLayout>} />
         <Route path="/insights/:slug" element={<PublicLayout><InsightDetail /></PublicLayout>} />
         <Route path="/resources" element={<PublicLayout><ResourcesPage /></PublicLayout>} />
-        <Route path="/testimonials" element={<Navigate to="/#testimonials" replace />} />
+        <Route path="/testimonials" element={<PublicLayout><TestimonialsPage /></PublicLayout>} />
         <Route path="/faq" element={<PublicLayout><FaqPage /></PublicLayout>} />
         <Route path="/contact" element={<PublicLayout><Contact /></PublicLayout>} />
 
