@@ -140,3 +140,13 @@ model SiteSettings {
   metaDescription String  @default("Professional structural engineering portfolio featuring high-rise analysis, seismic retrofitting, concrete & steel design case studies.")
   updatedAt      DateTime @updatedAt
 }
+
+model PageContent {
+  id         String   @id @default(uuid())
+  pageKey    String
+  sectionKey String
+  data       String   // JSON payload storing text, metadata, and structured items for each page section
+  updatedAt  DateTime @updatedAt
+
+  @@unique([pageKey, sectionKey])
+}

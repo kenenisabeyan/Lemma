@@ -18,6 +18,7 @@ const contactRoutes = require('./src/routes/contactRoutes');
 const settingsRoutes = require('./src/routes/settingsRoutes');
 const resourceRoutes = require('./src/routes/resourceRoutes');
 const faqRoutes = require('./src/routes/faqRoutes');
+const pageContentRoutes = require('./src/routes/pageContentRoutes');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -70,6 +71,7 @@ app.use('/api/contact', contactRoutes);
 app.use('/api/settings', settingsRoutes);
 app.use('/api/resources', resourceRoutes);
 app.use('/api/faqs', faqRoutes);
+app.use('/api/page-contents', pageContentRoutes);
 
 // Global 404 Route
 app.use('*', (req, res) => {
