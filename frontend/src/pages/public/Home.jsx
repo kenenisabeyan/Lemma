@@ -23,6 +23,7 @@ import {
   Compass
 } from 'lucide-react';
 import { useFetch } from '../../hooks/useFetch';
+import { resolveMediaUrl } from '../../services/api';
 import { TechMarquee } from '../../components/common/TechMarquee';
 import { Hero3DCanvas } from '../../components/engineering/Hero3DCanvas';
 import { LoadPathSimulator } from '../../components/engineering/LoadPathSimulator';
@@ -149,6 +150,8 @@ export const Home = () => {
       clientsCount: 'ASTU SoCEA'
     }
   });
+  const { data: liveProjectsData } = useFetch('/projects');
+  const { data: liveTestimonialsData } = useFetch('/testimonials');
 
   const settings = settingsData?.settings || settingsData || {};
 
@@ -187,16 +190,27 @@ export const Home = () => {
     }
   ];
 
-  const featuredProjects = [
+  const defaultFeaturedProjects = [
     {
       id: '1',
       title: 'ASTU Central Multipurpose Complex & Auditorium',
       slug: 'astu-central-multipurpose-complex',
       category: 'Structural & Buildings',
+      location: 'ASTU Main Campus, Adama, Ethiopia',
+      year: '2025 - 2026',
+      client: 'ASTU School of Civil Engineering & Architecture (SoCEA)',
+      role: 'Lead Student Structural Engineer & Capstone Group Lead',
       metric: '5-Story Dual RC Core',
-      system: 'Dual Shear Wall & Moment Frame',
+      structuralSystem: 'Dual Reinforced Concrete Shear Wall & Moment Resisting Frame',
+      materials: 'C30/37 Reinforced Concrete, Grade 500 High-Yield Ribbed Rebar',
       standard: 'EBCS EN 1992 & 1998',
+      description: '5-story multipurpose academic auditorium and library complex designed as the graduation capstone project with 3D non-linear dynamic spectrum analysis in ETABS.',
       summary: '5-story multipurpose academic auditorium and library complex designed as the graduation capstone project with 3D non-linear dynamic spectrum analysis in ETABS.',
+      challenge: 'Addressing high seismic response factors in the Great East African Rift Valley corridor and optimizing long-span column-free seating areas.',
+      engineeringApproach: 'Conducted 3D finite element modeling in ETABS, non-linear dynamic spectrum analysis, and foundation soil-structure interaction over Adama volcanic tuff.',
+      solution: 'Engineered a dual RC shear wall core coupled with post-tensioned beam-slab systems conforming strictly to EBCS EN 1992 & EBCS EN 1998.',
+      result: 'Received highest capstone evaluation honor from ASTU Civil Engineering faculty and external evaluators.',
+      softwareUsed: JSON.stringify(['ETABS', 'SAP2000', 'AutoCAD', 'SAFE']),
       imageUrl: 'https://images.unsplash.com/photo-1541971875076-8f970d573be6?auto=format&fit=crop&q=80'
     },
     {
@@ -204,10 +218,21 @@ export const Home = () => {
       title: 'Awash River Highway Link Bridge',
       slug: 'awash-river-highway-link-bridge',
       category: 'Highway & Transportation',
+      location: 'Awash Basin Transit Corridor, Oromia, Ethiopia',
+      year: '2024 - 2025',
+      client: 'Ethiopian Roads Administration (ERA) Academic Study',
+      role: 'Student Bridge Design Engineer & Modeler',
       metric: '180m Prestressed Box Girder',
-      system: 'Continuous Concrete Box Girder',
+      structuralSystem: 'Prestressed Concrete Box Girder with Reinforced Concrete Piers',
+      materials: 'Post-Tensioned C40 Concrete, High-Strength Strands, Reinforced Abutments',
       standard: 'ERA Bridge Manual 2024',
+      description: '180-meter continuous prestressed highway bridge handling heavy transit live-loads, seasonal river flood scour, and bedrock socketed caisson piles.',
       summary: '180-meter continuous prestressed highway bridge handling heavy transit live-loads, seasonal river flood scour, and bedrock socketed caisson piles.',
+      challenge: 'Severe seasonal river flood scouring, expansive riverbank clay deposits, and high vehicular dynamic axle loads.',
+      engineeringApproach: 'Utilized SAP2000 and Midas Civil for moving vehicle live-load analysis in accordance with ERA Bridge Design Manual and AASHTO LRFD.',
+      solution: 'Implemented deep driven bored pile foundations anchored into competent bedrock and elastomeric bearing pads.',
+      result: 'Engineered a resilient 100-year design life structure cutting transit corridor bottlenecks.',
+      softwareUsed: JSON.stringify(['SAP2000', 'AutoCAD Civil 3D', 'Midas Civil']),
       imageUrl: 'https://images.unsplash.com/photo-1545558014-8692077e9b5c?auto=format&fit=crop&q=80'
     },
     {
@@ -215,15 +240,39 @@ export const Home = () => {
       title: 'Adama Smart Commercial Plaza',
       slug: 'adama-smart-commercial-plaza',
       category: 'Geotechnical & Foundation',
+      location: 'Adama Commercial Corridor, Ethiopia',
+      year: '2025',
+      client: 'Adama Urban Development & Infrastructure Syndicate',
+      role: 'Senior Design Team Member',
       metric: 'Mat Foundation on Expansive Clay',
-      system: 'Ribbed Raft & Drilled Caissons',
+      structuralSystem: 'Special RC Moment Resisting Frame on Compensated Raft Foundation',
+      materials: 'High-Strength Concrete, Geosynthetic Reinforcement, ASTM A615 Steel',
       standard: 'EBCS 7 & Eurocode 7',
+      description: 'Foundation design in downtown Adama resolving high swelling index clay soils via 4% lime chemical stabilization and rigid RC raft footing.',
       summary: 'Foundation design in downtown Adama resolving high swelling index clay soils via 4% lime chemical stabilization and rigid RC raft footing.',
+      challenge: 'Expansive black cotton soil with high swelling pressure and seasonal moisture fluctuations.',
+      engineeringApproach: 'Conducted consolidation and direct shear lab testing at ASTU Geotechnical Lab; modeled foundation settlement in SAFE.',
+      solution: 'Designed compensated RC mat foundation with 1.5m replacement granular sub-base.',
+      result: 'Prevented differential settlement cracking and achieved full compliance with EBCS 7.',
+      softwareUsed: JSON.stringify(['SAFE', 'ETABS', 'AutoCAD', 'Geostudio']),
       imageUrl: 'https://images.unsplash.com/photo-1579202673506-ca3ce28943ef?auto=format&fit=crop&q=80'
     }
   ];
 
-  const endorsements = [
+  const liveFeatured = (liveProjectsData?.projects || []).filter(p => p.isFeatured);
+  const featuredProjects = (liveFeatured.length >= 3
+    ? liveFeatured.slice(0, 3)
+    : defaultFeaturedProjects
+  ).map((p, idx) => ({
+    ...defaultFeaturedProjects[idx % defaultFeaturedProjects.length],
+    ...p,
+    imageUrl: resolveMediaUrl(p.imageUrl || defaultFeaturedProjects[idx % defaultFeaturedProjects.length].imageUrl),
+    metric: p.metric || p.structuralSystem?.split(' ').slice(0, 4).join(' ') || 'EBCS Verified',
+    standard: p.standard || (Array.isArray(p.softwareUsed) ? p.softwareUsed[0] : 'EBCS EN & ERA'),
+    summary: p.summary || p.description
+  }));
+
+  const defaultEndorsements = [
     {
       name: 'Dr. Abebe Gemechu, Ph.D.',
       role: 'Associate Professor & Capstone Advisor',
@@ -237,6 +286,16 @@ export const Home = () => {
       quote: 'During field site internships, Lemma showed exemplary attention to concrete quality control, bar bending schedules, and surveyor alignment on active commercial building jobsites.'
     }
   ];
+
+  const endorsements = (liveTestimonialsData?.testimonials?.length >= 2
+    ? liveTestimonialsData.testimonials.slice(0, 2).map((t) => ({
+        name: t.clientName,
+        role: t.clientRole,
+        org: t.clientCompany,
+        quote: t.content
+      }))
+    : defaultEndorsements
+  );
 
   return (
     <div className="min-h-screen bg-transparent text-inherit relative selection:bg-[#D3AE36] selection:text-white transition-colors duration-200">
@@ -399,7 +458,8 @@ export const Home = () => {
                 <div 
                   className="relative aspect-[16/10] rounded-2xl overflow-hidden group cursor-pointer shadow-xl"
                   onClick={() => {
-                    const matched = featuredProjects.find(p => p.slug === heroProjects[activeHeroProjectIdx].slug) || featuredProjects[0];
+                    const activeHero = heroProjects[activeHeroProjectIdx];
+                    const matched = featuredProjects.find(p => p.slug === activeHero.slug) || featuredProjects[activeHeroProjectIdx] || featuredProjects[0];
                     setSelectedCaseStudy(matched);
                   }}
                 >
@@ -697,6 +757,7 @@ export const Home = () => {
       {/* 5. ENDORSEMENTS & DIRECT COLLABORATION (INTEGRATED CLOSING SECTION)        */}
       {/* ========================================================================= */}
       <section className="py-20 md:py-24 relative transition-colors bg-[#F8F9FA] dark:bg-[#12151C]" id="endorsements">
+        <span id="testimonials" className="scroll-mt-24" />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
           
           {/* Faculty Endorsement Cards */}
@@ -783,27 +844,51 @@ export const Home = () => {
       )}
 
       {/* Video Modal */}
-      {isVideoModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-          <div className="relative w-full max-w-4xl bg-[#12151C] p-2 rounded-2xl shadow-2xl">
-            <button
-              onClick={() => setIsVideoModalOpen(false)}
-              className="absolute -top-10 right-0 text-[#F8F9FA] hover:text-[#D3AE36] transition-colors cursor-pointer"
+      {isVideoModalOpen && (() => {
+        const videoSrc = resolveMediaUrl(
+          settings.introVideoUrl ||
+          'https://assets.mixkit.co/videos/preview/mixkit-architectural-model-of-a-modern-building-41618-large.mp4'
+        );
+        const isDirectVideoFile = /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(videoSrc) || videoSrc.includes('/uploads/');
+        return (
+          <div
+            onClick={() => setIsVideoModalOpen(false)}
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md"
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="relative w-full max-w-4xl bg-[#12151C] p-2 rounded-2xl shadow-2xl"
             >
-              <X size={28} />
-            </button>
-            <div className="aspect-video bg-black rounded-lg overflow-hidden">
-              <iframe
-                src={settings.introVideoUrl}
-                title="Structural Engineering Professional Intro"
-                className="w-full h-full"
-                allow="autoplay; encrypted-media"
-                allowFullScreen
-              />
+              <button
+                onClick={() => setIsVideoModalOpen(false)}
+                aria-label="Close Video Modal"
+                className="absolute -top-10 right-0 text-[#F8F9FA] hover:text-[#D3AE36] transition-colors cursor-pointer"
+              >
+                <X size={28} />
+              </button>
+              <div className="aspect-video bg-black rounded-lg overflow-hidden">
+                {isDirectVideoFile ? (
+                  <video
+                    src={videoSrc}
+                    controls
+                    autoPlay
+                    playsInline
+                    className="w-full h-full object-contain"
+                  />
+                ) : (
+                  <iframe
+                    src={videoSrc}
+                    title="Structural Engineering Professional Intro"
+                    className="w-full h-full"
+                    allow="autoplay; encrypted-media"
+                    allowFullScreen
+                  />
+                )}
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
 
     </div>
   );
