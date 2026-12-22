@@ -17,10 +17,15 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { useFetch } from '../../hooks/useFetch';
 import { EngineeringGlossary } from '../../components/engineering/EngineeringGlossary';
-import { Hero3DCanvas } from '../../components/engineering/Hero3DCanvas';
-import { TechMarquee } from '../../components/common/TechMarquee';
-import { BlueprintReveal } from '../../components/engineering/BlueprintReveal';
-import { ScrollReveal, ScrollDatumDivider } from '../../components/common/ScrollMotion';
+import {
+  ScrollReveal,
+  ScrollTextMask,
+  ScrollSpotlightCard,
+  ScrollDatumDivider,
+  ScrollListGroup,
+  ScrollListItem,
+  SlidingFilterTab
+} from '../../components/common/ScrollMotion';
 
 export const FaqPage = () => {
   const navigate = useNavigate();
@@ -142,20 +147,20 @@ export const FaqPage = () => {
                   </p>
 
                   {/* Micro-Bullet Highlights */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 font-mono text-xs">
-                    <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-black/[0.04] dark:bg-white/[0.05]">
+                  <ScrollListGroup immediate stagger={0.08} className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 font-mono text-xs">
+                    <ScrollListItem className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-black/[0.04] dark:bg-white/[0.05]">
                       <span className="text-[#D3AE36] font-bold">✦</span>
                       <span className="text-[#1E2025]/85 dark:text-[#F8F9FA]/85 text-[11px] truncate">
                         <strong className="text-[#1E2025] dark:text-[#F8F9FA] font-semibold">ASTU Cohort:</strong> Class of 2026 Candidates
                       </span>
-                    </div>
-                    <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-black/[0.04] dark:bg-white/[0.05]">
+                    </ScrollListItem>
+                    <ScrollListItem className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-black/[0.04] dark:bg-white/[0.05]">
                       <span className="text-[#D3AE36] font-bold">✦</span>
                       <span className="text-[#1E2025]/85 dark:text-[#F8F9FA]/85 text-[11px] truncate">
                         <strong className="text-[#1E2025] dark:text-[#F8F9FA] font-semibold">EBCS &amp; ERA:</strong> Full Code Verification
                       </span>
-                    </div>
-                  </div>
+                    </ScrollListItem>
+                  </ScrollListGroup>
                 </div>
               </motion.div>
 
@@ -183,25 +188,20 @@ export const FaqPage = () => {
               </motion.div>
 
               {/* Quick KPI Stats Row */}
-              <motion.div
-                initial={{ opacity: 0, y: 15 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8, delay: 0.4 }}
-                className="grid grid-cols-3 gap-2.5 pt-1 w-full max-w-lg"
-              >
-                <div className="py-2 text-left">
+              <ScrollListGroup immediate stagger={0.09} delayChildren={0.32} className="grid grid-cols-3 gap-2.5 pt-1 w-full max-w-lg">
+                <ScrollListItem className="py-2 text-left">
                   <span className="block text-xl sm:text-2xl font-black text-zinc-900 dark:text-white font-mono">5th</span>
                   <span className="block text-[9px] sm:text-[10px] uppercase font-mono tracking-wider text-zinc-500 font-medium">Academic Year</span>
-                </div>
-                <div className="py-2 text-left">
+                </ScrollListItem>
+                <ScrollListItem className="py-2 text-left">
                   <span className="block text-xl sm:text-2xl font-black text-[#D3AE36] font-mono">5</span>
                   <span className="block text-[9px] sm:text-[10px] uppercase font-mono tracking-wider text-zinc-500 font-medium">Focus Areas</span>
-                </div>
-                <div className="py-2 text-left">
+                </ScrollListItem>
+                <ScrollListItem className="py-2 text-left">
                   <span className="block text-xl sm:text-2xl font-black text-[#D3AE36] font-mono">ASTU</span>
                   <span className="block text-[9px] sm:text-[10px] uppercase font-mono tracking-wider text-zinc-500 font-medium">SoCEA Brotherhood</span>
-                </div>
-              </motion.div>
+                </ScrollListItem>
+              </ScrollListGroup>
 
             </div>
 
@@ -222,10 +222,10 @@ export const FaqPage = () => {
                   <span className="text-[10px] text-zinc-500 font-mono">Quick Answer</span>
                 </div>
 
-                <div className="flex flex-col gap-3">
+                <ScrollListGroup immediate stagger={0.09} delayChildren={0.25} className="flex flex-col gap-3">
                   {faqs.slice(0, 3).map((f, idx) => (
+                    <ScrollListItem key={f.id || idx} direction="right">
                     <button
-                      key={f.id || idx}
                       onClick={() => {
                         setSelectedCategory('All');
                         setSearchQuery('');
@@ -236,7 +236,7 @@ export const FaqPage = () => {
                           window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
                         }
                       }}
-                      className="p-3.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] transition-all text-left group shadow-xs cursor-pointer"
+                      className="w-full p-3.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] transition-all text-left group shadow-xs cursor-pointer hover:bg-black/[0.05] dark:hover:bg-white/[0.06]"
                     >
                       <span className="text-[10px] font-mono text-[#D3AE36] uppercase tracking-wider block mb-1 font-bold">
                         {f.category} Discipline
@@ -248,8 +248,9 @@ export const FaqPage = () => {
                         {f.answer}
                       </p>
                     </button>
+                    </ScrollListItem>
                   ))}
-                </div>
+                </ScrollListGroup>
 
               </div>
             </motion.div>
@@ -267,6 +268,7 @@ export const FaqPage = () => {
       <section id="faq-accordion" className="py-20 sm:py-24 bg-[#DFE2EB] dark:bg-[#1E2025] transition-colors scroll-mt-24 relative z-30">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
+          <ScrollReveal variant="rise">
           <div className="py-4 flex flex-col lg:flex-row justify-between items-stretch lg:items-center gap-4 pb-6 mb-8">
           
           {/* Category Tabs */}
@@ -278,14 +280,11 @@ export const FaqPage = () => {
               const isSelected = selectedCategory === cat;
 
               return (
-                <button
+                <SlidingFilterTab
                   key={cat}
+                  isActive={isSelected}
+                  layoutGroup="faq-category-pill"
                   onClick={() => setSelectedCategory(cat)}
-                  className={`px-4 py-2 rounded-full text-xs font-mono font-bold uppercase tracking-wider whitespace-nowrap transition-all duration-200 flex items-center gap-2 cursor-pointer ${
-                    isSelected
-                      ? 'bg-[#D3AE36] text-[#12151C] shadow-[0_4px_14px_rgba(211,174,54,0.3)] font-extrabold'
-                      : 'bg-black/[0.04] dark:bg-white/[0.06] text-zinc-600 dark:text-[#F8F9FA]/70 hover:text-[#D3AE36]'
-                  }`}
                 >
                   <span>{cat}</span>
                   <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-mono ${
@@ -295,7 +294,7 @@ export const FaqPage = () => {
                   }`}>
                     {count}
                   </span>
-                </button>
+                </SlidingFilterTab>
               );
             })}
           </div>
@@ -321,6 +320,7 @@ export const FaqPage = () => {
           </div>
 
           </div>
+          </ScrollReveal>
 
           {/* Accordion List */}
           <div className="flex flex-col gap-4 mb-24">

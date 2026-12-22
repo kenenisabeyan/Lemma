@@ -32,7 +32,10 @@ import {
   ScrollParallax,
   ScrollTiltFrame,
   ScrollDatumDivider,
-  ScrollScrubBeam
+  ScrollScrubBeam,
+  ScrollListGroup,
+  ScrollListItem,
+  MountReveal
 } from '../../components/common/ScrollMotion';
 
 const parseSoftwareList = (raw) => {
@@ -289,39 +292,43 @@ export const CaseStudyPage = () => {
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
           {/* Breadcrumb Navigation */}
-          <div className="flex items-center gap-2 text-xs font-mono text-zinc-500 uppercase tracking-wider mb-8">
-            <Link to="/" className="hover:text-[#D3AE36] dark:hover:text-[#D3AE36] transition-colors">Home</Link>
-            <ChevronRight size={14} className="text-zinc-400" />
-            <Link to="/projects" className="hover:text-[#D3AE36] dark:hover:text-[#D3AE36] transition-colors">Projects</Link>
-            <ChevronRight size={14} className="text-zinc-400" />
-            <span className="text-[#D3AE36] font-bold">{project.title}</span>
-          </div>
+          <MountReveal delay={0.03}>
+            <div className="flex items-center gap-2 text-xs font-mono text-zinc-500 uppercase tracking-wider mb-8">
+              <Link to="/" className="hover:text-[#D3AE36] dark:hover:text-[#D3AE36] transition-colors">Home</Link>
+              <ChevronRight size={14} className="text-zinc-400" />
+              <Link to="/projects" className="hover:text-[#D3AE36] dark:hover:text-[#D3AE36] transition-colors">Projects</Link>
+              <ChevronRight size={14} className="text-zinc-400" />
+              <span className="text-[#D3AE36] font-bold">{project.title}</span>
+            </div>
+          </MountReveal>
 
           {/* Back Link & Action Bar */}
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8 pb-4 border-b border-zinc-200/60 dark:border-[#31394D]/60">
-            <Link to="/projects" className="inline-flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300 hover:text-[#D3AE36] dark:hover:text-[#D3AE36] transition-colors">
-              <ArrowLeft size={16} /> Back to All Projects
-            </Link>
+          <MountReveal delay={0.08}>
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8 pb-4 border-b border-zinc-200/60 dark:border-[#31394D]/60">
+              <Link to="/projects" className="inline-flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300 hover:text-[#D3AE36] dark:hover:text-[#D3AE36] transition-colors">
+                <ArrowLeft size={16} /> Back to All Projects
+              </Link>
 
-            <div className="flex items-center gap-4">
-              <button
-                onClick={handleCopyLink}
-                className="text-xs font-mono font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300 hover:text-[#D3AE36] flex items-center gap-2 transition-colors cursor-pointer"
-              >
-                <Share2 size={14} className="text-[#D3AE36]" /> {copied ? 'Link Copied!' : 'Share Case Study'}
-              </button>
-              <button
-                onClick={() => navigate('/contact#contact-form')}
-                className="text-xs font-mono font-bold uppercase tracking-wider text-[#D3AE36] hover:underline flex items-center gap-1 cursor-pointer"
-              >
-                <span>Consult On Scope</span>
-                <ArrowUpRight size={14} className="text-[#D3AE36]" />
-              </button>
+              <div className="flex items-center gap-4">
+                <button
+                  onClick={handleCopyLink}
+                  className="text-xs font-mono font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300 hover:text-[#D3AE36] flex items-center gap-2 transition-colors cursor-pointer"
+                >
+                  <Share2 size={14} className="text-[#D3AE36]" /> {copied ? 'Link Copied!' : 'Share Case Study'}
+                </button>
+                <button
+                  onClick={() => navigate('/contact#contact-form')}
+                  className="text-xs font-mono font-bold uppercase tracking-wider text-[#D3AE36] hover:underline flex items-center gap-1 cursor-pointer"
+                >
+                  <span>Consult On Scope</span>
+                  <ArrowUpRight size={14} className="text-[#D3AE36]" />
+                </button>
+              </div>
             </div>
-          </div>
+          </MountReveal>
 
           {/* Hero Header */}
-          <div className="mb-10">
+          <MountReveal delay={0.14} className="mb-10">
             <div className="inline-flex items-center gap-2 text-xs font-mono text-[#D3AE36] mb-3 font-bold uppercase tracking-wider">
               <span className="w-2 h-2 rounded-full bg-[#D3AE36] animate-pulse"></span>
               Structural Case Study · {project.category}
@@ -332,7 +339,7 @@ export const CaseStudyPage = () => {
             <p className="text-zinc-600 dark:text-zinc-400 text-base sm:text-lg max-w-3xl leading-relaxed">
               {project.description}
             </p>
-          </div>
+          </MountReveal>
 
           {/* Main Project Feature Image */}
           <ScrollParallax offsetPx={14} scaleRange={[0.985, 1.015]} className="mb-10">
@@ -536,13 +543,15 @@ export const CaseStudyPage = () => {
               <h4 className="text-sm font-bold text-[#1E2025] dark:text-[#F8F9FA]">Computational Engineering Stack</h4>
             </div>
 
-            <div className="flex flex-wrap gap-2.5">
+            <ScrollListGroup stagger={0.055} className="flex flex-wrap gap-2.5">
               {softwareList.map((soft) => (
-                <span key={soft} className="px-3 py-1 rounded-full bg-black/[0.04] dark:bg-white/[0.06] text-xs font-mono text-zinc-700 dark:text-zinc-300 font-bold">
-                  • {soft}
-                </span>
+                <ScrollListItem key={soft}>
+                  <span className="inline-block px-3 py-1 rounded-full bg-black/[0.04] dark:bg-white/[0.06] text-xs font-mono text-zinc-700 dark:text-zinc-300 font-bold">
+                    • {soft}
+                  </span>
+                </ScrollListItem>
               ))}
-            </div>
+            </ScrollListGroup>
           </div>
 
         </div>

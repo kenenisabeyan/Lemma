@@ -27,7 +27,10 @@ import {
   ScrollReveal,
   ScrollTextMask,
   ScrollParallax,
-  ScrollDatumDivider
+  ScrollDatumDivider,
+  ScrollListGroup,
+  ScrollListItem,
+  MountReveal
 } from '../../components/common/ScrollMotion';
 import lemmaFour from '../../assets/lemma-four.jpg';
 
@@ -132,43 +135,49 @@ export const Contact = () => {
             
             {/* Title & Badges */}
             <div className="space-y-3 max-w-2xl text-left">
-              <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-black/[0.04] dark:bg-white/[0.06] backdrop-blur-xl">
-                <span className="w-2 h-2 rounded-full bg-[#D3AE36] animate-pulse" />
-                <span className="font-mono text-[11px] sm:text-xs font-bold uppercase tracking-wider text-zinc-800 dark:text-zinc-200">
-                  ASTU Civil Engineering · Direct Consultation &amp; Inquiries
-                </span>
-              </div>
+              <MountReveal delay={0.04}>
+                <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-black/[0.04] dark:bg-white/[0.06] backdrop-blur-xl">
+                  <span className="w-2 h-2 rounded-full bg-[#D3AE36] animate-pulse" />
+                  <span className="font-mono text-[11px] sm:text-xs font-bold uppercase tracking-wider text-zinc-800 dark:text-zinc-200">
+                    ASTU Civil Engineering · Direct Consultation &amp; Inquiries
+                  </span>
+                </div>
+              </MountReveal>
 
-              <h1 className="font-extrabold text-3xl sm:text-4xl md:text-5xl tracking-tight leading-tight text-zinc-900 dark:text-zinc-100">
-                Contact Lemma.{' '}
-                <span className="text-[#D3AE36] drop-shadow-[0_4px_20px_rgba(211,174,54,0.3)]">
-                  ASTU
-                </span>{' '}
-                <span className="text-[#D3AE36] opacity-95">
-                  Civil Engineering
-                </span>
-              </h1>
+              <MountReveal delay={0.12}>
+                <h1 className="font-extrabold text-3xl sm:text-4xl md:text-5xl tracking-tight leading-tight text-zinc-900 dark:text-zinc-100">
+                  Contact Lemma.{' '}
+                  <span className="text-[#D3AE36] drop-shadow-[0_4px_20px_rgba(211,174,54,0.3)]">
+                    ASTU
+                  </span>{' '}
+                  <span className="text-[#D3AE36] opacity-95">
+                    Civil Engineering
+                  </span>
+                </h1>
+              </MountReveal>
 
-              <p className="text-zinc-600 dark:text-[#F8F9FA]/75 font-medium text-xs sm:text-sm leading-relaxed max-w-xl">
-                Connect directly with <strong className="text-[#D3AE36] font-bold">Lemma Amensisa &amp; ASTU SoCEA Civil Engineering Team</strong>. Available for graduate roles, B.Sc. capstone collaborations, and structural site consultations across Ethiopia.
-              </p>
+              <MountReveal delay={0.2}>
+                <p className="text-zinc-600 dark:text-[#F8F9FA]/75 font-medium text-xs sm:text-sm leading-relaxed max-w-xl">
+                  Connect directly with <strong className="text-[#D3AE36] font-bold">Lemma Amensisa &amp; ASTU SoCEA Civil Engineering Team</strong>. Available for graduate roles, B.Sc. capstone collaborations, and structural site consultations across Ethiopia.
+                </p>
+              </MountReveal>
             </div>
 
             {/* Quick KPI Badges */}
-            <div className="flex items-center gap-3 sm:gap-4 shrink-0 font-mono text-xs">
-              <div className="px-4 py-2.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] text-center">
+            <ScrollListGroup immediate stagger={0.09} delayChildren={0.22} className="flex items-center gap-3 sm:gap-4 shrink-0 font-mono text-xs">
+              <ScrollListItem className="px-4 py-2.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] text-center">
                 <span className="block text-base sm:text-lg font-black text-[#D3AE36]">5th Year</span>
                 <span className="text-[10px] text-zinc-500 uppercase">ASTU SoCEA</span>
-              </div>
-              <div className="px-4 py-2.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] text-center">
+              </ScrollListItem>
+              <ScrollListItem className="px-4 py-2.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] text-center">
                 <span className="block text-base sm:text-lg font-black text-emerald-500">24h Direct</span>
                 <span className="text-[10px] text-zinc-500 uppercase">Response</span>
-              </div>
-              <div className="px-4 py-2.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] text-center">
+              </ScrollListItem>
+              <ScrollListItem className="px-4 py-2.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] text-center">
                 <span className="block text-base sm:text-lg font-black text-[#D3AE36]">EBCS EN</span>
                 <span className="text-[10px] text-zinc-500 uppercase">Codes</span>
-              </div>
-            </div>
+              </ScrollListItem>
+            </ScrollListGroup>
 
           </div>
         </div>
@@ -190,6 +199,7 @@ export const Contact = () => {
             <div className="lg:col-span-5 flex flex-col gap-6">
               
               {/* Personal Engineering Contact Card */}
+              <ScrollReveal variant="slideLeft">
               <div className="bg-transparent sm:bg-black/[0.02] sm:dark:bg-white/[0.03] rounded-3xl p-7 space-y-6">
                 <div className="flex items-center justify-between pb-4">
                   <div>
@@ -206,8 +216,9 @@ export const Contact = () => {
                   </span>
                 </div>
 
-                <div className="space-y-3.5">
+                <ScrollListGroup stagger={0.07} className="space-y-3.5">
                   {/* Phone & Telegram */}
+                  <ScrollListItem direction="left">
                   <a
                     href="tel:+251934830919"
                     className="flex items-start gap-3.5 p-3.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] transition-all group cursor-pointer"
@@ -225,8 +236,10 @@ export const Contact = () => {
                       </p>
                     </div>
                   </a>
+                  </ScrollListItem>
 
                   {/* Email */}
+                  <ScrollListItem direction="left">
                   <a
                     href="mailto:lemmayezedlij21@gmail.com"
                     className="flex items-start gap-3.5 p-3.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] transition-all group cursor-pointer"
@@ -244,8 +257,10 @@ export const Contact = () => {
                       </p>
                     </div>
                   </a>
+                  </ScrollListItem>
 
                   {/* Academic Base */}
+                  <ScrollListItem direction="left">
                   <div className="flex items-start gap-3.5 p-3.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04]">
                     <div className="p-2.5 rounded-xl bg-black/[0.04] dark:bg-white/[0.06] text-[#D3AE36] shrink-0">
                       <MapPin size={18} />
@@ -262,8 +277,10 @@ export const Contact = () => {
                       </p>
                     </div>
                   </div>
+                  </ScrollListItem>
 
                   {/* Consultation Hours */}
+                  <ScrollListItem direction="left">
                   <div className="flex items-start gap-3.5 p-3.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04]">
                     <div className="p-2.5 rounded-xl bg-black/[0.04] dark:bg-white/[0.06] text-[#D3AE36] shrink-0">
                       <Clock size={18} />
@@ -280,7 +297,8 @@ export const Contact = () => {
                       </p>
                     </div>
                   </div>
-                </div>
+                  </ScrollListItem>
+                </ScrollListGroup>
 
                 {/* Professional Links */}
                 <div className="pt-2 flex items-center justify-between text-xs font-mono">
@@ -306,6 +324,7 @@ export const Contact = () => {
                   </div>
                 </div>
               </div>
+              </ScrollReveal>
 
               {/* Google Map Embed Card */}
             <ScrollParallax offsetPx={10} scaleRange={[0.99, 1.01]}>

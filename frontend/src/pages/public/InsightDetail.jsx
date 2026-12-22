@@ -27,7 +27,8 @@ import {
   ScrollSpotlightCard,
   ScrollParallax,
   ScrollTiltFrame,
-  ScrollDatumDivider
+  ScrollDatumDivider,
+  MountReveal
 } from '../../components/common/ScrollMotion';
 
 export const InsightDetail = () => {
@@ -134,30 +135,34 @@ Analyzing cumulative cut-fill volumes across chainages minimizes costly external
         <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           
           {/* Breadcrumbs */}
-          <div className="flex items-center gap-2 text-xs font-mono text-zinc-500 uppercase tracking-wider mb-8">
-            <Link to="/" className="hover:text-[#D3AE36] dark:hover:text-[#D3AE36] transition-colors">Home</Link>
-            <ChevronRight size={14} className="text-zinc-400" />
-            <Link to="/insights" className="hover:text-[#D3AE36] dark:hover:text-[#D3AE36] transition-colors">Insights</Link>
-            <ChevronRight size={14} className="text-zinc-400" />
-            <span className="text-[#D3AE36] font-bold line-clamp-1">{article.title}</span>
-          </div>
+          <MountReveal delay={0.03}>
+            <div className="flex items-center gap-2 text-xs font-mono text-zinc-500 uppercase tracking-wider mb-8">
+              <Link to="/" className="hover:text-[#D3AE36] dark:hover:text-[#D3AE36] transition-colors">Home</Link>
+              <ChevronRight size={14} className="text-zinc-400" />
+              <Link to="/insights" className="hover:text-[#D3AE36] dark:hover:text-[#D3AE36] transition-colors">Insights</Link>
+              <ChevronRight size={14} className="text-zinc-400" />
+              <span className="text-[#D3AE36] font-bold line-clamp-1">{article.title}</span>
+            </div>
+          </MountReveal>
 
           {/* Back and Action Bar */}
-          <div className="flex justify-between items-center pb-4 mb-8 border-b border-zinc-200/60 dark:border-[#31394D]/60">
-            <Link to="/insights" className="inline-flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300 hover:text-[#D3AE36] dark:hover:text-[#D3AE36] transition-colors">
-              <ArrowLeft size={16} /> All Insights
-            </Link>
+          <MountReveal delay={0.08}>
+            <div className="flex justify-between items-center pb-4 mb-8 border-b border-zinc-200/60 dark:border-[#31394D]/60">
+              <Link to="/insights" className="inline-flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300 hover:text-[#D3AE36] dark:hover:text-[#D3AE36] transition-colors">
+                <ArrowLeft size={16} /> All Insights
+              </Link>
 
-            <button
-              onClick={handleCopy}
-              className="text-xs font-mono font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300 hover:text-[#D3AE36] flex items-center gap-2 transition-colors cursor-pointer"
-            >
-              <Share2 size={13} className="text-[#D3AE36]" /> {copied ? 'Link Copied!' : 'Share Article'}
-            </button>
-          </div>
+              <button
+                onClick={handleCopy}
+                className="text-xs font-mono font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300 hover:text-[#D3AE36] flex items-center gap-2 transition-colors cursor-pointer"
+              >
+                <Share2 size={13} className="text-[#D3AE36]" /> {copied ? 'Link Copied!' : 'Share Article'}
+              </button>
+            </div>
+          </MountReveal>
 
           {/* Article Header */}
-          <div className="mb-10">
+          <MountReveal delay={0.14} className="mb-10">
             <div className="flex flex-wrap items-center gap-3 mb-4">
               <span className="text-[#D3AE36] text-xs font-mono font-bold uppercase tracking-wider">
                 {article.category}
@@ -188,7 +193,7 @@ Analyzing cumulative cut-fill volumes across chainages minimizes costly external
                 <p className="text-xs text-zinc-500 dark:text-[#F8F9FA]/60">5th Year Civil Engineering Candidates · Class of 2026 · ASTU</p>
               </div>
             </div>
-          </div>
+          </MountReveal>
 
           {/* Featured Image */}
           {article.imageUrl && (

@@ -29,6 +29,10 @@ import {
   ScrollTextMask,
   KineticWords,
   ScrollSpotlightCard,
+  ScrollParallax,
+  ScrollTiltFrame,
+  ScrollListGroup,
+  ScrollListItem,
   ScrollDatumDivider
 } from '../../components/common/ScrollMotion';
 import lemmaImg from '../../assets/lemma.JPG';
@@ -208,20 +212,20 @@ export const About = () => {
                     Final-year student civil engineer at <strong className="text-[#D3AE36] font-bold">Adama Science and Technology University (ASTU)</strong>. Specializing in ETABS 3D seismic modeling, highway corridor alignments, and site quality supervision during OCC internships across Ethiopia.
                   </p>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-0.5 font-mono text-xs">
-                    <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-black/[0.03] dark:bg-white/[0.04]">
+                  <ScrollListGroup immediate stagger={0.08} className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-0.5 font-mono text-xs">
+                    <ScrollListItem className="flex items-center gap-2 px-3 py-2 rounded-xl bg-black/[0.03] dark:bg-white/[0.04]">
                       <span className="text-[#D3AE36] font-bold">✦</span>
                       <span className="text-[#1E2025]/90 dark:text-[#F8F9FA]/90 text-[11px] truncate">
                         <strong className="text-[#1E2025] dark:text-[#F8F9FA] font-bold">Modeling:</strong> ETABS, Civil 3D, SAP
                       </span>
-                    </div>
-                    <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-black/[0.03] dark:bg-white/[0.04]">
+                    </ScrollListItem>
+                    <ScrollListItem className="flex items-center gap-2 px-3 py-2 rounded-xl bg-black/[0.03] dark:bg-white/[0.04]">
                       <span className="text-[#D3AE36] font-bold">✦</span>
                       <span className="text-[#1E2025]/90 dark:text-[#F8F9FA]/90 text-[11px] truncate">
                         <strong className="text-[#1E2025] dark:text-[#F8F9FA] font-bold">Site QC:</strong> Slump, BBS &amp; Compaction
                       </span>
-                    </div>
-                  </div>
+                    </ScrollListItem>
+                  </ScrollListGroup>
                 </div>
               </motion.div>
 
@@ -247,36 +251,33 @@ export const About = () => {
                 </button>
               </motion.div>
 
-              <motion.div
-                initial={{ opacity: 0, y: 15 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8, delay: 0.4 }}
+              <ScrollListGroup
+                immediate
+                stagger={0.09}
+                delayChildren={0.35}
                 className="grid grid-cols-3 gap-2.5 pt-1 w-full max-w-lg"
               >
-                <div className="py-2 text-left">
+                <ScrollListItem className="py-2 text-left">
                   <span className="block text-xl sm:text-2xl font-black text-zinc-900 dark:text-white font-mono">5th</span>
                   <span className="block text-[9px] sm:text-[10px] uppercase font-mono tracking-wider text-zinc-500 font-medium">Academic Year</span>
-                </div>
-                <div className="py-2 text-left">
+                </ScrollListItem>
+                <ScrollListItem className="py-2 text-left">
                   <span className="block text-xl sm:text-2xl font-black text-[#D3AE36] font-mono">25+</span>
                   <span className="block text-[9px] sm:text-[10px] uppercase font-mono tracking-wider text-zinc-500 font-medium">Capstone Works</span>
-                </div>
-                <div className="py-2 text-left">
+                </ScrollListItem>
+                <ScrollListItem className="py-2 text-left">
                   <span className="block text-xl sm:text-2xl font-black text-[#D3AE36] font-mono">ASTU</span>
                   <span className="block text-[9px] sm:text-[10px] uppercase font-mono tracking-wider text-zinc-500 font-medium">SoCEA Campus</span>
-                </div>
-              </motion.div>
+                </ScrollListItem>
+              </ScrollListGroup>
 
             </div>
 
             {/* Right Column: Profile Showcase */}
-            <motion.div
-              initial={{ opacity: 0, scale: 0.96 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.7, delay: 0.2 }}
-              className="lg:col-span-5 flex flex-col items-center"
-            >
-              <div className="relative w-full max-w-md aspect-[4/5] rounded-3xl overflow-hidden shadow-2xl bg-[#12151C]">
+            <div className="lg:col-span-5 flex flex-col items-center">
+            <ScrollParallax offsetPx={16} scaleRange={[0.985, 1.015]} className="w-full max-w-md">
+            <ScrollTiltFrame maxTilt={4}>
+              <div className="relative w-full aspect-[4/5] rounded-3xl overflow-hidden shadow-2xl bg-[#12151C]">
                 <img
                   src={lemmaImg}
                   alt="Lemma Amensisa"
@@ -293,7 +294,9 @@ export const About = () => {
                   <p className="text-xs text-zinc-300 font-mono">5th Year Civil Engineering Student · ASTU SoCEA</p>
                 </div>
               </div>
-            </motion.div>
+            </ScrollTiltFrame>
+            </ScrollParallax>
+            </div>
 
           </div>
         </div>
@@ -489,16 +492,17 @@ export const About = () => {
                     {member.focus}
                   </p>
 
-                  <div className="flex flex-wrap gap-1.5 mb-4">
+                  <ScrollListGroup stagger={0.045} className="flex flex-wrap gap-1.5 mb-4">
                     {member.standards.map((std) => (
-                      <span
-                        key={std}
-                        className="text-[9px] font-mono font-semibold px-2 py-0.5 rounded-md bg-black/[0.04] dark:bg-white/[0.06] text-zinc-700 dark:text-[#F8F9FA]/80"
-                      >
-                        {std}
-                      </span>
+                      <ScrollListItem key={std}>
+                        <span
+                          className="inline-block text-[9px] font-mono font-semibold px-2 py-0.5 rounded-md bg-black/[0.04] dark:bg-white/[0.06] text-zinc-700 dark:text-[#F8F9FA]/80"
+                        >
+                          {std}
+                        </span>
+                      </ScrollListItem>
                     ))}
-                  </div>
+                  </ScrollListGroup>
                 </div>
 
                 <div className="pt-3 text-[11px] font-mono text-[#1E2025]/75 dark:text-[#F8F9FA]/70 italic flex items-center justify-between">
