@@ -25,6 +25,12 @@ export class ErrorBoundary extends React.Component {
     }
   }
 
+  componentDidUpdate(prevProps) {
+    if (this.state.hasError && prevProps.resetKey !== this.props.resetKey) {
+      this.setState({ hasError: false, errorMessage: '' });
+    }
+  }
+
   handleReset = () => {
     this.setState({ hasError: false, errorMessage: '' });
   };
@@ -43,14 +49,23 @@ export class ErrorBoundary extends React.Component {
           <p className="text-xs text-zinc-600 dark:text-[#F8F9FA]/70 mt-1.5 mb-5 font-mono break-words">
             {this.state.errorMessage}
           </p>
-          <button
-            type="button"
-            onClick={this.handleReset}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#D3AE36] hover:bg-[#C29F2F] text-[#12151C] text-xs font-mono font-bold uppercase tracking-wider transition-colors cursor-pointer"
-          >
-            <RotateCcw size={13} />
-            Reload Module
-          </button>
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={this.handleReset}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#D3AE36] hover:bg-[#C29F2F] text-[#12151C] text-xs font-mono font-bold uppercase tracking-wider transition-colors cursor-pointer"
+            >
+              <RotateCcw size={13} />
+              Reload Module
+            </button>
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/15 text-[#1E2025] dark:text-[#F8F9FA] text-xs font-mono font-bold uppercase tracking-wider transition-colors cursor-pointer"
+            >
+              Refresh Page
+            </button>
+          </div>
         </div>
       );
     }

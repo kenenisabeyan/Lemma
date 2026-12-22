@@ -226,6 +226,8 @@ const PublicLayout = ({ children }) => {
 };
 
 export default function App() {
+  const { pathname } = useLocation();
+
   return (
     <ThemeProvider>
       <MotionConfig reducedMotion="user">
@@ -233,7 +235,7 @@ export default function App() {
       <AuthProvider>
         <ScrollToTop />
         <SiteMetadataSync />
-        <ErrorBoundary label="Application Route View">
+        <ErrorBoundary label="Application Route View" resetKey={pathname}>
           <Routes>
         {/* Public Visitor Routes */}
         <Route path="/" element={<PublicLayout><Home /></PublicLayout>} />
