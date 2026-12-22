@@ -361,3 +361,114 @@ export const ScrollScrubBeam = ({ containerRef, className = '' }) => {
     </div>
   );
 };
+
+/**
+ * Coordinates staggered entrance across lists of individual micro-contents
+ * (contact cards, bullet points, KPI tiles, tags, feature chips, or form rows).
+ */
+export const ScrollListGroup = ({
+  children,
+  className = '',
+  stagger = 0.055,
+  delayChildren = 0.03,
+  immediate = false
+}) => {
+  return (
+    <motion.div
+      initial="hidden"
+      {...(immediate ? { animate: 'visible' } : { whileInView: 'visible', viewport: SCROLL_VIEWPORT })}
+      variants={{
+        hidden: {},
+        visible: {
+          transition: {
+            staggerChildren: stagger,
+            delayChildren
+          }
+        }
+      }}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
+};
+
+export const ScrollListItem = ({
+  children,
+  className = '',
+  direction = 'up'
+}) => {
+  const offset =
+    direction === 'left'
+      ? { x: -20, y: 0 }
+      : direction === 'right'
+      ? { x: 20, y: 0 }
+      : { x: 0, y: 18 };
+
+  return (
+    <motion.div
+      variants={{
+        hidden: { opacity: 0, ...offset, scale: 0.98 },
+        visible: {
+          opacity: 1,
+          x: 0,
+          y: 0,
+          scale: 1,
+          transition: { duration: 0.48, ease: ARCHITECTURAL_EASE }
+        }
+      }}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
+};
+
+/**
+ * Immediate mount transition wrapper for above-the-fold single content blocks.
+ */
+export const MountReveal = ({
+  children,
+  delay = 0,
+  y = 18,
+  className = ''
+}) => (
+  <motion.div
+    initial={{ opacity: 0, y }}
+    animate={{ opacity: 1, y: 0 }}
+    transition={{ duration: 0.55, delay, ease: ARCHITECTURAL_EASE }}
+    className={className}
+  >
+    {children}
+  </motion.div>
+);
+
+/**
+ * Interactive filter/navigation tab button with Framer Motion shared layoutId sliding highlight.
+ */
+export const SlidingFilterTab = ({
+  isActive,
+  layoutGroup,
+  onClick,
+  children,
+  className = '',
+  activeTextClass = 'text-[#12151C] font-extrabold',
+  inactiveTextClass = 'bg-black/[0.04] dark:bg-white/[0.06] text-[#1E2025] dark:text-[#F8F9FA]/75 hover:text-[#D3AE36]'
+}) => (
+  <button
+    type="button"
+    onClick={onClick}
+    className={`relative px-4 py-2 rounded-full text-xs font-mono font-bold uppercase tracking-wider whitespace-nowrap transition-colors duration-200 flex items-center gap-2 cursor-pointer ${
+      isActive ? activeTextClass : inactiveTextClass
+    } ${className}`}
+  >
+    {isActive && (
+      <motion.span
+        layoutId={layoutGroup}
+        transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+        className="absolute inset-0 rounded-full bg-[#D3AE36] shadow-[0_4px_14px_rgba(211,174,54,0.3)]"
+      />
+    )}
+    <span className="relative z-10 flex items-center gap-2">{children}</span>
+  </button>
+);

@@ -31,6 +31,10 @@ import {
   ScrollTextMask,
   KineticWords,
   ScrollParallax,
+  ScrollTiltFrame,
+  ScrollListGroup,
+  ScrollListItem,
+  SlidingFilterTab,
   ScrollDatumDivider
 } from '../../components/common/ScrollMotion';
 
@@ -188,41 +192,41 @@ export const Portfolio = () => {
                   </p>
 
                   {/* Micro-Bullet Highlights */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-0.5 font-mono text-xs">
-                    <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-black/[0.04] dark:bg-white/[0.05]">
+                  <ScrollListGroup immediate stagger={0.08} className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-0.5 font-mono text-xs">
+                    <ScrollListItem className="flex items-center gap-2 px-3 py-2 rounded-xl bg-black/[0.04] dark:bg-white/[0.05]">
                       <span className="text-[#D3AE36] font-bold">✦</span>
                       <span className="text-[#1E2025]/90 dark:text-[#F8F9FA]/90 text-[11px] truncate">
                         <strong className="text-[#1E2025] dark:text-[#F8F9FA] font-bold">RC Towers:</strong> B+G+10 ETABS
                       </span>
-                    </div>
-                    <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-black/[0.04] dark:bg-white/[0.05]">
+                    </ScrollListItem>
+                    <ScrollListItem className="flex items-center gap-2 px-3 py-2 rounded-xl bg-black/[0.04] dark:bg-white/[0.05]">
                       <span className="text-[#D3AE36] font-bold">✦</span>
                       <span className="text-[#1E2025]/90 dark:text-[#F8F9FA]/90 text-[11px] truncate">
                         <strong className="text-[#1E2025] dark:text-[#F8F9FA] font-bold">Highways:</strong> Civil 3D &amp; ERA
                       </span>
-                    </div>
-                  </div>
+                    </ScrollListItem>
+                  </ScrollListGroup>
                 </div>
 
                 {/* Live Engineering KPI Badges */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2 font-mono">
-                  <div className="px-3.5 py-2.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] text-left">
+                <ScrollListGroup immediate stagger={0.08} delayChildren={0.28} className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2 font-mono">
+                  <ScrollListItem className="px-3.5 py-2.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] text-left">
                     <span className="block text-base sm:text-lg font-black text-[#D3AE36] font-mono">5th</span>
                     <span className="block text-[9px] sm:text-[10px] uppercase font-mono tracking-wider text-[#1E2025]/60 dark:text-[#F8F9FA]/60 font-medium">Academic Year</span>
-                  </div>
-                  <div className="px-3.5 py-2.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] text-left">
+                  </ScrollListItem>
+                  <ScrollListItem className="px-3.5 py-2.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] text-left">
                     <span className="block text-base sm:text-lg font-black text-[#1E2025] dark:text-[#F8F9FA] font-mono">25+</span>
                     <span className="block text-[9px] sm:text-[10px] uppercase font-mono tracking-wider text-[#1E2025]/60 dark:text-[#F8F9FA]/60 font-medium">Capstones</span>
-                  </div>
-                  <div className="px-3.5 py-2.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] text-left">
+                  </ScrollListItem>
+                  <ScrollListItem className="px-3.5 py-2.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] text-left">
                     <span className="block text-base sm:text-lg font-black text-[#D3AE36] font-mono">100%</span>
                     <span className="block text-[9px] sm:text-[10px] uppercase font-mono tracking-wider text-[#1E2025]/60 dark:text-[#F8F9FA]/60 font-medium">Defense Ready</span>
-                  </div>
-                  <div className="px-3.5 py-2.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] text-left">
+                  </ScrollListItem>
+                  <ScrollListItem className="px-3.5 py-2.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] text-left">
                     <span className="block text-base sm:text-lg font-black text-[#D3AE36] font-mono">ASTU</span>
                     <span className="block text-[9px] sm:text-[10px] uppercase font-mono tracking-wider text-[#1E2025]/60 dark:text-[#F8F9FA]/60 font-medium">SoCEA Brotherhood</span>
-                  </div>
-                </div>
+                  </ScrollListItem>
+                </ScrollListGroup>
               </motion.div>
 
               {/* Signature Action Buttons (Exact Match to Home) */}
@@ -288,43 +292,56 @@ export const Portfolio = () => {
                 </div>
 
                 {/* Spotlight Image & Badge */}
-                <div className="relative aspect-[16/10] rounded-2xl overflow-hidden bg-[#12151C] shadow-inner">
-                  <img
-                    src={resolveMediaUrl(spotlightProject.imageUrl)}
-                    alt={spotlightProject.title}
-                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
-                  
-                  <div className="absolute top-3 left-3 bg-white/90 dark:bg-[#12151C]/90 backdrop-blur-md px-3 py-1 rounded-full text-[10px] font-mono font-bold text-[#1E2025] dark:text-[#F8F9FA] uppercase">
-                    {spotlightProject.category}
-                  </div>
+                <ScrollTiltFrame maxTilt={4}>
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={spotlightProject.id || spotlightIndex}
+                    initial={{ opacity: 0, scale: 0.98 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.98 }}
+                    transition={{ duration: 0.3 }}
+                  >
+                    <div className="relative aspect-[16/10] rounded-2xl overflow-hidden bg-[#12151C] shadow-inner">
+                      <img
+                        src={resolveMediaUrl(spotlightProject.imageUrl)}
+                        alt={spotlightProject.title}
+                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
+                      
+                      <div className="absolute top-3 left-3 bg-white/90 dark:bg-[#12151C]/90 backdrop-blur-md px-3 py-1 rounded-full text-[10px] font-mono font-bold text-[#1E2025] dark:text-[#F8F9FA] uppercase">
+                        {spotlightProject.category}
+                      </div>
 
-                  <div className="absolute top-3 right-3 bg-[#D3AE36] text-[#12151C] px-2.5 py-0.5 rounded-full text-[10px] font-mono font-extrabold uppercase shadow-sm">
-                    {spotlightProject.year}
-                  </div>
+                      <div className="absolute top-3 right-3 bg-[#D3AE36] text-[#12151C] px-2.5 py-0.5 rounded-full text-[10px] font-mono font-extrabold uppercase shadow-sm">
+                        {spotlightProject.year}
+                      </div>
 
-                  <div className="absolute bottom-3 left-3 right-3 text-[#F8F9FA]">
-                    <h3 className="font-extrabold text-lg sm:text-xl drop-shadow-md leading-tight mb-1">
-                      {spotlightProject.title}
-                    </h3>
-                    <p className="text-zinc-300 text-xs font-mono flex items-center gap-1">
-                      <MapPin size={12} className="text-[#D3AE36]" />
-                      {spotlightProject.location}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Structural Overview */}
-                <div className="pt-4 flex flex-col gap-3">
-                  <div className="flex items-start justify-between gap-2 text-xs">
-                    <div>
-                      <span className="text-[10px] text-zinc-500 uppercase font-mono block">Structural System</span>
-                      <span className="font-bold text-[#1E2025] dark:text-[#F8F9FA] line-clamp-1">{spotlightProject.structuralSystem}</span>
+                      <div className="absolute bottom-3 left-3 right-3 text-[#F8F9FA]">
+                        <h3 className="font-extrabold text-lg sm:text-xl drop-shadow-md leading-tight mb-1">
+                          {spotlightProject.title}
+                        </h3>
+                        <p className="text-zinc-300 text-xs font-mono flex items-center gap-1">
+                          <MapPin size={12} className="text-[#D3AE36]" />
+                          {spotlightProject.location}
+                        </p>
+                      </div>
                     </div>
-                  </div>
 
-                  <div className="flex items-center gap-2 pt-1">
+                    {/* Structural Overview */}
+                    <div className="pt-4 flex flex-col gap-3">
+                      <div className="flex items-start justify-between gap-2 text-xs">
+                        <div>
+                          <span className="text-[10px] text-zinc-500 uppercase font-mono block">Structural System</span>
+                          <span className="font-bold text-[#1E2025] dark:text-[#F8F9FA] line-clamp-1">{spotlightProject.structuralSystem}</span>
+                        </div>
+                      </div>
+                    </div>
+                  </motion.div>
+                </AnimatePresence>
+                </ScrollTiltFrame>
+
+                <div className="flex items-center gap-2 pt-3">
                     <button
                       onClick={() => setSelectedProject(spotlightProject)}
                       className="flex-1 rounded-xl bg-[#D3AE36] hover:bg-[#C29F2F] text-[#12151C] px-4 py-2.5 text-xs font-mono font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-2 shadow-[0_4px_15px_rgba(211,174,54,0.3)] cursor-pointer"
@@ -340,7 +357,6 @@ export const Portfolio = () => {
                       <Sparkles size={16} className="text-[#D3AE36]" />
                     </button>
                   </div>
-                </div>
 
               </div>
             </motion.div>
@@ -360,6 +376,7 @@ export const Portfolio = () => {
       <section id="project-grid" className="py-20 sm:py-24 bg-[#DFE2EB] dark:bg-[#1E2025] transition-colors scroll-mt-24 relative z-30">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
+          <ScrollReveal variant="rise">
           <div className="py-4 mb-8 flex flex-col lg:flex-row justify-between items-stretch lg:items-center gap-4 border-b border-black/5 dark:border-white/5">
             
             {/* Category Tabs */}
@@ -371,14 +388,11 @@ export const Portfolio = () => {
                 const isSelected = selectedCategory === cat;
 
                 return (
-                  <button
+                  <SlidingFilterTab
                     key={cat}
+                    isActive={isSelected}
+                    layoutGroup="portfolio-category-pill"
                     onClick={() => setSelectedCategory(cat)}
-                    className={`px-4 py-2 text-xs font-mono font-bold uppercase tracking-wider whitespace-nowrap transition-all duration-200 flex items-center gap-2 rounded-full cursor-pointer ${
-                      isSelected
-                        ? 'bg-[#D3AE36] text-[#12151C] shadow-sm font-extrabold'
-                        : 'text-[#1E2025] dark:text-[#F8F9FA] hover:text-[#D3AE36] hover:bg-white/80 dark:hover:bg-[#232936]'
-                    }`}
                   >
                     <span>{cat}</span>
                     <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
@@ -388,7 +402,7 @@ export const Portfolio = () => {
                     }`}>
                       {count}
                     </span>
-                  </button>
+                  </SlidingFilterTab>
                 );
               })}
             </div>
@@ -414,6 +428,7 @@ export const Portfolio = () => {
             </div>
 
           </div>
+          </ScrollReveal>
 
           {/* Project Grid */}
           <div>

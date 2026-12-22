@@ -34,7 +34,10 @@ import {
   KineticWords,
   ScrollSpotlightCard,
   ScrollParallax,
-  ScrollDatumDivider
+  ScrollDatumDivider,
+  ScrollListGroup,
+  ScrollListItem,
+  MountReveal
 } from '../../components/common/ScrollMotion';
 import { CaseStudyModal } from './CaseStudy';
 import lemmaImg from '../../assets/lemma.JPG';
@@ -333,10 +336,12 @@ export const Home = () => {
             {/* Left Column: Headlines, Narrative & CTAs */}
             <div className="lg:col-span-6 flex flex-col items-start text-left gap-4 sm:gap-5 select-text">
               
-              <div className="inline-flex items-center gap-2 py-1 text-xs font-mono font-bold text-[#D3AE36] pointer-events-auto">
-                <span className="w-2 h-2 rounded-full bg-[#D3AE36] animate-pulse" />
-                <span>ASTU SoCEA Civil Engineering · Class of 2026</span>
-              </div>
+              <MountReveal delay={0.03}>
+                <div className="inline-flex items-center gap-2 py-1 text-xs font-mono font-bold text-[#D3AE36] pointer-events-auto">
+                  <span className="w-2 h-2 rounded-full bg-[#D3AE36] animate-pulse" />
+                  <span>ASTU SoCEA Civil Engineering · Class of 2026</span>
+                </div>
+              </MountReveal>
 
               <motion.div
                 initial={{ opacity: 0, y: 25 }}
@@ -378,9 +383,18 @@ export const Home = () => {
                 {/* Rotating Focus Tag */}
                 <div className="flex items-center gap-2 text-xs font-mono pt-1">
                   <span className="font-semibold text-[#1E2025]/60 dark:text-[#F8F9FA]/60 uppercase tracking-wider text-[10px]">Active Focus:</span>
-                  <span className="font-bold text-[#D3AE36] underline decoration-[#D3AE36] decoration-2 underline-offset-4">
-                    {rotatingDisciplines[disciplineIndex]}
-                  </span>
+                  <AnimatePresence mode="wait">
+                    <motion.span
+                      key={disciplineIndex}
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -8 }}
+                      transition={{ duration: 0.25 }}
+                      className="font-bold text-[#D3AE36] underline decoration-[#D3AE36] decoration-2 underline-offset-4 inline-block"
+                    >
+                      {rotatingDisciplines[disciplineIndex]}
+                    </motion.span>
+                  </AnimatePresence>
                 </div>
               </motion.div>
 
@@ -409,25 +423,25 @@ export const Home = () => {
               </motion.div>
 
               {/* Key Credentials Row */}
-              <motion.div
-                initial={{ opacity: 0, y: 15 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8, delay: 0.4 }}
+              <ScrollListGroup
+                immediate
+                stagger={0.09}
+                delayChildren={0.38}
                 className="grid grid-cols-3 gap-6 pt-3 w-full pointer-events-auto"
               >
-                <div>
+                <ScrollListItem>
                   <span className="block text-2xl sm:text-3xl font-black text-[#1E2025] dark:text-[#F8F9FA] font-mono leading-none">{settings.yearsExp || '5th Year'}</span>
                   <span className="block text-[10px] sm:text-[11px] uppercase font-mono tracking-wider text-[#1E2025]/60 dark:text-[#F8F9FA]/60 font-semibold mt-1">Academic Level</span>
-                </div>
-                <div>
+                </ScrollListItem>
+                <ScrollListItem>
                   <span className="block text-2xl sm:text-3xl font-black text-[#D3AE36] font-mono leading-none">{settings.projectsCount || '25+'}</span>
                   <span className="block text-[10px] sm:text-[11px] uppercase font-mono tracking-wider text-[#1E2025]/60 dark:text-[#F8F9FA]/60 font-semibold mt-1">Capstone Works</span>
-                </div>
-                <div>
+                </ScrollListItem>
+                <ScrollListItem>
                   <span className="block text-2xl sm:text-3xl font-black text-[#D3AE36] font-mono leading-none">100%</span>
                   <span className="block text-[10px] sm:text-[11px] uppercase font-mono tracking-wider text-[#1E2025]/60 dark:text-[#F8F9FA]/60 font-semibold mt-1">Defense Ready</span>
-                </div>
-              </motion.div>
+                </ScrollListItem>
+              </ScrollListGroup>
 
             </div>
 

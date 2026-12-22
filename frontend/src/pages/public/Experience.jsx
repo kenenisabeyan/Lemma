@@ -30,6 +30,9 @@ import {
   ScrollTextMask,
   KineticWords,
   ScrollSpotlightCard,
+  ScrollListGroup,
+  ScrollListItem,
+  SlidingFilterTab,
   ScrollDatumDivider,
   ScrollScrubBeam
 } from '../../components/common/ScrollMotion';
@@ -198,41 +201,41 @@ export const Experience = () => {
                   </p>
 
                   {/* Micro-Bullet Highlights */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 font-mono text-xs">
-                    <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-black/[0.04] dark:bg-white/[0.05]">
+                  <ScrollListGroup immediate stagger={0.08} className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 font-mono text-xs">
+                    <ScrollListItem className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-black/[0.04] dark:bg-white/[0.05]">
                       <span className="text-[#D3AE36] font-bold">✦</span>
                       <span className="text-[#1E2025]/85 dark:text-[#F8F9FA]/85 text-[11px] truncate">
                         <strong className="text-[#1E2025] dark:text-[#F8F9FA] font-semibold">ETABS / SAP:</strong> 3D Seismic Dynamic
                       </span>
-                    </div>
-                    <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-black/[0.04] dark:bg-white/[0.05]">
+                    </ScrollListItem>
+                    <ScrollListItem className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-black/[0.04] dark:bg-white/[0.05]">
                       <span className="text-[#D3AE36] font-bold">✦</span>
                       <span className="text-[#1E2025]/85 dark:text-[#F8F9FA]/85 text-[11px] truncate">
                         <strong className="text-[#1E2025] dark:text-[#F8F9FA] font-semibold">OCC Site:</strong> Slump QC &amp; Surveying
                       </span>
-                    </div>
-                  </div>
+                    </ScrollListItem>
+                  </ScrollListGroup>
                 </div>
 
                 {/* 4 Quantified Metrics */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2 font-mono">
-                  <div className="px-3.5 py-2.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] text-left">
+                <ScrollListGroup immediate stagger={0.08} delayChildren={0.28} className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2 font-mono">
+                  <ScrollListItem className="px-3.5 py-2.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] text-left">
                     <span className="block text-base sm:text-lg font-black text-[#D3AE36] font-mono">5th</span>
                     <span className="block text-[9px] sm:text-[10px] uppercase font-mono tracking-wider text-[#1E2025]/60 dark:text-[#F8F9FA]/60 font-medium">Academic Year</span>
-                  </div>
-                  <div className="px-3.5 py-2.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] text-left">
+                  </ScrollListItem>
+                  <ScrollListItem className="px-3.5 py-2.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] text-left">
                     <span className="block text-base sm:text-lg font-black text-[#1E2025] dark:text-[#F8F9FA] font-mono">25+</span>
                     <span className="block text-[9px] sm:text-[10px] uppercase font-mono tracking-wider text-[#1E2025]/60 dark:text-[#F8F9FA]/60 font-medium">Capstones</span>
-                  </div>
-                  <div className="px-3.5 py-2.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] text-left">
+                  </ScrollListItem>
+                  <ScrollListItem className="px-3.5 py-2.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] text-left">
                     <span className="block text-base sm:text-lg font-black text-[#1E2025] dark:text-[#F8F9FA] font-mono">5 Yrs</span>
                     <span className="block text-[9px] sm:text-[10px] uppercase font-mono tracking-wider text-[#1E2025]/60 dark:text-[#F8F9FA]/60 font-medium">ASTU SoCEA</span>
-                  </div>
-                  <div className="px-3.5 py-2.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] text-left">
+                  </ScrollListItem>
+                  <ScrollListItem className="px-3.5 py-2.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] text-left">
                     <span className="block text-base sm:text-lg font-black text-[#D3AE36] font-mono">100%</span>
                     <span className="block text-[9px] sm:text-[10px] uppercase font-mono tracking-wider text-[#1E2025]/60 dark:text-[#F8F9FA]/60 font-medium">Defense Ready</span>
-                  </div>
-                </div>
+                  </ScrollListItem>
+                </ScrollListGroup>
               </motion.div>
 
               {/* Signature Action Buttons (Exact Match to Home) */}
@@ -283,21 +286,30 @@ export const Experience = () => {
                   </span>
                 </div>
 
-                <div className="bg-black/[0.03] dark:bg-white/[0.04] p-4 rounded-2xl mb-4">
-                  <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-500 dark:text-[#F8F9FA]/60 block mb-1">
-                    {activeMilestone.category} · {activeMilestone.location}
-                  </span>
-                  <h3 className="font-black text-lg text-[#1E2025] dark:text-[#F8F9FA] leading-snug mb-2">
-                    {activeMilestone.title}
-                  </h3>
-                  <p className="text-xs text-zinc-600 dark:text-[#F8F9FA]/70 leading-relaxed mb-3">
-                    {activeMilestone.achievement}
-                  </p>
-                  <div className="flex items-center justify-between pt-2 text-[11px] font-mono font-bold">
-                    <span className="text-[#D3AE36]">{activeMilestone.value}</span>
-                    <span className="text-zinc-500 dark:text-[#F8F9FA]/60">{activeMilestone.role}</span>
-                  </div>
-                </div>
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={selectedMilestoneIdx}
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -12 }}
+                    transition={{ duration: 0.25 }}
+                    className="bg-black/[0.03] dark:bg-white/[0.04] p-4 rounded-2xl mb-4"
+                  >
+                    <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-500 dark:text-[#F8F9FA]/60 block mb-1">
+                      {activeMilestone.category} · {activeMilestone.location}
+                    </span>
+                    <h3 className="font-black text-lg text-[#1E2025] dark:text-[#F8F9FA] leading-snug mb-2">
+                      {activeMilestone.title}
+                    </h3>
+                    <p className="text-xs text-zinc-600 dark:text-[#F8F9FA]/70 leading-relaxed mb-3">
+                      {activeMilestone.achievement}
+                    </p>
+                    <div className="flex items-center justify-between pt-2 text-[11px] font-mono font-bold">
+                      <span className="text-[#D3AE36]">{activeMilestone.value}</span>
+                      <span className="text-zinc-500 dark:text-[#F8F9FA]/60">{activeMilestone.role}</span>
+                    </div>
+                  </motion.div>
+                </AnimatePresence>
 
                 {/* Milestone Selector Chips */}
                 <div className="grid grid-cols-4 gap-2 pt-1">
@@ -336,38 +348,21 @@ export const Experience = () => {
           {/* Navigation Tabs */}
           <ScrollReveal variant="fade">
           <div className="flex flex-wrap gap-2.5 mb-10 pb-4">
-            <button
-              onClick={() => setActiveTab('milestones')}
-              className={`px-5 py-2.5 rounded-full text-xs font-mono font-bold uppercase tracking-wider transition-all duration-200 cursor-pointer ${
-                activeTab === 'milestones'
-                  ? 'bg-[#D3AE36] text-[#12151C] shadow-[0_4px_14px_rgba(211,174,54,0.3)] font-extrabold'
-                  : 'bg-black/[0.05] dark:bg-white/[0.06] text-[#1E2025] dark:text-[#F8F9FA]/80 hover:bg-black/[0.08] dark:hover:bg-white/[0.1]'
-              }`}
-            >
-              Major Project Milestones
-            </button>
-
-            <button
-              onClick={() => setActiveTab('timeline')}
-              className={`px-5 py-2.5 rounded-full text-xs font-mono font-bold uppercase tracking-wider transition-all duration-200 cursor-pointer ${
-                activeTab === 'timeline'
-                  ? 'bg-[#D3AE36] text-[#12151C] shadow-[0_4px_14px_rgba(211,174,54,0.3)] font-extrabold'
-                  : 'bg-black/[0.05] dark:bg-white/[0.06] text-[#1E2025] dark:text-[#F8F9FA]/80 hover:bg-black/[0.08] dark:hover:bg-white/[0.1]'
-              }`}
-            >
-              Career Timeline &amp; Roles
-            </button>
-
-            <button
-              onClick={() => setActiveTab('competencies')}
-              className={`px-5 py-2.5 rounded-full text-xs font-mono font-bold uppercase tracking-wider transition-all duration-200 cursor-pointer ${
-                activeTab === 'competencies'
-                  ? 'bg-[#D3AE36] text-[#12151C] shadow-[0_4px_14px_rgba(211,174,54,0.3)] font-extrabold'
-                  : 'bg-black/[0.05] dark:bg-white/[0.06] text-[#1E2025] dark:text-[#F8F9FA]/80 hover:bg-black/[0.08] dark:hover:bg-white/[0.1]'
-              }`}
-            >
-              Core Competencies
-            </button>
+            {[
+              { id: 'milestones', label: 'Major Project Milestones' },
+              { id: 'timeline', label: 'Career Timeline & Roles' },
+              { id: 'competencies', label: 'Core Competencies' }
+            ].map((tab) => (
+              <SlidingFilterTab
+                key={tab.id}
+                isActive={activeTab === tab.id}
+                layoutGroup="experience-main-tab"
+                onClick={() => setActiveTab(tab.id)}
+                className="px-5 py-2.5"
+              >
+                {tab.label}
+              </SlidingFilterTab>
+            ))}
           </div>
           </ScrollReveal>
 
@@ -430,14 +425,14 @@ export const Experience = () => {
                     <span className="w-1.5 h-1.5 rounded-full bg-[#D3AE36]"></span>
                     Key Technical Scope &amp; Methodology:
                   </h5>
-                  <div className="grid sm:grid-cols-3 gap-3">
+                  <ScrollListGroup stagger={0.055} className="grid sm:grid-cols-3 gap-3">
                     {item.highlights.map((h, i) => (
-                      <div key={i} className="p-3.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] flex items-start gap-2.5 text-xs text-[#1E2025] dark:text-[#F8F9FA]/90 transition-colors">
+                      <ScrollListItem key={i} className="p-3.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] flex items-start gap-2.5 text-xs text-[#1E2025] dark:text-[#F8F9FA]/90 transition-colors">
                         <CheckCircle2 size={15} className="text-[#D3AE36] shrink-0 mt-0.5" />
                         <span className="leading-snug">{h}</span>
-                      </div>
+                      </ScrollListItem>
                     ))}
-                  </div>
+                  </ScrollListGroup>
                 </div>
               </ScrollSpotlightCard>
             ))}

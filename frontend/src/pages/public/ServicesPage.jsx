@@ -24,7 +24,9 @@ import {
   ScrollTextMask,
   KineticWords,
   ScrollSpotlightCard,
-  ScrollParallax
+  ScrollParallax,
+  ScrollListGroup,
+  ScrollListItem
 } from '../../components/common/ScrollMotion';
 import lemmaFour from '../../assets/lemma-four.jpg';
 
@@ -170,20 +172,20 @@ export const ServicesPage = () => {
                     ASTU 5th-year civil engineering team delivering structural, highway, and geotechnical solutions compliant with EBCS and ERA standards.
                   </p>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-0.5 font-mono text-xs">
-                    <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-black/[0.04] dark:bg-white/[0.05]">
+                  <ScrollListGroup immediate stagger={0.08} className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-0.5 font-mono text-xs">
+                    <ScrollListItem className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-black/[0.04] dark:bg-white/[0.05]">
                       <span className="text-[#D3AE36] font-bold">✦</span>
                       <span className="text-[#1E2025]/90 dark:text-[#F8F9FA]/90 text-[11px] truncate">
                         <strong className="text-[#1E2025] dark:text-[#F8F9FA] font-bold">EBCS EN:</strong> RC &amp; Seismic FEA
                       </span>
-                    </div>
-                    <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-black/[0.04] dark:bg-white/[0.05]">
+                    </ScrollListItem>
+                    <ScrollListItem className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-black/[0.04] dark:bg-white/[0.05]">
                       <span className="text-[#D3AE36] font-bold">✦</span>
                       <span className="text-[#1E2025]/90 dark:text-[#F8F9FA]/90 text-[11px] truncate">
                         <strong className="text-[#1E2025] dark:text-[#F8F9FA] font-bold">ERA 2024:</strong> Geometry &amp; Mass-Haul
                       </span>
-                    </div>
-                  </div>
+                    </ScrollListItem>
+                  </ScrollListGroup>
                 </div>
               </motion.div>
 
@@ -214,25 +216,25 @@ export const ServicesPage = () => {
               </motion.div>
 
               {/* Quick KPI Stats Row (Exact pattern from Home) */}
-              <motion.div
-                initial={{ opacity: 0, y: 15 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8, delay: 0.4 }}
+              <ScrollListGroup
+                immediate
+                stagger={0.09}
+                delayChildren={0.35}
                 className="grid grid-cols-3 gap-2.5 pt-1 w-max"
               >
-                <div className="px-3.5 py-2 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] text-left">
+                <ScrollListItem className="px-3.5 py-2 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] text-left">
                   <span className="block text-base sm:text-lg font-black text-zinc-900 dark:text-white font-mono">4</span>
                   <span className="block text-[9px] sm:text-[10px] uppercase font-mono tracking-wider text-zinc-500 font-medium">Core Disciplines</span>
-                </div>
-                <div className="px-3.5 py-2 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] text-left">
+                </ScrollListItem>
+                <ScrollListItem className="px-3.5 py-2 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] text-left">
                   <span className="block text-base sm:text-lg font-black text-[#D3AE36] font-mono">5th</span>
                   <span className="block text-[9px] sm:text-[10px] uppercase font-mono tracking-wider text-zinc-500 font-medium">Academic Year</span>
-                </div>
-                <div className="px-3.5 py-2 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] text-left">
+                </ScrollListItem>
+                <ScrollListItem className="px-3.5 py-2 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] text-left">
                   <span className="block text-base sm:text-lg font-black text-[#D3AE36] font-mono">100%</span>
                   <span className="block text-[9px] sm:text-[10px] uppercase font-mono tracking-wider text-zinc-500 font-medium">Defense Readiness</span>
-                </div>
-              </motion.div>
+                </ScrollListItem>
+              </ScrollListGroup>
 
             </div>
 
@@ -392,14 +394,14 @@ export const ServicesPage = () => {
                         {srv.description || srv.summary}
                       </p>
 
-                      <div className="grid sm:grid-cols-2 gap-3 pt-1">
+                      <ScrollListGroup stagger={0.055} className="grid sm:grid-cols-2 gap-3 pt-1">
                         {features.map((feat, i) => (
-                          <div key={i} className="flex items-start gap-2.5 p-2 rounded-xl bg-black/[0.03] dark:bg-white/[0.04]">
+                          <ScrollListItem key={i} className="flex items-start gap-2.5 p-2 rounded-xl bg-black/[0.03] dark:bg-white/[0.04]">
                             <CheckCircle2 size={15} className="text-[#D3AE36] shrink-0 mt-0.5" />
                             <span className="text-xs text-[#1E2025]/85 dark:text-[#F8F9FA]/85 font-medium leading-snug">{feat}</span>
-                          </div>
+                          </ScrollListItem>
                         ))}
-                      </div>
+                      </ScrollListGroup>
 
                       <div className="pt-2 flex items-center justify-between text-[11px] font-mono text-[#D3AE36]">
                         <span className="font-bold">✦ EBCS &amp; ERA Manuals Compliant</span>
