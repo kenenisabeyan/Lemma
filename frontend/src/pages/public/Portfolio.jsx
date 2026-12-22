@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { useFetch } from '../../hooks/useFetch';
 import { resolveMediaUrl } from '../../services/api';
+import { usePageContent } from '../../context/PageContentContext';
 import { ProjectCard } from '../../components/engineering/ProjectCard';
 import { BlueprintInspector } from '../../components/engineering/BlueprintInspector';
 import { CaseStudyModal } from './CaseStudy';
@@ -44,6 +45,10 @@ export const Portfolio = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedProject, setSelectedProject] = useState(null);
   const [spotlightIndex, setSpotlightIndex] = useState(0);
+  const { section } = usePageContent('projects');
+  const heroCms = section('hero');
+  const cadCms = section('cadInspector');
+  const ctaCms = section('ctaBanner');
 
   const { data, loading } = useFetch('/projects');
 
@@ -158,13 +163,13 @@ export const Portfolio = () => {
                 className="space-y-1 sm:space-y-2"
               >
                 <h1 className="font-extrabold text-2xl sm:text-3xl md:text-[2.2rem] xl:text-[2.45rem] tracking-tight leading-tight text-zinc-900 dark:text-zinc-100 select-text">
-                  Engineering Reality.{' '}
+                  {heroCms.headlineStart}{' '}
                   <span className="text-[#D3AE36] drop-shadow-[0_4px_20px_rgba(211,174,54,0.3)] select-text">
-                    Built by
+                    {heroCms.headlineAccent}
                   </span>
                   <br />
                   <span className="text-[#D3AE36] opacity-95 inline-block select-text">
-                    ASTU Civil 5th Year.
+                    {heroCms.headlineEnd}
                   </span>
                 </h1>
               </motion.div>
@@ -180,15 +185,15 @@ export const Portfolio = () => {
                   <div className="flex items-center justify-between pb-2.5">
                     <span className="text-[10px] font-mono uppercase tracking-wider text-[#1E2025]/70 dark:text-[#F8F9FA]/70 font-bold flex items-center gap-1.5">
                       <span className="w-1.5 h-1.5 rounded-full bg-[#D3AE36]"></span>
-                      ASTU SoCEA Verified Capstone Archive
+                      {heroCms.archiveBadge}
                     </span>
                     <span className="text-[10px] font-mono text-[#D3AE36] font-bold bg-[#D3AE36]/10 px-2.5 py-0.5 rounded-full">
-                      25+ Projects
+                      {heroCms.archiveCount}
                     </span>
                   </div>
 
                   <p className="text-[#1E2025]/90 dark:text-[#F8F9FA]/90 text-xs sm:text-sm leading-relaxed text-left font-medium">
-                    Curated portfolio of 25+ capstone designs, field surveys, and infrastructure projects by <strong className="text-[#D3AE36] font-bold">Lemma Amensisa &amp; ASTU Civil Engineering Brothers</strong>. Precision mechanics compliant with EBCS EN and ERA manuals.
+                    {heroCms.description}
                   </p>
 
                   {/* Micro-Bullet Highlights */}
@@ -242,7 +247,7 @@ export const Portfolio = () => {
                   className="rounded-full bg-[#D3AE36] hover:bg-[#C29F2F] active:scale-95 text-[#12151C] px-8 sm:px-9 py-3.5 sm:py-4 font-bold text-xs sm:text-sm tracking-widest uppercase transition-all shadow-[0_10px_25px_rgba(211,174,54,0.35)] hover:shadow-[0_14px_32px_rgba(211,174,54,0.5)] flex items-center gap-2 group cursor-pointer"
                 >
                   <Filter size={15} />
-                  <span>FILTER 25+ CAPSTONES</span>
+                  <span>{heroCms.primaryCta}</span>
                   <ArrowRight size={15} className="group-hover:translate-x-1 transition-transform" />
                 </a>
 
@@ -252,7 +257,7 @@ export const Portfolio = () => {
                   className="rounded-full text-[#1E2025] dark:text-[#F8F9FA] hover:text-[#D3AE36] dark:hover:text-[#D3AE36] active:scale-95 px-6 py-3.5 font-bold text-xs sm:text-sm tracking-widest uppercase transition-all flex items-center gap-2 cursor-pointer"
                 >
                   <Compass size={15} className="text-[#D3AE36]" />
-                  <span>LAUNCH CAD INSPECTOR</span>
+                  <span>{heroCms.secondaryCta}</span>
                 </a>
               </motion.div>
 
@@ -472,17 +477,17 @@ export const Portfolio = () => {
             <ScrollReveal variant="fade">
               <div className="inline-flex items-center gap-2 rounded-full bg-black/[0.04] dark:bg-white/[0.06] px-4 py-1.5 text-xs font-mono text-[#D3AE36] mb-4 font-bold">
                 <span className="w-2 h-2 rounded-full bg-[#D3AE36] animate-pulse"></span>
-                Multi-Layer CAD Telemetry Board
+                {cadCms.badge}
               </div>
             </ScrollReveal>
             <ScrollTextMask showRule ruleAlign="center">
               <h2 className="text-3xl md:text-5xl font-black text-[#1E2025] dark:text-[#F8F9FA] tracking-tight mb-4">
-                Interactive Drawing <span className="text-[#D3AE36]">Dossier &amp; FEA Inspector.</span>
+                {cadCms.titlePrefix} <span className="text-[#D3AE36]">{cadCms.titleAccent}</span>
               </h2>
             </ScrollTextMask>
             <ScrollReveal variant="rise" delay={0.12}>
               <p className="text-[#1E2025]/85 dark:text-[#F8F9FA]/80 text-sm md:text-base leading-relaxed mt-3">
-                <KineticWords text="Examine capstone project documentation layers: toggle between 3D non-linear stress wireframes, physical architectural finishes, and high-strength rebar / post-tensioning profiles." />
+                <KineticWords text={cadCms.subtitle} />
               </p>
             </ScrollReveal>
           </div>
@@ -497,20 +502,20 @@ export const Portfolio = () => {
             <div className="text-left max-w-2xl space-y-2">
               <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-[#D3AE36] font-bold">
                 <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                <span>Available for Graduate Recruitment &amp; Capstone Collaborations</span>
+                <span>{ctaCms.badge}</span>
               </div>
               <h3 className="text-2xl md:text-3xl font-black text-[#1E2025] dark:text-[#F8F9FA] tracking-tight leading-snug">
-                Interested in Capstone Research or Engineering Recruitment?
+                {ctaCms.headline}
               </h3>
               <p className="text-xs sm:text-sm text-[#1E2025]/80 dark:text-[#F8F9FA]/80 leading-relaxed">
-                Open for graduate engineering roles, infrastructure project partnerships, and technical discussions on Ethiopian Building Code Standards (EBCS) and ERA implementations with our ASTU 5th-year student cohort.
+                {ctaCms.description}
               </p>
             </div>
             <button
               onClick={() => navigate('/contact#contact-form')}
               className="rounded-full bg-[#D3AE36] hover:bg-[#C29F2F] active:scale-95 text-[#12151C] px-8 py-4 text-xs font-mono font-extrabold uppercase tracking-wider transition-all shadow-[0_10px_25px_rgba(211,174,54,0.35)] shrink-0 flex items-center gap-2 cursor-pointer"
             >
-              <span>Connect With Us</span>
+              <span>{ctaCms.ctaLabel}</span>
               <ArrowUpRight size={15} />
             </button>
           </div>

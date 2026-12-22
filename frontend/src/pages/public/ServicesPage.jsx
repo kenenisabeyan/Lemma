@@ -17,6 +17,7 @@ import {
   Wind
 } from 'lucide-react';
 import { useFetch } from '../../hooks/useFetch';
+import { usePageContent } from '../../context/PageContentContext';
 import { TechMarquee } from '../../components/common/TechMarquee';
 import { BlueprintReveal } from '../../components/engineering/BlueprintReveal';
 import {
@@ -34,6 +35,10 @@ export const ServicesPage = () => {
   const navigate = useNavigate();
   const { data } = useFetch('/services');
   const [activeHeroTab, setActiveHeroTab] = useState(0);
+  const { section } = usePageContent('services');
+  const heroCms = section('hero');
+  const modulesCms = section('modulesHeader');
+  const ctaCms = section('ctaBanner');
 
   const servicesList = (data?.services && data.services.length > 0) ? data.services : [
     {
@@ -70,32 +75,11 @@ export const ServicesPage = () => {
     }
   ];
 
-  const heroPillars = [
-    {
-      title: 'Structural RC & ETABS FEA',
-      short: 'EBCS EN 1992/1998 3D dynamic simulations & framing',
-      icon: Building2,
-      metric: 'B+G+10 Capstone'
-    },
-    {
-      title: 'Highway Civil 3D & ERA',
-      short: 'Route geometry, super-elevation & pavement layers',
-      icon: Layers,
-      metric: '45 km Trunk Route'
-    },
-    {
-      title: 'Geotechnical & Soils',
-      short: 'Expansive clay stabilization & raft foundation design',
-      icon: ShieldCheck,
-      metric: 'Rift Valley Soils'
-    },
-    {
-      title: 'Surveying & Site Engineering',
-      short: 'Total Station topography, GPS & field layout camps',
-      icon: Ruler,
-      metric: 'ASTU Field Camps'
-    }
-  ];
+  const pillarIcons = [Building2, Layers, ShieldCheck, Ruler];
+  const heroPillars = (heroCms.pillars || []).map((p, idx) => ({
+    ...p,
+    icon: pillarIcons[idx % pillarIcons.length]
+  }));
 
   return (
     <div className="min-h-screen bg-transparent text-inherit relative selection:bg-[#D3AE36] selection:text-[#12151C] transition-colors duration-200">
@@ -142,10 +126,10 @@ export const ServicesPage = () => {
               >
                 <h1 className="font-extrabold text-2xl sm:text-3xl md:text-[2.2rem] xl:text-[2.45rem] tracking-tight leading-tight text-zinc-900 dark:text-zinc-100 select-text">
                   <span className="text-zinc-900 dark:text-zinc-100 block select-text">
-                    Comprehensive
+                    {heroCms.headlineStart}
                   </span>
                   <span className="text-[#D3AE36] block select-text">
-                    Civil &amp; Structural Solutions.
+                    {heroCms.headlineAccent}
                   </span>
                 </h1>
               </motion.div>
@@ -161,15 +145,15 @@ export const ServicesPage = () => {
                   <div className="flex items-center justify-between pb-2">
                     <span className="text-[10px] font-mono uppercase tracking-wider text-[#1E2025]/70 dark:text-[#F8F9FA]/70 font-bold flex items-center gap-1.5">
                       <span className="w-1.5 h-1.5 rounded-full bg-[#D3AE36]"></span>
-                      ASTU SoCEA Specialization Suite
+                      {heroCms.cardTitle}
                     </span>
                     <span className="text-[10px] font-mono text-[#D3AE36] font-bold bg-[#D3AE36]/10 px-2 py-0.5 rounded-full">
-                      Class of 2026
+                      {heroCms.cardBadge}
                     </span>
                   </div>
 
                   <p className="text-[#1E2025] dark:text-[#F8F9FA] font-medium text-xs sm:text-sm leading-relaxed text-left">
-                    ASTU 5th-year civil engineering team delivering structural, highway, and geotechnical solutions compliant with EBCS and ERA standards.
+                    {heroCms.summary}
                   </p>
 
                   <ScrollListGroup immediate stagger={0.08} className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-0.5 font-mono text-xs">
@@ -201,7 +185,7 @@ export const ServicesPage = () => {
                   onClick={() => navigate('/contact#contact-form')}
                   className="rounded-full bg-[#D3AE36] hover:bg-[#C29F2F] active:scale-95 text-[#12151C] px-8 sm:px-9 py-3.5 sm:py-4 font-bold text-xs sm:text-sm tracking-widest uppercase transition-all shadow-[0_10px_25px_rgba(211,174,54,0.35)] hover:shadow-[0_14px_32px_rgba(211,174,54,0.5)] flex items-center gap-2 group cursor-pointer"
                 >
-                  <span>CONNECT WITH US</span>
+                  <span>{heroCms.primaryCta}</span>
                   <ArrowRight size={15} className="group-hover:translate-x-1 transition-transform" />
                 </button>
 
@@ -211,7 +195,7 @@ export const ServicesPage = () => {
                   className="rounded-full bg-black/[0.04] dark:bg-white/[0.06] text-zinc-900 dark:text-zinc-100 hover:text-[#D3AE36] dark:hover:text-[#D3AE36] active:scale-95 px-7 sm:px-8 py-3.5 sm:py-4 font-bold text-xs sm:text-sm tracking-widest uppercase transition-all flex items-center gap-2 cursor-pointer"
                 >
                   <Layers size={15} className="text-[#D3AE36]" />
-                  <span>EXPLORE 4 DISCIPLINES</span>
+                  <span>{heroCms.secondaryCta}</span>
                 </a>
               </motion.div>
 
@@ -335,17 +319,17 @@ export const ServicesPage = () => {
             <ScrollReveal variant="fade">
               <div className="inline-flex items-center gap-2 rounded-full bg-black/[0.04] dark:bg-white/[0.06] px-4 py-1.5 text-xs font-mono text-[#D3AE36] mb-4 font-bold">
                 <span className="w-2 h-2 rounded-full bg-[#D3AE36] animate-pulse"></span>
-                Technical Specifications & Scope
+                {modulesCms.badge}
               </div>
             </ScrollReveal>
             <ScrollTextMask showRule ruleAlign="center">
               <h2 className="text-3xl md:text-5xl font-black text-[#1E2025] dark:text-[#F8F9FA] tracking-tight mb-4">
-                Four Core <span className="text-[#D3AE36]">Engineering Capabilities.</span>
+                {modulesCms.titlePrefix} <span className="text-[#D3AE36]">{modulesCms.titleAccent}</span>
               </h2>
             </ScrollTextMask>
             <ScrollReveal variant="rise" delay={0.12}>
               <p className="text-[#1E2025]/85 dark:text-[#F8F9FA]/80 text-sm md:text-base leading-relaxed mt-3">
-                <KineticWords text="Every deliverable adheres to rigorous structural mechanics and finite element verification, delivering code-compliant design packages for Ethiopian infrastructure." />
+                <KineticWords text={modulesCms.subtitle} />
               </p>
             </ScrollReveal>
           </div>
@@ -431,20 +415,20 @@ export const ServicesPage = () => {
             <div className="text-left max-w-2xl space-y-2">
               <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-[#D3AE36] font-bold">
                 <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                <span>Available for Technical Consultations &amp; Capstone Defense</span>
+                <span>{ctaCms.badge}</span>
               </div>
               <h3 className="text-2xl sm:text-3xl font-black text-[#1E2025] dark:text-[#F8F9FA] tracking-tight leading-snug">
-                Require Civil &amp; Structural Engineering Collaboration?
+                {ctaCms.headline}
               </h3>
               <p className="text-xs sm:text-sm text-[#1E2025]/80 dark:text-[#F8F9FA]/80 leading-relaxed">
-                Let's discuss reinforced concrete analysis, ERA highway alignments, expansive soil foundation design, or capstone collaborations with our ASTU 5th-year student team.
+                {ctaCms.description}
               </p>
             </div>
             <button
               onClick={() => navigate('/contact#contact-form')}
               className="rounded-full bg-[#D3AE36] hover:bg-[#C29F2F] active:scale-95 text-[#12151C] px-8 py-4 text-xs font-mono font-extrabold uppercase tracking-wider transition-all shadow-[0_10px_25px_rgba(211,174,54,0.35)] shrink-0 flex items-center gap-2 cursor-pointer"
             >
-              <span>Connect With Our Team</span>
+              <span>{ctaCms.ctaLabel}</span>
               <ArrowUpRight size={15} />
             </button>
           </div>

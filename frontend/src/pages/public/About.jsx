@@ -21,6 +21,8 @@ import {
 } from 'lucide-react';
 import { SOFTWARE_STACK, CAREER_TIMELINE, CERTIFICATIONS } from '../../utils/constants';
 import { downloadEngineeringDossier } from '../../utils/dossierExport';
+import { usePageContent } from '../../context/PageContentContext';
+import { resolveSectionMedia } from '../../utils/pageContentSchema';
 import { Hero3DCanvas } from '../../components/engineering/Hero3DCanvas';
 import { TechMarquee } from '../../components/common/TechMarquee';
 import { BlueprintReveal } from '../../components/engineering/BlueprintReveal';
@@ -42,104 +44,24 @@ import lemmaFourImg from '../../assets/lemma-four.jpg';
 
 export const About = () => {
   const navigate = useNavigate();
+  const { section } = usePageContent('about');
+  const heroCms = section('hero');
+  const siteCms = section('siteCapabilities');
+  const brotherhoodCms = section('brotherhood');
+  const ctaCms = section('ctaBanner');
 
-  const brotherhoodCohort = [
-    {
-      id: 'lemma',
-      name: 'Lemma Amensisa',
-      role: 'Senior Capstone Lead & Structural Dynamics',
-      focus: 'Multi-story RC Dual Frame, ETABS 3D Seismic Analysis & Project Integration',
-      image: lemmaImg,
-      badge: 'ASTU SoCEA Lead · 2026',
-      badgeColor: 'bg-[#D3AE36]/15 text-[#D3AE36] border-[#D3AE36]/40',
-      standards: ['EBCS EN 1998', 'ETABS 21', 'Eurocode 2'],
-      stat: '100% Defense Ready',
-      quote: 'Engineered for resilience, tested on site, built with brotherhood.'
-    },
-    {
-      id: 'structural',
-      name: 'Structural Modeling Cohort',
-      role: 'FEA Computing & Beam-Column Joint Detailing',
-      focus: 'Bending moment distribution, shear wall stress tensors & SAP2000 calculations',
-      image: lemmaTwoImg,
-      badge: 'FEA Specialist · ASTU',
-      badgeColor: 'bg-[#232936] text-[#D3AE36] border-[#D3AE36]/30',
-      standards: ['SAP2000 v24', 'ACI 318', 'SAFE Slab'],
-      stat: '0.015h Drift Pass',
-      quote: 'Eliminating torsional eccentricities before concrete is ever poured.'
-    },
-    {
-      id: 'highway',
-      name: 'Highway Infrastructure Specialist',
-      role: 'Geometric Road Alignment & Mass-Haul Engineering',
-      focus: 'Civil 3D horizontal/vertical profiling, ERA DC6 standards & earthwork balance',
-      image: lemmaThreeImg,
-      badge: 'ERA Certified · 2026',
-      badgeColor: 'bg-[#232936] text-emerald-400 border-emerald-500/30',
-      standards: ['AutoCAD Civil 3D', 'ERA 2024', 'AASHTO'],
-      stat: '14.8 km Corridor Done',
-      quote: 'Balancing mass-haul diagrams for economical corridor transit.'
-    },
-    {
-      id: 'geotech',
-      name: 'Geotechnical & Foundation Engineer',
-      role: 'Expansive Soil Stabilization & Deep Piles',
-      focus: 'Rift Valley black cotton clay mitigation, lime stabilization & pile cap design',
-      image: lemmaFourImg,
-      badge: 'Soils & Subgrade Lead',
-      badgeColor: 'bg-[#232936] text-[#D3AE36] border-[#D3AE36]/30',
-      standards: ['EBCS EN 1997', 'FDT Density', 'Terzaghi Bearing'],
-      stat: '220 kPa Bearing Pass',
-      quote: 'Deep foundational safety anchored into volcanic bedrock.'
-    },
-    {
-      id: 'survey',
-      name: 'Site QC & Field Supervision Officer',
-      role: 'Total Station Surveying & Concrete Quality Batching',
-      focus: 'Slump testing, rebar BBS inspection, 135° hook verification & OCC site training',
-      image: 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&q=80',
-      badge: 'OCC Site Internship',
-      badgeColor: 'bg-[#232936] text-[#D3AE36] border-[#D3AE36]/30',
-      standards: ['Digital Total Station', 'Slump Cone QC', 'Bar Bending (BBS)'],
-      stat: '100% Pour Sign-off',
-      quote: 'Inspecting every rebar diameter and formwork plumbness on site.'
-    },
-    {
-      id: 'hydraulics',
-      name: 'Hydraulic & Water Resources Engineer',
-      role: 'Drainage Corridor & Watershed Storm Modeling',
-      focus: 'Culvert sizing, catchment runoff coefficient, and sediment retention works',
-      image: 'https://images.unsplash.com/photo-1578328819058-b69f3a3b0f6b?auto=format&fit=crop&q=80',
-      badge: 'Water Works Division',
-      badgeColor: 'bg-[#232936] text-cyan-400 border-cyan-500/30',
-      standards: ['HEC-RAS', 'Rational Runoff', 'ERA Drainage'],
-      stat: '50-Yr Storm Return',
-      quote: 'Protecting highway embankments against severe seasonal monsoon runoff.'
-    }
-  ];
+  const brotherhoodCohort = (brotherhoodCms.members || []).map((member, idx) => ({
+    ...member,
+    image: resolveSectionMedia(member.image, lemmaImg),
+    badgeColor: idx === 0
+      ? 'bg-[#D3AE36]/15 text-[#D3AE36] border-[#D3AE36]/40'
+      : 'bg-[#232936] text-[#D3AE36] border-[#D3AE36]/30',
+    standards: Array.isArray(member.standards)
+      ? member.standards
+      : String(member.standardsText || '').split(',').map((s) => s.trim()).filter(Boolean)
+  }));
 
-  const siteCapabilities = [
-    {
-      title: 'Concrete Batching & Slump Tests',
-      tag: 'EBCS / ASTM',
-      desc: '80–120mm slump cone verification, 7 & 28-day 150mm cube crush compressive tests per EBCS EN 1992.'
-    },
-    {
-      title: 'Rebar Detailing & BBS Audits',
-      tag: 'Site Supervision',
-      desc: 'Pre-pour checks ensuring 135° seismic stirrup hooks, lap splices, cover blocks, and formwork plumb.'
-    },
-    {
-      title: 'Total Station & Level Setting Out',
-      tag: 'Geodetic Survey',
-      desc: 'Column gridline axis triangulation, benchmark transfer, and sub-millimeter foundation alignment.'
-    },
-    {
-      title: 'Earthworks & Soil Compaction',
-      tag: 'ERA Road Standards',
-      desc: 'Sand cone Field Density Tests (FDT), lime chemical stabilization for expansive black cotton clay.'
-    }
-  ];
+  const siteCapabilities = siteCms.items || [];
 
   return (
     <div className="min-h-screen bg-transparent text-inherit relative selection:bg-[#D3AE36] selection:text-[#12151C] transition-colors duration-200">
@@ -169,7 +91,7 @@ export const About = () => {
               >
                 <span className="w-2 h-2 rounded-full bg-[#D3AE36] animate-pulse" />
                 <span className="font-mono text-[11px] sm:text-xs font-bold uppercase tracking-wider text-zinc-800 dark:text-zinc-200">
-                  ASTU SoCEA Civil Engineering · Class of 2026 Lead
+                  {heroCms.badge}
                 </span>
               </motion.div>
 
@@ -180,13 +102,13 @@ export const About = () => {
                 className="space-y-1.5"
               >
                 <h1 className="font-extrabold text-2xl sm:text-3xl md:text-[2.2rem] xl:text-[2.45rem] tracking-tight leading-tight text-zinc-900 dark:text-zinc-100">
-                  Engineering Ethiopia with Rigor,{' '}
+                  {heroCms.headlineStart}{' '}
                   <span className="text-[#D3AE36] drop-shadow-[0_4px_20px_rgba(211,174,54,0.3)]">
-                    ASTU Brotherhood,
+                    {heroCms.headlineAccent}
                   </span>
                   <br />
                   <span className="text-[#D3AE36] opacity-95 inline-block">
-                    &amp; Practical Construction.
+                    {heroCms.headlineEnd}
                   </span>
                 </h1>
               </motion.div>
@@ -201,28 +123,28 @@ export const About = () => {
                   <div className="flex items-center justify-between pb-2.5">
                     <span className="text-[10px] font-mono uppercase tracking-wider text-[#1E2025]/70 dark:text-[#F8F9FA]/70 font-bold flex items-center gap-1.5">
                       <span className="w-1.5 h-1.5 rounded-full bg-[#D3AE36]" />
-                      Candidate: B.Sc. Civil Engineering (2026)
+                      {heroCms.cardTitle}
                     </span>
                     <span className="text-[10px] font-mono text-[#D3AE36] font-bold bg-[#D3AE36]/10 px-2.5 py-0.5 rounded-full">
-                      5th-Year Senior
+                      {heroCms.cardTag}
                     </span>
                   </div>
 
                   <p className="text-[#1E2025]/90 dark:text-[#F8F9FA]/90 font-medium text-xs sm:text-sm leading-relaxed text-left">
-                    Final-year student civil engineer at <strong className="text-[#D3AE36] font-bold">Adama Science and Technology University (ASTU)</strong>. Specializing in ETABS 3D seismic modeling, highway corridor alignments, and site quality supervision during OCC internships across Ethiopia.
+                    {heroCms.bio}
                   </p>
 
                   <ScrollListGroup immediate stagger={0.08} className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-0.5 font-mono text-xs">
                     <ScrollListItem className="flex items-center gap-2 px-3 py-2 rounded-xl bg-black/[0.03] dark:bg-white/[0.04]">
                       <span className="text-[#D3AE36] font-bold">✦</span>
                       <span className="text-[#1E2025]/90 dark:text-[#F8F9FA]/90 text-[11px] truncate">
-                        <strong className="text-[#1E2025] dark:text-[#F8F9FA] font-bold">Modeling:</strong> ETABS, Civil 3D, SAP
+                        <strong className="text-[#1E2025] dark:text-[#F8F9FA] font-bold">{heroCms.bullet1Title}</strong> {heroCms.bullet1Text}
                       </span>
                     </ScrollListItem>
                     <ScrollListItem className="flex items-center gap-2 px-3 py-2 rounded-xl bg-black/[0.03] dark:bg-white/[0.04]">
                       <span className="text-[#D3AE36] font-bold">✦</span>
                       <span className="text-[#1E2025]/90 dark:text-[#F8F9FA]/90 text-[11px] truncate">
-                        <strong className="text-[#1E2025] dark:text-[#F8F9FA] font-bold">Site QC:</strong> Slump, BBS &amp; Compaction
+                        <strong className="text-[#1E2025] dark:text-[#F8F9FA] font-bold">{heroCms.bullet2Title}</strong> {heroCms.bullet2Text}
                       </span>
                     </ScrollListItem>
                   </ScrollListGroup>
@@ -279,8 +201,8 @@ export const About = () => {
             <ScrollTiltFrame maxTilt={4}>
               <div className="relative w-full aspect-[4/5] rounded-3xl overflow-hidden shadow-2xl bg-[#12151C]">
                 <img
-                  src={lemmaImg}
-                  alt="Lemma Amensisa"
+                  src={resolveSectionMedia(heroCms.portraitImage, lemmaImg)}
+                  alt={heroCms.portraitName}
                   className="w-full h-full object-cover object-top"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent pointer-events-none" />
@@ -288,10 +210,10 @@ export const About = () => {
                 <div className="absolute bottom-6 left-6 right-6 text-white space-y-1">
                   <div className="flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-[#D3AE36] animate-pulse" />
-                    <span className="text-[10px] font-mono text-[#D3AE36] font-bold uppercase tracking-wider">Lead Student Structural Engineer</span>
+                    <span className="text-[10px] font-mono text-[#D3AE36] font-bold uppercase tracking-wider">{heroCms.portraitBadge}</span>
                   </div>
-                  <h3 className="text-xl font-black text-white leading-tight">Lemma Amensisa</h3>
-                  <p className="text-xs text-zinc-300 font-mono">5th Year Civil Engineering Student · ASTU SoCEA</p>
+                  <h3 className="text-xl font-black text-white leading-tight">{heroCms.portraitName}</h3>
+                  <p className="text-xs text-zinc-300 font-mono">{heroCms.portraitRole}</p>
                 </div>
               </div>
             </ScrollTiltFrame>
@@ -315,17 +237,17 @@ export const About = () => {
             <ScrollReveal variant="fade">
               <div className="inline-flex items-center gap-2 px-3 py-1 text-xs font-mono text-[#D3AE36] mb-3 font-semibold">
                 <span className="w-2 h-2 rounded-full bg-[#D3AE36] animate-pulse" />
-                Theory Meets Practical Construction
+                {siteCms.eyebrow}
               </div>
             </ScrollReveal>
             <ScrollTextMask showRule ruleAlign="center">
               <h2 className="text-3xl md:text-5xl font-black text-[#1E2025] dark:text-[#F8F9FA] tracking-tight mb-4">
-                Field Execution <span className="text-[#D3AE36]">&amp; Computational Rigor.</span>
+                {siteCms.titlePrefix} <span className="text-[#D3AE36]">{siteCms.titleAccent}</span>
               </h2>
             </ScrollTextMask>
             <ScrollReveal variant="rise" delay={0.12}>
               <p className="text-[#1E2025]/85 dark:text-[#F8F9FA]/80 text-sm md:text-base leading-relaxed mt-3">
-                Bridging academic FEA calculations with real jobsite supervision during university-industry internships at <strong className="text-[#D3AE36] font-bold">Oromia Construction Corporation (OCC)</strong>.
+                {siteCms.subtitle}
               </p>
             </ScrollReveal>
           </div>
@@ -334,7 +256,7 @@ export const About = () => {
           <div>
             <ScrollReveal variant="slideLeft">
               <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-[#D3AE36] mb-6 flex items-center gap-2">
-                <span>✦</span> On-Site Practical Construction Competencies (OCC Internship)
+                <span>✦</span> {siteCms.listHeading}
               </h3>
             </ScrollReveal>
             <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -439,17 +361,17 @@ export const About = () => {
             <ScrollReveal variant="fade">
               <div className="inline-flex items-center gap-2 px-3 py-1 text-xs font-mono text-[#D3AE36] mb-3 font-semibold">
                 <span className="w-2 h-2 rounded-full bg-[#D3AE36] animate-pulse" />
-                ASTU SoCEA Civil Engineering Brotherhood · Class of 2026
+                {brotherhoodCms.eyebrow}
               </div>
             </ScrollReveal>
             <ScrollTextMask showRule ruleAlign="center">
               <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-zinc-900 dark:text-[#F8F9FA] tracking-tight mb-4">
-                United in Rigor. <span className="text-[#D3AE36]">Graduating as Brother Engineers.</span>
+                {brotherhoodCms.titlePrefix} <span className="text-[#D3AE36]">{brotherhoodCms.titleAccent}</span>
               </h2>
             </ScrollTextMask>
             <ScrollReveal variant="rise" delay={0.12}>
               <p className="text-sm sm:text-base text-[#1E2025]/85 dark:text-[#F8F9FA]/80 leading-relaxed mt-3">
-                <KineticWords text="From 1st-year statics to 5th-year multi-story ETABS capstone defense, surveying camps in Adama, and field internships at OCC — meet the team that stands shoulder to shoulder with Lemma Amensisa." />
+                <KineticWords text={brotherhoodCms.subtitle} />
               </p>
             </ScrollReveal>
           </div>
@@ -519,13 +441,13 @@ export const About = () => {
             <div className="text-left max-w-2xl space-y-2">
               <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-[#D3AE36] font-bold">
                 <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-                <span>Available for Graduate Engagements &amp; Capstone Defense</span>
+                <span>{ctaCms.badge}</span>
               </div>
               <h3 className="text-2xl md:text-3xl font-black text-[#1E2025] dark:text-[#F8F9FA] tracking-tight leading-snug">
-                Have an Infrastructure Project or Graduate Role in Mind?
+                {ctaCms.headline}
               </h3>
               <p className="text-xs sm:text-sm text-[#1E2025]/80 dark:text-[#F8F9FA]/80 leading-relaxed">
-                Connect directly with Lemma Amensisa &amp; ASTU SoCEA Civil Engineering Team. Let's discuss structural RC frames, ERA highway corridors, or expansive soil foundations.
+                {ctaCms.description}
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-3 shrink-0">
@@ -535,13 +457,13 @@ export const About = () => {
                 className="rounded-full bg-black/[0.05] dark:bg-white/[0.07] hover:text-[#D3AE36] text-[#1E2025] dark:text-[#F8F9FA] px-6 py-4 text-xs font-mono font-bold uppercase tracking-wider transition-all flex items-center gap-2 cursor-pointer"
               >
                 <Download size={15} className="text-[#D3AE36]" />
-                <span>Candidate Dossier</span>
+                <span>{ctaCms.dossierLabel}</span>
               </button>
               <button
                 onClick={() => navigate('/contact#contact-form')}
                 className="rounded-full bg-[#D3AE36] hover:bg-[#C29F2F] active:scale-95 text-[#12151C] px-8 py-4 text-xs font-mono font-extrabold uppercase tracking-wider transition-all shadow-[0_10px_25px_rgba(211,174,54,0.35)] shrink-0 flex items-center gap-2 cursor-pointer"
               >
-                <span>Connect With Us</span>
+                <span>{ctaCms.ctaLabel}</span>
                 <ArrowUpRight size={15} />
               </button>
             </div>
