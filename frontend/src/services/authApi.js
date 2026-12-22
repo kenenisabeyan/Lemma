@@ -14,3 +14,8 @@ export const updateAdminPassword = async (payload) => {
   const res = await api.put('/auth/password', payload);
   return res.data;
 };
+
+export const updateAdminEmail = async (payload) => {
+  const res = await api.put('/auth/email', payload);
+  return res.data;
+};

@@ -87,13 +87,11 @@ npm run dev
 
 ---
 
-## 🔐 Default Admin CMS Credentials
+## 🔐 Admin CMS Authentication
 
-To test the administrative control center:
-1. Navigate to: `/admin/login`
-2. Click **"Quick Fill Demo Admin Credentials"** or enter:
-   - **Email**: `admin@engineering.com`
-   - **Password**: `AdminPassword123!`
+To manage portfolio content, navigate to `/admin/login` and sign in with the seeded administrator account (configurable via `ADMIN_EMAIL` and `ADMIN_PASSWORD` environment variables before seeding):
+- **Default Admin Email**: `lemmayezedlij21@gmail.com`
+- Update email or password anytime from **Dashboard → Site Settings & SEO**.
 
 ---
 

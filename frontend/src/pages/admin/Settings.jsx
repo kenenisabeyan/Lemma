@@ -2,11 +2,13 @@ import React, { useState, useEffect } from 'react';
 import { Save, CheckCircle2, Globe, ShieldCheck, Search, Sparkles, Building2, Phone, Mail, MapPin, Lock, AlertCircle } from 'lucide-react';
 import { AdminSidebar } from '../../components/layout/AdminSidebar';
 import { useFetch } from '../../hooks/useFetch';
-import { updateAdminPassword } from '../../services/authApi';
+import { useAuth } from '../../hooks/useAuth';
+import { updateAdminEmail, updateAdminPassword } from '../../services/authApi';
 import api from '../../services/api';
 
 export const Settings = () => {
   const { data, setData } = useFetch('/settings');
+  const { user, updateSession } = useAuth();
 
   const [formData, setFormData] = useState({
     engineerName: 'Lemma Amensisa & Brothers',
@@ -51,6 +53,16 @@ export const Settings = () => {
   const [pwStatus, setPwStatus] = useState(null);
   const [pwLoading, setPwLoading] = useState(false);
 
+  const [emailForm, setEmailForm] = useState({ newEmail: user?.email || '', currentPassword: '' });
+  const [emailStatus, setEmailStatus] = useState(null);
+  const [emailLoading, setEmailLoading] = useState(false);
+
+  useEffect(() => {
+    if (user?.email) {
+      setEmailForm((prev) => ({ ...prev, newEmail: prev.newEmail || user.email }));
+    }
+  }, [user?.email]);
+
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
@@ -94,6 +106,27 @@ export const Settings = () => {
       setPwStatus({ type: 'error', text: err.response?.data?.message || 'Failed to update password.' });
     } finally {
       setPwLoading(false);
+    }
+  };
+
+  const handleEmailSubmit = async (e) => {
+    e.preventDefault();
+    setEmailStatus(null);
+    setEmailLoading(true);
+    try {
+      const res = await updateAdminEmail({
+        newEmail: emailForm.newEmail.trim(),
+        currentPassword: emailForm.currentPassword
+      });
+      if (res.success) {
+        updateSession({ token: res.token, user: res.user });
+        setEmailStatus({ type: 'success', text: `Login email updated to ${res.user.email}` });
+        setEmailForm({ newEmail: res.user.email, currentPassword: '' });
+      }
+    } catch (err) {
+      setEmailStatus({ type: 'error', text: err.response?.data?.message || 'Failed to update admin email.' });
+    } finally {
+      setEmailLoading(false);
     }
   };
 
@@ -361,10 +394,71 @@ export const Settings = () => {
 
         </form>
 
-        {/* Section 5: Security & Admin Password */}
+        {/* Section 5: Security & Admin Login Email */}
+        <form onSubmit={handleEmailSubmit} className="rounded-2xl bg-[#232936] border border-[#333]/80 p-6 sm:p-8 shadow-xl max-w-5xl mb-8">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
+            <h3 className="text-sm font-mono font-bold uppercase text-[#D3AE36] tracking-wider flex items-center gap-2">
+              <Mail size={18} /> 5. Administrator Login Email
+            </h3>
+            {user?.email && (
+              <span className="text-[11px] font-mono px-3 py-1 rounded-full bg-[#12151C] border border-[#D3AE36]/30 text-[#D3AE36]">
+                Active: {user.email}
+              </span>
+            )}
+          </div>
+
+          {emailStatus && (
+            <div className={`mb-5 p-3.5 rounded-xl text-xs font-mono font-bold flex items-center gap-2 ${
+              emailStatus.type === 'success'
+                ? 'bg-emerald-950/40 border border-emerald-500/50 text-emerald-300'
+                : 'bg-red-950/40 border border-red-500/50 text-red-300'
+            }`}>
+              {emailStatus.type === 'success' ? <CheckCircle2 size={16} /> : <AlertCircle size={16} />}
+              {emailStatus.text}
+            </div>
+          )}
+
+          <div className="grid sm:grid-cols-2 gap-4 font-mono text-xs mb-6">
+            <div>
+              <label className="block uppercase text-[#9CA3AF] text-[10px] tracking-wider mb-1.5 font-bold">
+                New Admin Login Email *
+              </label>
+              <input
+                type="email"
+                required
+                value={emailForm.newEmail}
+                onChange={(e) => setEmailForm({ ...emailForm, newEmail: e.target.value })}
+                className="w-full bg-[#12151C] rounded-xl border border-[#333] p-3 text-[#F8F9FA] focus:border-[#D3AE36] focus:outline-none"
+              />
+            </div>
+            <div>
+              <label className="block uppercase text-[#9CA3AF] text-[10px] tracking-wider mb-1.5 font-bold">
+                Confirm With Current Password *
+              </label>
+              <input
+                type="password"
+                required
+                value={emailForm.currentPassword}
+                onChange={(e) => setEmailForm({ ...emailForm, currentPassword: e.target.value })}
+                className="w-full bg-[#12151C] rounded-xl border border-[#333] p-3 text-[#F8F9FA] focus:border-[#D3AE36] focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            disabled={emailLoading}
+            className="rounded-full bg-[#12151C] border border-[#D3AE36]/50 hover:bg-[#D3AE36] hover:text-[#12151C] text-[#D3AE36] px-7 py-3 text-xs font-mono font-extrabold uppercase tracking-wider transition-all flex items-center gap-2 cursor-pointer"
+          >
+            <Mail size={15} />
+            {emailLoading ? 'Updating Email...' : 'Update Admin Login Email'}
+          </button>
+        </form>
+
+        {/* Section 6: Security & Admin Password */}
         <form onSubmit={handlePasswordSubmit} className="rounded-2xl bg-[#232936] border border-[#333]/80 p-6 sm:p-8 shadow-xl max-w-5xl mb-12">
           <h3 className="text-sm font-mono font-bold uppercase text-[#D3AE36] tracking-wider mb-6 flex items-center gap-2">
-            <Lock size={18} /> 5. Administrator Security &amp; Password Update
+            <Lock size={18} /> 6. Administrator Security &amp; Password Update
           </h3>
 
           {pwStatus && (

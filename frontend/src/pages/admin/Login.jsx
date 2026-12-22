@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Layers, Lock, Mail, ShieldCheck, AlertCircle, ArrowLeft, Sparkles, KeyRound, Eye, EyeOff } from 'lucide-react';
+import { Layers, Lock, Mail, ShieldCheck, AlertCircle, ArrowLeft, Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 
 export const Login = () => {
@@ -18,7 +18,7 @@ export const Login = () => {
     setLoading(true);
 
     try {
-      const res = await login({ email, password });
+      const res = await login({ email: email.trim(), password });
       if (res.success) {
         navigate('/admin/dashboard');
       } else {
@@ -29,11 +29,6 @@ export const Login = () => {
     } finally {
       setLoading(false);
     }
-  };
-
-  const handleQuickFill = () => {
-    setEmail('admin@engineering.com');
-    setPassword('AdminPassword123!');
   };
 
   return (
@@ -97,7 +92,8 @@ export const Login = () => {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@engineering.com"
+                placeholder="lemmayezedlij21@gmail.com"
+                autoComplete="email"
                 className="w-full bg-[#12151C] rounded-xl border border-[#333] text-[#F8F9FA] pl-10 pr-4 py-3 focus:border-[#D3AE36] focus:outline-none transition-colors"
               />
             </div>
@@ -115,6 +111,7 @@ export const Login = () => {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••••••"
+                autoComplete="current-password"
                 className="w-full bg-[#12151C] rounded-xl border border-[#333] text-[#F8F9FA] pl-10 pr-11 py-3 focus:border-[#D3AE36] focus:outline-none transition-colors"
               />
               <button
@@ -137,18 +134,14 @@ export const Login = () => {
           </button>
         </form>
 
-        {/* 1-Click Demo Credentials Quick Fill */}
+        {/* Security Status Footer */}
         <div className="mt-8 pt-6 border-t border-[#26282D] text-center">
-          <p className="text-[11px] font-mono text-[#9CA3AF] mb-3">
-            Testing credentials:
+          <p className="text-[11px] font-mono text-[#9CA3AF]">
+            Protected JWT Admin Session • Active account: <span className="text-[#D3AE36]">lemmayezedlij21@gmail.com</span>
           </p>
-          <button
-            type="button"
-            onClick={handleQuickFill}
-            className="w-full rounded-xl bg-[#12151C] border border-[#D3AE36]/30 hover:border-[#D3AE36] text-[#D3AE36] py-2 px-3 text-xs font-mono font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-all hover:bg-[#D3AE36]/10"
-          >
-            <KeyRound size={13} /> Quick Fill Demo Admin Credentials
-          </button>
+          <p className="text-[10px] font-mono text-[#6C757D] mt-1">
+            Email &amp; password can be updated anytime inside Site Settings.
+          </p>
         </div>
 
       </div>

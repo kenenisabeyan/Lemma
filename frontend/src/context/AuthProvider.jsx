@@ -36,13 +36,22 @@ export const AuthProvider = ({ children }) => {
     return data;
   };
 
+  const updateSession = ({ token, user: nextUser }) => {
+    if (token) {
+      localStorage.setItem('engineering_auth_token', token);
+    }
+    if (nextUser) {
+      setUser(nextUser);
+    }
+  };
+
   const logout = () => {
     localStorage.removeItem('engineering_auth_token');
     setUser(null);
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, logout }}>
+    <AuthContext.Provider value={{ user, loading, login, logout, updateSession }}>
       {children}
     </AuthContext.Provider>
   );
