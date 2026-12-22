@@ -345,6 +345,7 @@ export const TestimonialsPage = () => {
               </button>
             )}
           </div>
+          </div>
 
           {/* Testimonials Cards Grid */}
           <div>
