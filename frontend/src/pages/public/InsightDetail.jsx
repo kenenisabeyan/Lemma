@@ -18,6 +18,8 @@ import {
   Check
 } from 'lucide-react';
 import { useFetch } from '../../hooks/useFetch';
+import { resolveMediaUrl } from '../../services/api';
+import { formatDate } from '../../utils/formatDates';
 
 export const InsightDetail = () => {
   const { slug } = useParams();
@@ -25,59 +27,81 @@ export const InsightDetail = () => {
   const [copied, setCopied] = useState(false);
   const [copiedCitation, setCopiedCitation] = useState(false);
 
-  const { data, loading } = useFetch(`/insights/${slug}`);
+  const { data, loading, error } = useFetch(`/insights/${slug}`);
   const { data: allData } = useFetch('/insights');
 
   const fallbackArticles = [
     {
       id: '1',
-      title: 'Innovations in High-Strength C80 Concrete Formulations & Creep Mechanics',
-      slug: 'innovations-high-strength-c80-concrete',
-      category: 'Materials Science',
+      title: 'EBCS EN 1998 Seismic Design Provisions for Multi-Story RC Frames in Great Rift Valley',
+      slug: 'ebcs-en-1998-seismic-design-rift-valley',
+      category: 'Seismic & Structural',
       publishedAt: 'Oct 12, 2026',
-      readTime: '6 min read',
-      imageUrl: 'https://images.unsplash.com/photo-1584467541268-b040f83be3fd?auto=format&fit=crop&q=80',
-      excerpt: 'Evaluating micro-silica and fly ash additives for high-performance concrete cores in supertall skyscrapers.',
-      content: `High-strength concrete (HSC) with compressive strengths exceeding 80 MPa (C80/C90) has fundamentally altered supertall structural engineering. By refining the aggregate-paste interfacial transition zone with micro-silica silica fume and blast furnace slag, structural engineers can significantly decrease column cross-sections, maximizing leasable floor plate area while mitigating creep and shrinkage under massive vertical dead loads.
+      readTime: '7 min read',
+      imageUrl: 'https://images.unsplash.com/photo-1590381105924-c72589b9ef3f?auto=format&fit=crop&q=80',
+      excerpt: 'Evaluating dynamic response spectrum calculations, inter-story drift limits, and ductility detailing for reinforced concrete buildings in Ethiopia Seismic Zone 4.',
+      content: `High-ductility reinforced concrete structures across Adama and the Ethiopian Great Rift Valley require rigorous dynamic evaluation per EBCS EN 1998:2015 Seismic Zone 4 specifications. Combining dual shear walls with moment-resisting frames maintains drift sensitivity ratios within strict damage-limitation bounds.
 
-### 1. Interfacial Transition Zone (ITZ) Densification
-Standard concrete mixes often develop micro-cracks at the transition boundary between coarse aggregate and cement paste. By incorporating condensed silica fume (particles averaging 0.1 µm in diameter, 100 times finer than cement grains), we achieve particle packing density that eliminates bleed-water channels and dramatically increases both compressive and shear moduli.
+### 1. Modal Response Spectrum Calibration
+Under Design Ground Acceleration ratios for Seismic Zone 4, torsionally stiff central core walls ensure fundamental periods match Type 1 elastic spectra without soft-story concentration at podium levels.
 
-### 2. Creep & Differential Shortening Analysis
-In buildings exceeding 50 stories, cumulative axial shortening of vertical concrete elements over 30 years can exceed 80-120mm. Without precise compensation during construction staging:
-- Floor slabs slope noticeably towards the central shear wall core.
-- Mechanical pipe risers experience severe shear strain.
-- Exterior curtain wall anchor brackets bind and crack.
-
-Using CEB-FIP Model Code formulation within our ETABS staged construction models, we forecast hydration heat dissipation, autogenous shrinkage, and long-term creep curves. This allows the structural engineering team to prescribe camber offsets for each floor level before casting.
-
-### 3. Sustainability & Embodied Carbon Offsets
-By replacing up to 45% of Ordinary Portland Cement (OPC) with ground granulated blast-furnace slag (GGBS) and class F fly ash, we reduced the embodied carbon footprint of the Nexus Tower core walls by 32% while attaining 90-day design strengths of 92 MPa.`
+### 2. Confinement Detailing (DCH / DCM)
+Critical beam-column joints require 135-degree seismic stirrup hooks anchored deeply into core concrete plus closely spaced hoop legs per EBCS EN 1992-1-1 and EBCS EN 1998 Section 5.4.`
     },
     {
       id: '2',
-      title: 'Seismic Retrofitting Strategies for Pre-1980 Structural Steel Frame Buildings',
-      slug: 'seismic-retrofitting-pre-1980-steel-frames',
-      category: 'Seismic Design',
+      title: 'Expansive Black Cotton Soil Stabilization with Hydrated Lime in Adama Subgrades',
+      slug: 'expansive-black-cotton-soil-stabilization-adama',
+      category: 'Geotechnical Engineering',
       publishedAt: 'Sep 28, 2026',
+      readTime: '6 min read',
+      imageUrl: 'https://images.unsplash.com/photo-1579202673506-ca3ce28943ef?auto=format&fit=crop&q=80',
+      excerpt: 'Experimental laboratory investigation of Atterberg limits, swell pressure reduction, and CBR improvement using 4% to 6% lime admixtures in East Shoa soils.',
+      content: `Expansive black cotton clays across East Shoa exhibit high montmorillonite mineralogy and Free Swell Indices exceeding 80%, posing heave risks to lightly loaded shallow slabs and road subgrades.
+
+### 1. Chemical Cation Exchange & Lime Admixture
+Laboratory Atterberg limit and California Bearing Ratio (CBR) tests at ASTU demonstrate that 4% to 6% hydrated lime sharply decreases plasticity index and increases soaked bearing capacity.
+
+### 2. Foundation Countermeasures
+Coupling 1.5m compacted selected granular replacement beneath pad footings with stiffened grade tie beams effectively mitigates differential heave distortion.`
+    },
+    {
+      id: '3',
+      title: 'AutoCAD Civil 3D Highway Route Alignment & Mass-Haul Optimization per ERA Manuals',
+      slug: 'autocad-civil-3d-highway-alignment-era',
+      category: 'Highway & Transportation',
+      publishedAt: 'Aug 15, 2026',
       readTime: '8 min read',
-      imageUrl: 'https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&q=80',
-      excerpt: 'Modern nonlinear pushover assessment and viscous fluid damper retrofits to safeguard historic steel infrastructure.',
-      content: `Welded unreinforced flange-bolted web (WUF-B) connections common prior to the 1994 Northridge earthquake present severe brittle fracture risks. Through three-dimensional non-linear response history analysis (NLRHA), engineers can identify high-strain plastic hinge locations and integrate fluid viscous dampers (FVD) or buckling-restrained braced frames (BRBF) to dissipate up to 70% of ground motion energy without destructive architectural demolition.
+      imageUrl: 'https://images.unsplash.com/photo-1506521781263-d8422e82f27a?auto=format&fit=crop&q=80',
+      excerpt: 'Balancing cut and fill earthwork volumes while enforcing minimum stopping sight distances and transition curves on Ethiopian trunk corridors.',
+      content: `Federal arterial corridor design in hilly Rift terrain requires balancing longitudinal grade alignment against minimum stopping sight distance (SSD) and super-elevation runoff rates mandated in ERA Geometric Design Manual 2024.
 
-### 1. Vulnerability Assessment & ASCE 41-17 Protocols
-Legacy moment-resisting frames designed in the 1960s and 1970s relied on E70T-4 flux-cored arc welding electrodes with low Charpy V-notch toughness. Under cyclic seismic excitation, stress concentrations at the root pass of complete-joint-penetration (CJP) bottom beam flange welds propagate sudden brittle fractures before plastic hinges develop.
+### 1. Clothoid Spiral Transition Geometry
+Inserting spiral transition easements at horizontal circular curves ensures gradual centripetal force onset and smooth edge-of-pavement super-elevation rollover.
 
-### 2. Damping vs Bracing Intervention
-Rather than excavating tenant finishes to replace hundreds of individual beam-to-column connections, our preferred engineering intervention integrates supplemental energy dissipation systems:
-- Buckling-restrained braces installed along exterior facade bays.
-- Fluid viscous dampers placed at perimeter moment frames to absorb seismic energy.
-- Carbon fiber polymer (CFRP) composite wraps for local beam shear enhancement.`
+### 2. Mass-Haul Earthwork Balancing
+Analyzing cumulative cut-fill volumes across chainages minimizes costly external borrow excavation and free-haul disposal distances.`
     }
   ];
 
-  const article = data?.insight || fallbackArticles.find(a => a.slug === slug) || fallbackArticles[0];
+  const isNotFound = error?.response?.status === 404;
+  const matchedFallback = fallbackArticles.find(a => a.slug === slug);
+  const article = data?.insight || matchedFallback || (!isNotFound && !loading ? fallbackArticles[0] : null);
   const related = (allData?.insights || fallbackArticles).filter(a => a.slug !== slug).slice(0, 2);
+
+  if (!article) {
+    return (
+      <div className="min-h-screen bg-[#F8F9FA] dark:bg-[#12151C] text-[#1E2025] dark:text-[#F8F9FA] flex items-center justify-center p-6">
+        <div className="text-center">
+          <p className="text-[#D3AE36] font-mono text-xs uppercase tracking-widest mb-2 font-bold">Publication Not Found</p>
+          <h2 className="text-2xl font-bold mb-4">The requested engineering paper does not exist.</h2>
+          <button onClick={() => navigate('/insights')} className="bg-[#D3AE36] text-[#12151C] px-6 py-2.5 text-xs font-bold uppercase tracking-wider rounded-full shadow-md cursor-pointer">
+            Return to Insights
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   const handleCopy = () => {
     navigator.clipboard.writeText(window.location.href);
@@ -130,7 +154,7 @@ Rather than excavating tenant finishes to replace hundreds of individual beam-to
                 {article.category}
               </span>
               <span className="text-xs font-mono text-zinc-500 flex items-center gap-1.5">
-                <Calendar size={12} className="text-[#D3AE36]" /> {article.publishedAt}
+                <Calendar size={12} className="text-[#D3AE36]" /> {formatDate(article.publishedAt)}
               </span>
               <span>·</span>
               <span className="text-xs font-mono text-zinc-500 flex items-center gap-1.5">
@@ -160,7 +184,7 @@ Rather than excavating tenant finishes to replace hundreds of individual beam-to
           {/* Featured Image */}
           {article.imageUrl && (
             <div className="aspect-[16/9] rounded-3xl overflow-hidden mb-12 relative shadow-md">
-              <img src={article.imageUrl} alt={article.title} className="w-full h-full object-cover" />
+              <img src={resolveMediaUrl(article.imageUrl)} alt={article.title} className="w-full h-full object-cover" />
               <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent pointer-events-none" />
             </div>
           )}

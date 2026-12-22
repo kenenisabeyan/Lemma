@@ -17,11 +17,11 @@ import {
 
 export const StructuralScopeEstimator = ({ onApplyScope }) => {
   const [buildingType, setBuildingType] = useState('high-rise');
-  const [grossArea, setGrossArea] = useState(250000);
-  const [stories, setStories] = useState(28);
+  const [grossArea, setGrossArea] = useState(85000);
+  const [stories, setStories] = useState(11);
   const [framingSystem, setFramingSystem] = useState('pt-concrete');
-  const [windZone, setWindZone] = useState('130mph');
-  const [seismicCategory, setSeismicCategory] = useState('SDC-D');
+  const [windZone, setWindZone] = useState('38m/s');
+  const [seismicCategory, setSeismicCategory] = useState('Zone-4');
   const [activeTab, setActiveTab] = useState('deliverables');
 
   // Building type presets
@@ -163,11 +163,11 @@ export const StructuralScopeEstimator = ({ onApplyScope }) => {
                 </div>
                 <div>
                   <h4 className={`text-xs font-bold mb-1 ${
-                    isSelected ? 'text-[#D3AE36]' : 'text-[#1E2025]'
+                    isSelected ? 'text-[#D3AE36]' : 'text-[#1E2025] dark:text-[#F8F9FA]'
                   }`}>
                     {type.name}
                   </h4>
-                  <p className="text-[10px] text-[#1E2025] line-clamp-2 leading-relaxed">
+                  <p className="text-[10px] text-[#1E2025]/75 dark:text-[#F8F9FA]/70 line-clamp-2 leading-relaxed">
                     {type.desc}
                   </p>
                 </div>

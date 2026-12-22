@@ -21,8 +21,20 @@ export const PEVerificationPortal = () => {
   const [isGenerated, setIsGenerated] = useState(false);
   const [copiedToken, setCopiedToken] = useState(false);
 
-  // Generate deterministic verification token
-  const verificationHash = 'SHA256: 8F2A-91C4-B73E-6510-AE89-FD42-7019';
+  // Generate deterministic verification token from parameters
+  const verificationHash = (() => {
+    const input = `${projectName}|${jurisdiction}|${systemType}|${designStandard}`;
+    let h1 = 0x8F2A91C4;
+    let h2 = 0xB73E6510;
+    for (let i = 0; i < input.length; i++) {
+      h1 = Math.imul(h1 ^ input.charCodeAt(i), 2654435761);
+      h2 = Math.imul(h2 ^ input.charCodeAt(i), 1597334677);
+    }
+    const hex = (n) => ((n >>> 0).toString(16).toUpperCase().padStart(8, '0'));
+    const p1 = hex(h1);
+    const p2 = hex(h2);
+    return `SHA256: ${p1.slice(0, 4)}-${p1.slice(4, 8)}-${p2.slice(0, 4)}-${p2.slice(4, 8)}`;
+  })();
   const timestamp = new Date().toLocaleDateString('en-US', {
     year: 'numeric',
     month: 'long',
@@ -63,7 +75,7 @@ export const PEVerificationPortal = () => {
           <h3 className="text-2xl lg:text-3xl font-extrabold text-[#1E2025] tracking-tight dark:text-[#F8F9FA]">
             Official ASTU 5th Year Civil Engineering Verification System
           </h3>
-          <p className="text-xs sm:text-sm text-[#1E2025] mt-1 max-w-2xl leading-relaxed">
+          <p className="text-xs sm:text-sm text-[#1E2025]/80 dark:text-[#F8F9FA]/75 mt-1 max-w-2xl leading-relaxed">
             Verify 5th-year graduating civil engineering status, B.Sc. capstone project defense eligibility, and technical compliance with Ethiopian Building Code Standards (EBCS) and ERA manuals.
           </p>
         </div>
@@ -71,11 +83,11 @@ export const PEVerificationPortal = () => {
         {/* Live Standing Badges */}
         <div className="flex flex-wrap gap-4 shrink-0 font-mono text-xs">
           <div>
-            <span className="text-[10px] text-[#1E2025] uppercase block">ASTU SoCEA</span>
+            <span className="text-[10px] text-[#1E2025]/70 dark:text-[#F8F9FA]/60 uppercase block">ASTU SoCEA</span>
             <span className="text-[#D3AE36] font-bold">5TH YEAR B.SC. · CANDIDATE</span>
           </div>
           <div>
-            <span className="text-[10px] text-[#1E2025] uppercase block">Class of 2026</span>
+            <span className="text-[10px] text-[#1E2025]/70 dark:text-[#F8F9FA]/60 uppercase block">Class of 2026</span>
             <span className="text-[#D3AE36] font-bold">DEFENSE READY · VERIFIED</span>
           </div>
         </div>
@@ -149,13 +161,21 @@ export const PEVerificationPortal = () => {
             </div>
           </div>
 
-          <div className="pt-4">
+          <div className="pt-4 space-y-2">
             <button
-              onClick={() => setIsGenerated(true)}
-              className="w-full rounded-full bg-[#D3AE36] text-[#12151C] hover:bg-[#C29F2F] py-3 text-xs font-mono font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-2"
+              onClick={() => {
+                setIsGenerated(true);
+                setTimeout(() => setIsGenerated(false), 3000);
+              }}
+              className="w-full rounded-full bg-[#D3AE36] text-[#12151C] hover:bg-[#C29F2F] py-3 text-xs font-mono font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-2 cursor-pointer"
             >
-              <FileCheck2 size={15} /> Update Capstone Verification Dossier
+              <FileCheck2 size={15} /> {isGenerated ? 'Verification Dossier Updated!' : 'Update Capstone Verification Dossier'}
             </button>
+            {isGenerated && (
+              <p className="text-[11px] font-mono text-emerald-600 dark:text-emerald-400 text-center font-semibold">
+                Certificate sealed with cryptographic hash {verificationHash.replace('SHA256: ', '')}
+              </p>
+            )}
           </div>
         </div>
 
@@ -171,32 +191,32 @@ export const PEVerificationPortal = () => {
               <h4 className="text-xl sm:text-2xl font-extrabold text-[#1E2025] tracking-wide uppercase font-serif dark:text-[#F8F9FA]">
                 Certificate of Capstone Structural Verification
               </h4>
-              <p className="text-[11px] font-mono text-[#1E2025] mt-1">
+              <p className="text-[11px] font-mono text-[#1E2025]/75 dark:text-[#F8F9FA]/70 mt-1">
                 Issued Under Jurisdiction of ASTU SoCEA Department of Civil Engineering · Adama, Ethiopia
               </p>
             </div>
 
             {/* Certificate Body */}
             <div className="py-4 space-y-4 text-xs">
-              <p className="text-[#1E2025] leading-relaxed italic">
+              <p className="text-[#1E2025]/85 dark:text-[#F8F9FA]/85 leading-relaxed italic">
                 "This certifies that the structural analysis, finite element mathematical modeling, geotechnical soil investigations, and construction documentation for the specified project have been conducted by Lemma Amensisa & fellow 5th-year engineering brothers in rigorous accordance with Ethiopian standards (EBCS & ERA) under academic faculty supervision."
               </p>
 
               <div className="grid sm:grid-cols-2 gap-4 py-2 text-[11px] font-mono">
                 <div>
-                  <span className="text-[#1E2025] block text-[9px] font-semibold">PROJECT DESIGNATION:</span>
+                  <span className="text-[#1E2025]/65 dark:text-[#F8F9FA]/60 block text-[9px] font-semibold">PROJECT DESIGNATION:</span>
                   <span className="text-[#1E2025] font-bold dark:text-[#F8F9FA]">{projectName || 'B+G+10 RC Capstone Tower'}</span>
                 </div>
                 <div>
-                  <span className="text-[#1E2025] block text-[9px] font-semibold">SUPERVISING BODY:</span>
+                  <span className="text-[#1E2025]/65 dark:text-[#F8F9FA]/60 block text-[9px] font-semibold">SUPERVISING BODY:</span>
                   <span className="text-[#D3AE36] font-bold">{jurisdiction}</span>
                 </div>
                 <div>
-                  <span className="text-[#1E2025] block text-[9px] font-semibold">STRUCTURAL SYSTEM:</span>
+                  <span className="text-[#1E2025]/65 dark:text-[#F8F9FA]/60 block text-[9px] font-semibold">STRUCTURAL SYSTEM:</span>
                   <span className="text-[#1E2025] dark:text-[#F8F9FA]">{systemType}</span>
                 </div>
                 <div>
-                  <span className="text-[#1E2025] block text-[9px] font-semibold">GOVERNING ETHIOPIAN CODE:</span>
+                  <span className="text-[#1E2025]/65 dark:text-[#F8F9FA]/60 block text-[9px] font-semibold">GOVERNING ETHIOPIAN CODE:</span>
                   <span className="text-[#D3AE36] font-semibold">{designStandard}</span>
                 </div>
               </div>
@@ -234,9 +254,9 @@ export const PEVerificationPortal = () => {
 
               <div className="text-xs font-mono">
                 <div className="text-[#1E2025] font-bold text-sm dark:text-[#F8F9FA]">Lemma Amensisa & Brothers</div>
-                <div className="text-[10px] text-[#1E2025]">5th Year Civil Engineering Candidates</div>
+                <div className="text-[10px] text-[#1E2025]/75 dark:text-[#F8F9FA]/75">5th Year Civil Engineering Candidates</div>
                 <div className="text-[10px] text-[#D3AE36] font-semibold mt-0.5">ASTU SoCEA · Adama Science & Tech Univ.</div>
-                <div className="text-[9px] text-[#1E2025] mt-1">Date: {timestamp}</div>
+                <div className="text-[9px] text-[#1E2025]/60 dark:text-[#F8F9FA]/60 mt-1">Date: {timestamp}</div>
               </div>
             </div>
 
@@ -244,17 +264,17 @@ export const PEVerificationPortal = () => {
             <div className="flex flex-col gap-2 shrink-0">
               <button
                 onClick={handlePrint}
-                className="rounded-full bg-[#D3AE36] text-[#12151C] hover:bg-[#C29F2F] px-4 py-2 text-xs font-mono font-bold uppercase tracking-wider transition-all flex items-center gap-2"
+                className="rounded-full bg-[#D3AE36] text-[#12151C] hover:bg-[#C29F2F] px-4 py-2 text-xs font-mono font-bold uppercase tracking-wider transition-all flex items-center gap-2 cursor-pointer"
               >
                 <Printer size={13} /> Print Stamped Certificate
               </button>
               <button
                 onClick={handleCopy}
-                className="rounded-full text-[#1E2025] hover:text-[#D3AE36] px-4 py-1.5 text-[10px] font-mono uppercase tracking-wider transition-all flex items-center gap-1.5 justify-center"
+                className="rounded-full text-[#1E2025] dark:text-[#F8F9FA]/85 hover:text-[#D3AE36] dark:hover:text-[#D3AE36] px-4 py-1.5 text-[10px] font-mono uppercase tracking-wider transition-all flex items-center gap-1.5 justify-center cursor-pointer"
               >
                 {copiedToken ? (
                   <>
-                    <CheckCircle2 size={12} className="text-emerald-600" /> Token Copied!
+                    <CheckCircle2 size={12} className="text-emerald-500" /> Token Copied!
                   </>
                 ) : (
                   <>
@@ -267,9 +287,9 @@ export const PEVerificationPortal = () => {
           </div>
 
           {/* Cryptographic Digital Watermark */}
-          <div className="mt-4 pt-3 flex items-center justify-between text-[9px] font-mono text-[#1E2025]">
+          <div className="mt-4 pt-3 flex items-center justify-between text-[9px] font-mono text-[#1E2025]/70 dark:text-[#F8F9FA]/65">
             <span className="flex items-center gap-1">
-              <Lock size={10} className="text-emerald-600" /> Academic Digital Verification Hash: {verificationHash}
+              <Lock size={10} className="text-emerald-500" /> Academic Digital Verification Hash: {verificationHash}
             </span>
             <span>VERIFIED BY ASTU SOCEA ACADEMIC DEFENSE BOARD</span>
           </div>

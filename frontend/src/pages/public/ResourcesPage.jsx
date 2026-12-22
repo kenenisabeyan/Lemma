@@ -18,6 +18,7 @@ import {
   ArrowRight
 } from 'lucide-react';
 import { useFetch } from '../../hooks/useFetch';
+import { getApiBaseUrl } from '../../services/api';
 import { BeamShearMomentSolver } from '../../components/engineering/BeamShearMomentSolver';
 import { Hero3DCanvas } from '../../components/engineering/Hero3DCanvas';
 import { TechMarquee } from '../../components/common/TechMarquee';
@@ -66,7 +67,7 @@ export const ResourcesPage = () => {
   ];
 
   const resources = (data?.resources && data.resources.length > 0) ? data.resources : defaultResources;
-  const categories = ['All', 'Design Guides', 'Technical Specifications', 'CAD / BIM Templates', 'Engineering Calculations'];
+  const categories = ['All', ...new Set(resources.map(r => r.category).filter(Boolean))];
 
   const filteredResources = resources.filter((item) => {
     const matchesCategory = selectedCategory === 'All' || item.category === selectedCategory;
@@ -76,7 +77,33 @@ export const ResourcesPage = () => {
     return matchesCategory && matchesSearch;
   });
 
-  const handleDownload = (item) => {
+  const handleDownload = async (item) => {
+    const isLiveResource = Boolean(data?.resources?.some(r => r.id === item.id));
+    if (isLiveResource) {
+      try {
+        const response = await fetch(`${getApiBaseUrl()}/resources/${encodeURIComponent(item.id)}/download`);
+        if (response.ok) {
+          const blob = await response.blob();
+          const disposition = response.headers.get('content-disposition') || '';
+          const match = disposition.match(/filename="?([^"]+)"?/i);
+          const filename = match?.[1] || `${item.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.txt`;
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = filename;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          URL.revokeObjectURL(url);
+          setDownloadNotification(`Downloaded: ${item.title}`);
+          setTimeout(() => setDownloadNotification(null), 3500);
+          return;
+        }
+      } catch {
+        // Fallback to local technical brief download if API download is unavailable
+      }
+    }
+
     const content = `=====================================================
 ASTU CIVIL ENGINEERING TECHNICAL RESOURCE
 Title: ${item.title}
@@ -284,7 +311,7 @@ Phone: +251 934 830 919
 
                   {/* Tool 2 */}
                   <button
-                    onClick={() => handleDownload(defaultResources[3])}
+                    onClick={() => handleDownload(resources.find(r => r.category === 'Engineering Calculations') || resources[resources.length - 1] || defaultResources[3])}
                     className="p-3.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] transition-all flex items-start gap-3.5 text-left group shadow-xs cursor-pointer"
                   >
                     <div className="p-2.5 rounded-xl bg-black/[0.04] dark:bg-white/[0.06] text-[#D3AE36] group-hover:scale-105 transition-transform shrink-0">
@@ -303,7 +330,7 @@ Phone: +251 934 830 919
 
                   {/* Tool 3 */}
                   <button
-                    onClick={() => handleDownload(defaultResources[0])}
+                    onClick={() => handleDownload(resources.find(r => r.category === 'Design Guides') || resources[0] || defaultResources[0])}
                     className="p-3.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] transition-all flex items-start gap-3.5 text-left group shadow-xs cursor-pointer"
                   >
                     <div className="p-2.5 rounded-xl bg-black/[0.04] dark:bg-white/[0.06] text-[#D3AE36] group-hover:scale-105 transition-transform shrink-0">
@@ -403,8 +430,21 @@ Phone: +251 934 830 919
           )}
 
           {/* Resource Cards Grid */}
-          <div className="grid sm:grid-cols-2 gap-8">
-            {filteredResources.map((item) => (
+          {filteredResources.length === 0 ? (
+            <div className="py-20 text-center rounded-3xl bg-black/[0.03] dark:bg-white/[0.04] p-8">
+              <FileText className="mx-auto w-12 h-12 text-[#D3AE36] mb-3 opacity-75" />
+              <p className="text-[#1E2025] dark:text-[#F8F9FA] text-base font-bold mb-1">No technical resources match your search.</p>
+              <p className="text-zinc-500 dark:text-[#F8F9FA]/60 text-xs font-mono uppercase tracking-wider mb-4">Try clearing your category filter or search query.</p>
+              <button
+                onClick={() => { setSelectedCategory('All'); setSearchQuery(''); }}
+                className="rounded-full bg-[#D3AE36] hover:bg-[#C29F2F] text-[#12151C] px-6 py-2.5 text-xs font-mono uppercase font-bold cursor-pointer"
+              >
+                Reset Filters
+              </button>
+            </div>
+          ) : (
+            <div className="grid sm:grid-cols-2 gap-8">
+              {filteredResources.map((item) => (
               <div 
                 key={item.id} 
                 className="group rounded-3xl bg-black/[0.03] dark:bg-white/[0.04] p-6 sm:p-8 transition-all duration-300 flex flex-col justify-between"
@@ -448,8 +488,9 @@ Phone: +251 934 830 919
                   <Download size={14} className="text-[#12151C]" />
                 </button>
               </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
 
         </div>
       </section>

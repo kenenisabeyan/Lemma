@@ -36,14 +36,12 @@ export const BeamShearMomentSolver = () => {
     const L = Math.max(1, spanL);
     const w = udlW;
     const P = pointLoadP;
-    const a = Math.min(pointLoadA, L);
+    const a = Math.min(Math.max(0.5, pointLoadA), L);
     const b = L - a;
 
     let RA = 0;
     let RB = 0;
-    let maxMoment = 0;
-    let maxShear = 0;
-    let maxDeflectionMm = 0;
+    let MA = 0; // Hogging reaction moment at x = 0 (positive = sagging convention)
 
     const E_Pa = currentSection.E * 1e9; // N/m^2
     const I_m4 = currentSection.Ix * 1e-6; // m^4
@@ -52,38 +50,82 @@ export const BeamShearMomentSolver = () => {
     if (supportType === 'simply-supported') {
       RA = (w * L) / 2 + (P * b) / L;
       RB = (w * L) / 2 + (P * a) / L;
-      maxShear = Math.max(RA, RB);
-
-      const M_udl = (w * L * L) / 8;
-      const M_point = (P * a * b) / L;
-      maxMoment = M_udl + M_point;
-
-      const delta_udl_m = (5 * (w * 1000) * Math.pow(L, 4)) / (384 * EI);
-      const delta_pt_m = ((P * 1000) * Math.pow(L, 3)) / (48 * EI);
-      maxDeflectionMm = (delta_udl_m + delta_pt_m) * 1000;
+      MA = 0;
     } else if (supportType === 'cantilever') {
       RA = w * L + P;
       RB = 0;
-      maxShear = RA;
-      maxMoment = (w * L * L) / 2 + P * a;
-
-      const delta_udl_m = ((w * 1000) * Math.pow(L, 4)) / (8 * EI);
-      const delta_pt_m = ((P * 1000) * Math.pow(a, 2) * (3 * L - a)) / (6 * EI);
-      maxDeflectionMm = (delta_udl_m + delta_pt_m) * 1000;
+      MA = -(0.5 * w * L * L + P * a);
     } else {
+      // Fixed-Fixed
       RA = (w * L) / 2 + (P * Math.pow(b, 2) * (3 * a + b)) / Math.pow(L, 3);
       RB = (w * L) / 2 + (P * Math.pow(a, 2) * (a + 3 * b)) / Math.pow(L, 3);
-      maxShear = Math.max(RA, RB);
-
-      const M_end = (w * L * L) / 12 + (P * a * Math.pow(b, 2)) / Math.pow(L, 2);
-      const M_mid = (w * L * L) / 24 + (P * Math.pow(a, 2) * Math.pow(b, 2)) / Math.pow(L, 3);
-      maxMoment = Math.max(M_end, M_mid);
-
-      const delta_udl_m = ((w * 1000) * Math.pow(L, 4)) / (384 * EI);
-      const delta_pt_m = ((P * 1000) * Math.pow(L, 3)) / (192 * EI);
-      maxDeflectionMm = (delta_udl_m + delta_pt_m) * 1000;
+      MA = -((w * L * L) / 12 + (P * a * Math.pow(b, 2)) / Math.pow(L, 2));
     }
 
+    // Build sample positions including jump points around x = a for crisp SFD step
+    const sampleXs = [];
+    const steps = 40;
+    for (let i = 0; i <= steps; i++) {
+      sampleXs.push((i / steps) * L);
+    }
+    if (P > 0 && a > 0.01 && a < L - 0.01) {
+      sampleXs.push(a - 0.001, a + 0.001);
+    }
+    sampleXs.sort((u, v) => u - v);
+
+    const shearPoints = [];
+    const momentPoints = [];
+    let maxAbsMoment = 0;
+    let maxMomentSigned = 0;
+    let maxShear = 0;
+    let maxDeflectionM = 0;
+
+    for (const x of sampleXs) {
+      const pastLoad = x > a;
+      const V = RA - w * x - (pastLoad ? P : 0);
+      const M = MA + RA * x - 0.5 * w * x * x - (pastLoad ? P * (x - a) : 0);
+
+      let deltaM = 0;
+      if (supportType === 'simply-supported') {
+        const yUdl = ((w * 1000 * x) / (24 * EI)) * (Math.pow(L, 3) - 2 * L * x * x + Math.pow(x, 3));
+        let yPt = 0;
+        if (x <= a) {
+          yPt = ((P * 1000 * b * x) / (6 * L * EI)) * (L * L - b * b - x * x);
+        } else {
+          const xr = L - x;
+          yPt = ((P * 1000 * a * xr) / (6 * L * EI)) * (L * L - a * a - xr * xr);
+        }
+        deltaM = yUdl + yPt;
+      } else if (supportType === 'cantilever') {
+        const yUdl = ((w * 1000 * x * x) / (24 * EI)) * (6 * L * L - 4 * L * x + x * x);
+        const yPt = x <= a
+          ? ((P * 1000 * x * x) / (6 * EI)) * (3 * a - x)
+          : ((P * 1000 * a * a) / (6 * EI)) * (3 * x - a);
+        deltaM = yUdl + yPt;
+      } else {
+        deltaM = (1000 / EI) * (
+          -(MA / 2) * x * x -
+          (RA / 6) * Math.pow(x, 3) +
+          (w / 24) * Math.pow(x, 4) +
+          (pastLoad ? (P / 6) * Math.pow(x - a, 3) : 0)
+        );
+      }
+
+      shearPoints.push({ x, V });
+      momentPoints.push({ x, M });
+      if (Math.abs(M) > maxAbsMoment) {
+        maxAbsMoment = Math.abs(M);
+        maxMomentSigned = M;
+      }
+      if (Math.abs(V) > maxShear) {
+        maxShear = Math.abs(V);
+      }
+      if (Math.abs(deltaM) > maxDeflectionM) {
+        maxDeflectionM = Math.abs(deltaM);
+      }
+    }
+
+    const maxDeflectionMm = maxDeflectionM * 1000;
     const allowableDeflectionL360 = (L * 1000) / 360;
     const allowableDeflectionL240 = (L * 1000) / 240;
     const isPassL360 = maxDeflectionMm <= allowableDeflectionL360;
@@ -91,25 +133,58 @@ export const BeamShearMomentSolver = () => {
     return {
       RA: Math.round(RA),
       RB: Math.round(RB),
-      maxMoment: Math.round(maxMoment),
+      MA: Math.round(MA),
+      maxMoment: Math.round(maxAbsMoment),
+      maxMomentSigned: Math.round(maxMomentSigned),
       maxShear: Math.round(maxShear),
       deflection: maxDeflectionMm.toFixed(1),
       allowableL360: allowableDeflectionL360.toFixed(1),
       allowableL240: allowableDeflectionL240.toFixed(1),
-      isPassL360
+      isPassL360,
+      shearPoints,
+      momentPoints
     };
   };
 
   const results = calculateMechanics();
 
-  // SVG Diagram coordinates
+  // SVG Diagram coordinates & dynamic path generation
   const svgWidth = 320;
   const svgHeight = 70;
   const beamY = 40;
   const leftX = 35;
   const rightX = 285;
   const spanPixel = rightX - leftX;
-  const ptPixelX = leftX + (pointLoadA / spanL) * spanPixel;
+  const ptPixelX = leftX + (Math.min(pointLoadA, spanL) / spanL) * spanPixel;
+
+  const sfdZeroY = 24;
+  const sfdAmp = 16;
+  const maxAbsV = Math.max(1, ...results.shearPoints.map((pt) => Math.abs(pt.V)));
+  const sfdPolygonPoints = [
+    `${leftX},${sfdZeroY}`,
+    ...results.shearPoints.map((pt) => {
+      const px = (leftX + (pt.x / spanL) * spanPixel).toFixed(1);
+      const py = (sfdZeroY - (pt.V / maxAbsV) * sfdAmp).toFixed(1);
+      return `${px},${py}`;
+    }),
+    `${rightX},${sfdZeroY}`
+  ].join(' ');
+
+  const hasNegMoment = results.momentPoints.some((pt) => pt.M < -0.5);
+  const hasPosMoment = results.momentPoints.some((pt) => pt.M > 0.5);
+  const bmdZeroY = hasNegMoment && hasPosMoment ? 28 : hasNegMoment ? 42 : 10;
+  const bmdAmp = hasNegMoment && hasPosMoment ? 19 : 30;
+  const maxAbsM = Math.max(1, ...results.momentPoints.map((pt) => Math.abs(pt.M)));
+  const bmdPolygonPoints = [
+    `${leftX},${bmdZeroY}`,
+    ...results.momentPoints.map((pt) => {
+      const px = (leftX + (pt.x / spanL) * spanPixel).toFixed(1);
+      // Conventional structural plot: positive sagging below line, negative hogging above line
+      const py = (bmdZeroY + (pt.M / maxAbsM) * bmdAmp).toFixed(1);
+      return `${px},${py}`;
+    }),
+    `${rightX},${bmdZeroY}`
+  ].join(' ');
 
   return (
     <div className="rounded-3xl bg-transparent p-6 sm:p-8 relative overflow-hidden">
@@ -122,7 +197,7 @@ export const BeamShearMomentSolver = () => {
             <span>Interactive Euler-Bernoulli Structural Mechanics Solver</span>
           </div>
           <h3 className="text-2xl lg:text-3xl font-extrabold text-[#1E2025] tracking-tight dark:text-[#F8F9FA]">
-            Beam Shear ($V$), Bending Moment ($M$) &amp; <span className="text-[#D3AE36]">Deflection ($\Delta$)</span> Laboratory
+            Beam Shear (V), Bending Moment (M) &amp; <span className="text-[#D3AE36]">Deflection (Δ)</span> Laboratory
           </h3>
           <p className="text-xs sm:text-sm text-[#1E2025]/80 dark:text-[#F8F9FA]/80 mt-1 max-w-2xl leading-relaxed">
             Real-time finite element matrix solver for indeterminate and determinate structural framing spans. Adjust loads, boundary conditions, and cross-section profiles to inspect live internal stresses.
@@ -162,7 +237,7 @@ export const BeamShearMomentSolver = () => {
           {/* Span Length */}
           <div className="py-2 space-y-1">
             <div className="flex justify-between items-center text-xs font-mono">
-              <span className="text-[#1E2025] font-bold dark:text-[#F8F9FA]">Clear Span Length ($L$):</span>
+              <span className="text-[#1E2025] font-bold dark:text-[#F8F9FA]">Clear Span Length (L):</span>
               <span className="text-[#D3AE36] font-bold">{spanL} meters ({Math.round(spanL * 3.28084)} ft)</span>
             </div>
             <input 
@@ -183,7 +258,7 @@ export const BeamShearMomentSolver = () => {
           {/* Uniform Distributed Load (UDL) */}
           <div className="py-2 space-y-1">
             <div className="flex justify-between items-center text-xs font-mono">
-              <span className="text-[#1E2025] font-bold dark:text-[#F8F9FA]">Uniform Load ($w$): Dead + Live</span>
+              <span className="text-[#1E2025] font-bold dark:text-[#F8F9FA]">Uniform Load (w): Dead + Live</span>
               <span className="text-[#D3AE36] font-bold">{udlW} kN/m</span>
             </div>
             <input 
@@ -200,7 +275,7 @@ export const BeamShearMomentSolver = () => {
           {/* Concentrated Point Load (P) */}
           <div className="py-2 space-y-1">
             <div className="flex justify-between items-center text-xs font-mono">
-              <span className="text-[#1E2025] font-bold dark:text-[#F8F9FA]">Point Load ($P$): Equipment/Column</span>
+              <span className="text-[#1E2025] font-bold dark:text-[#F8F9FA]">Point Load (P): Equipment/Column</span>
               <span className="text-[#D3AE36] font-bold">{pointLoadP} kN</span>
             </div>
             <input 
@@ -217,7 +292,7 @@ export const BeamShearMomentSolver = () => {
           {/* Point Load Position (a) */}
           <div className="py-2 space-y-1">
             <div className="flex justify-between items-center text-xs font-mono">
-              <span className="text-[#1E2025] font-bold dark:text-[#F8F9FA]">Point Load Location ($a$):</span>
+              <span className="text-[#1E2025] font-bold dark:text-[#F8F9FA]">Point Load Location (a):</span>
               <span className="text-[#D3AE36] font-bold">{pointLoadA} m from left support</span>
             </div>
             <input 
@@ -249,7 +324,9 @@ export const BeamShearMomentSolver = () => {
                     }`}
                   >
                     <span className="block truncate font-bold text-xs">{s.name.split(' ')[0]}</span>
-                    <span className="text-[9px] text-zinc-500 dark:text-[#F8F9FA]/60 block font-mono">$I_x = {s.Ix} \times 10^6$</span>
+                    <span className="text-[9px] text-zinc-500 dark:text-[#F8F9FA]/60 block font-mono">
+                      I<sub>x</sub> = {s.Ix} × 10⁶ mm⁴
+                    </span>
                   </button>
                 );
               })}
@@ -267,7 +344,7 @@ export const BeamShearMomentSolver = () => {
             <div>
               <div className="flex justify-between items-center text-xs font-mono mb-1">
                 <span className="text-[#1E2025] font-bold dark:text-[#F8F9FA]">1. Free Body Beam Loading</span>
-                <span className="text-[#D3AE36] font-bold">Span $L = {spanL}m$</span>
+                <span className="text-[#D3AE36] font-bold">Span L = {spanL}m</span>
               </div>
               <svg viewBox={`0 0 ${svgWidth} ${svgHeight}`} className="w-full h-16 bg-transparent">
                 {/* UDL Arrows */}
@@ -303,6 +380,7 @@ export const BeamShearMomentSolver = () => {
                     <line x1={leftX-4} y1="28" x2={leftX} y2="34" stroke="#888" strokeWidth="1" />
                     <line x1={leftX-4} y1="36" x2={leftX} y2="42" stroke="#888" strokeWidth="1" />
                     <line x1={leftX-4} y1="44" x2={leftX} y2="50" stroke="#888" strokeWidth="1" />
+                    <text x={leftX - 24} y="64" fill="currentColor" className="text-[#1E2025] dark:text-[#F8F9FA]" fontSize="6" fontFamily="monospace">RA={results.RA}kN</text>
                   </g>
                 ) : (
                   <g>
@@ -329,20 +407,21 @@ export const BeamShearMomentSolver = () => {
                 <span className="text-[#1E2025] flex items-center gap-1.5 font-bold dark:text-[#F8F9FA]">
                   <span className="w-2 h-2 rounded-full bg-blue-500"></span> Shear Force Diagram (V)
                 </span>
-                <span className="text-blue-500 font-bold">V_max = {results.maxShear} kN</span>
+                <span className="text-blue-500 font-bold">V<sub>max</sub> = {results.maxShear} kN</span>
               </div>
-              <svg viewBox={`0 0 ${svgWidth} 45`} className="w-full h-12 bg-transparent">
-                <line x1={leftX} y1="22" x2={rightX} y2="22" stroke="#CBD5E1" strokeWidth="1" strokeDasharray="2 2" />
-                {/* SFD Shaded Polygon */}
-                <polygon 
-                  points={`${leftX},22 ${leftX},8 ${ptPixelX},14 ${ptPixelX},32 ${rightX},38 ${rightX},22`} 
-                  fill="#3B82F6" 
-                  fillOpacity="0.25" 
-                  stroke="#3B82F6" 
-                  strokeWidth="1.5" 
+              <svg viewBox={`0 0 ${svgWidth} 48`} className="w-full h-14 bg-transparent">
+                <line x1={leftX} y1={sfdZeroY} x2={rightX} y2={sfdZeroY} stroke="#CBD5E1" strokeWidth="1" strokeDasharray="2 2" />
+                <polygon
+                  points={sfdPolygonPoints}
+                  fill="#3B82F6"
+                  fillOpacity="0.22"
+                  stroke="#3B82F6"
+                  strokeWidth="1.6"
                 />
-                <text x={leftX + 5} y="16" fill="#3B82F6" fontSize="7" fontFamily="monospace">+{results.RA} kN</text>
-                <text x={rightX - 45} y="34" fill="#3B82F6" fontSize="7" fontFamily="monospace">-{results.RB} kN</text>
+                <text x={leftX + 4} y="11" fill="#3B82F6" fontSize="6.5" fontFamily="monospace">+{results.RA} kN</text>
+                {supportType !== 'cantilever' && (
+                  <text x={rightX - 42} y="45" fill="#3B82F6" fontSize="6.5" fontFamily="monospace">-{results.RB} kN</text>
+                )}
               </svg>
             </div>
 
@@ -352,20 +431,20 @@ export const BeamShearMomentSolver = () => {
                 <span className="text-[#1E2025] flex items-center gap-1.5 font-bold dark:text-[#F8F9FA]">
                   <span className="w-2 h-2 rounded-full bg-[#D3AE36]"></span> Bending Moment Diagram (M)
                 </span>
-                <span className="text-[#D3AE36] font-bold">M_max = {results.maxMoment} kN·m</span>
+                <span className="text-[#D3AE36] font-bold">|M<sub>max</sub>| = {results.maxMoment} kN·m</span>
               </div>
-              <svg viewBox={`0 0 ${svgWidth} 50`} className="w-full h-14 bg-transparent">
-                <line x1={leftX} y1="8" x2={rightX} y2="8" stroke="#CBD5E1" strokeWidth="1" strokeDasharray="2 2" />
-                {/* BMD Parabolic Curve (Tension at bottom) */}
-                <path 
-                  d={`M ${leftX} 8 Q ${ptPixelX} 45 ${rightX} 8`} 
+              <svg viewBox={`0 0 ${svgWidth} 52`} className="w-full h-14 bg-transparent">
+                <line x1={leftX} y1={bmdZeroY} x2={rightX} y2={bmdZeroY} stroke="#CBD5E1" strokeWidth="1" strokeDasharray="2 2" />
+                <polygon
+                  points={bmdPolygonPoints}
                   fill="#D3AE36"
-                  fillOpacity="0.15" 
-                  stroke="#D3AE36" 
-                  strokeWidth="2" 
+                  fillOpacity="0.18"
+                  stroke="#D3AE36"
+                  strokeWidth="1.8"
                 />
-                <circle cx={ptPixelX} cy="36" r="3" fill="#D3AE36" />
-                <text x={ptPixelX - 18} y="47" fill="#D3AE36" fontSize="7" fontFamily="monospace" fontWeight="bold">{results.maxMoment} kN·m</text>
+                <text x={leftX + 4} y={hasNegMoment ? 10 : 48} fill="#D3AE36" fontSize="6.5" fontFamily="monospace" fontWeight="bold">
+                  M<sub>max</sub> = {results.maxMomentSigned} kN·m
+                </text>
               </svg>
             </div>
 
@@ -374,15 +453,15 @@ export const BeamShearMomentSolver = () => {
           {/* Telemetry Evaluation Box */}
           <div className="p-4 sm:p-5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] grid grid-cols-2 sm:grid-cols-4 gap-4 mt-6 text-xs font-mono">
             <div className="py-1">
-              <span className="text-[10px] text-zinc-500 dark:text-[#F8F9FA]/60 block font-bold uppercase">MAX MOMENT ($M_u$):</span>
+              <span className="text-[10px] text-zinc-500 dark:text-[#F8F9FA]/60 block font-bold uppercase">MAX MOMENT (M<sub>u</sub>):</span>
               <span className="text-[#D3AE36] font-black text-sm">{results.maxMoment} kN·m</span>
             </div>
             <div className="py-1">
-              <span className="text-[10px] text-zinc-500 dark:text-[#F8F9FA]/60 block font-bold uppercase">MAX SHEAR ($V_u$):</span>
+              <span className="text-[10px] text-zinc-500 dark:text-[#F8F9FA]/60 block font-bold uppercase">MAX SHEAR (V<sub>u</sub>):</span>
               <span className="text-blue-500 font-black text-sm">{results.maxShear} kN</span>
             </div>
             <div className="py-1">
-              <span className="text-[10px] text-zinc-500 dark:text-[#F8F9FA]/60 block font-bold uppercase">MAX DEFLECTION ($\Delta$):</span>
+              <span className="text-[10px] text-zinc-500 dark:text-[#F8F9FA]/60 block font-bold uppercase">MAX DEFLECTION (Δ):</span>
               <span className={`font-black text-sm ${results.isPassL360 ? 'text-emerald-500' : 'text-rose-500'}`}>
                 {results.deflection} mm
               </span>

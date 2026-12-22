@@ -99,10 +99,10 @@ export const WindTunnelSimulator = () => {
             <Wind size={14} className="animate-pulse" />
             <span>Boundary Layer Wind Tunnel Laboratory (BLWT)</span>
           </div>
-          <h3 className="text-2xl lg:text-3xl font-extrabold text-[#1E2025] tracking-tight">
-            High-Rise Wind Aerodynamics & <span className="text-[#D3AE36]">Vortex Shedding</span> Simulator
+          <h3 className="text-2xl lg:text-3xl font-extrabold text-[#1E2025] dark:text-[#F8F9FA] tracking-tight">
+            High-Rise Wind Aerodynamics &amp; <span className="text-[#D3AE36]">Vortex Shedding</span> Simulator
           </h3>
-          <p className="text-xs sm:text-sm text-[#1E2025] mt-1 max-w-2xl leading-relaxed">
+          <p className="text-xs sm:text-sm text-[#1E2025]/80 dark:text-[#F8F9FA]/80 mt-1 max-w-2xl leading-relaxed">
             Simulate aerodynamic wind flow past skyscraper geometries. Evaluate boundary layer separation, across-wind lock-in frequencies, and ISO 10137 occupant acceleration limits.
           </p>
         </div>
@@ -206,16 +206,16 @@ export const WindTunnelSimulator = () => {
 
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 pt-4 text-xs font-mono">
             <div>
-              <span className="text-[#1E2025]/75 block text-[10px] font-semibold">DRAG COEFFICIENT ($C_d$):</span>
+              <span className="text-[#1E2025]/75 dark:text-[#F8F9FA]/65 block text-[10px] font-semibold">DRAG COEFFICIENT (C<sub>d</sub>):</span>
               <span className="text-[#D3AE36] font-bold text-sm">{currentShape.dragCoeff}</span>
             </div>
             <div>
-              <span className="text-[#1E2025]/75 block text-[10px] font-semibold">STROUHAL NUMBER ($St$):</span>
-              <span className="text-[#1E2025] font-bold text-sm">{currentShape.strouhal}</span>
+              <span className="text-[#1E2025]/75 dark:text-[#F8F9FA]/65 block text-[10px] font-semibold">STROUHAL NUMBER (St):</span>
+              <span className="text-[#1E2025] dark:text-[#F8F9FA] font-bold text-sm">{currentShape.strouhal}</span>
             </div>
             <div>
-              <span className="text-[#1E2025]/75 block text-[10px] font-semibold">VORTEX MITIGATION:</span>
-              <span className={`font-bold text-xs ${currentShape.comfortPass ? 'text-emerald-600' : 'text-rose-600'}`}>
+              <span className="text-[#1E2025]/75 dark:text-[#F8F9FA]/65 block text-[10px] font-semibold">VORTEX MITIGATION:</span>
+              <span className={`font-bold text-xs ${currentShape.comfortPass ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
                 {currentShape.comfortPass ? 'Optimized' : 'High Lock-In'}
               </span>
             </div>
@@ -309,11 +309,11 @@ export const WindTunnelSimulator = () => {
           {/* Base Flow Bar */}
           <div className="flex flex-wrap items-center justify-between gap-3 pt-3 text-xs font-mono">
             <div>
-              <span className="text-zinc-400 block text-[10px]">DYNAMIC WIND PRESSURE ($q_z$):</span>
+              <span className="text-zinc-400 block text-[10px]">DYNAMIC WIND PRESSURE (q<sub>z</sub>):</span>
               <span className="text-[#06B6D4] font-bold">{dynamicPressureKPa.toFixed(2)} kPa ({Math.round(dynamicPressureKPa * 20.885)} psf)</span>
             </div>
             <div>
-              <span className="text-zinc-400 block text-[10px]">TOTAL BASE SHEAR (V_wind):</span>
+              <span className="text-zinc-400 block text-[10px]">TOTAL BASE SHEAR (V<sub>wind</sub>):</span>
               <span className="text-[#D3AE36] font-bold">{baseShearKn.toLocaleString()} kN</span>
             </div>
           </div>
@@ -326,30 +326,30 @@ export const WindTunnelSimulator = () => {
             <span className="text-xs font-mono uppercase tracking-widest text-[#D3AE36] block mb-2 font-semibold">
               Occupant Comfort Criteria
             </span>
-            <h4 className="text-base font-bold text-[#1E2025] mb-1">
-              Top Floor Acceleration (a_max)
+            <h4 className="text-base font-bold text-[#1E2025] dark:text-[#F8F9FA] mb-1">
+              Top Floor Acceleration (a<sub>max</sub>)
             </h4>
-            <p className="text-xs text-[#1E2025] leading-relaxed mb-4">
+            <p className="text-xs text-[#1E2025]/85 dark:text-[#F8F9FA]/80 leading-relaxed mb-4">
               Wind turbulence causes upper stories to sway. ISO 10137 mandates peak horizontal acceleration remain under 15 milli-g to prevent occupant nausea.
             </p>
 
             <div className="py-2 space-y-3">
               <div className="flex justify-between items-center text-xs font-mono">
-                <span className="text-[#1E2025]">Calculated Acceleration:</span>
-                <span className={`text-base font-bold ${passesISO ? 'text-emerald-600' : 'text-rose-600'}`}>
+                <span className="text-[#1E2025] dark:text-[#F8F9FA]">Calculated Acceleration:</span>
+                <span className={`text-base font-bold ${passesISO ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
                   {topAccelerationMg} mg
                 </span>
               </div>
 
               {/* Progress gauge vs 15 mg limit */}
-              <div className="w-full h-2 bg-zinc-200 rounded-full overflow-hidden">
+              <div className="w-full h-2 bg-zinc-200 dark:bg-[#232936] rounded-full overflow-hidden">
                 <div 
                   className={`h-full transition-all duration-500 ${passesISO ? 'bg-emerald-500' : 'bg-rose-500'}`}
                   style={{ width: `${Math.min(100, (topAccelerationMg / 25) * 100)}%` }}
                 ></div>
               </div>
 
-              <div className="flex justify-between text-[10px] font-mono text-[#1E2025]/75">
+              <div className="flex justify-between text-[10px] font-mono text-[#1E2025]/75 dark:text-[#F8F9FA]/65">
                 <span>0 mg (Calm)</span>
                 <span className="text-[#D3AE36] font-semibold">15 mg (ISO Limit)</span>
                 <span>25+ mg</span>
@@ -359,16 +359,16 @@ export const WindTunnelSimulator = () => {
 
           <div className="space-y-3 mt-4">
             <div className={`p-3 rounded-xl text-xs font-mono flex items-start gap-2.5 ${
-              passesISO ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'
+              passesISO ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300' : 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300'
             }`}>
               {passesISO ? <CheckCircle2 size={16} className="shrink-0 mt-0.5" /> : <AlertTriangle size={16} className="shrink-0 mt-0.5" />}
               <div className="leading-snug">
                 <strong className="block mb-0.5">{passesISO ? 'ISO 10137 Compliant' : 'Exceeds Comfort Threshold'}</strong>
-                <span className="text-[11px] text-[#1E2025]">{currentShape.comfortVerdict}</span>
+                <span className="text-[11px] text-[#1E2025]/85 dark:text-[#F8F9FA]/85">{currentShape.comfortVerdict}</span>
               </div>
             </div>
 
-            <div className="pt-3 flex items-center justify-between text-[10px] font-mono text-[#1E2025]">
+            <div className="pt-3 flex items-center justify-between text-[10px] font-mono text-[#1E2025]/75 dark:text-[#F8F9FA]/65">
               <span className="flex items-center gap-1 text-[#D3AE36]">
                 <ShieldCheck size={12} /> Stamped PE Review
               </span>

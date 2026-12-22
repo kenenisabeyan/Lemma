@@ -18,6 +18,7 @@ import {
   ExternalLink
 } from 'lucide-react';
 import { useFetch } from '../../hooks/useFetch';
+import { resolveMediaUrl } from '../../services/api';
 import { ProjectCard } from '../../components/engineering/ProjectCard';
 import { BlueprintInspector } from '../../components/engineering/BlueprintInspector';
 import { CaseStudyModal } from './CaseStudy';
@@ -37,62 +38,67 @@ export const Portfolio = () => {
   const allProjects = (data?.projects && data.projects.length > 0) ? data.projects : [
     {
       id: '1',
-      title: 'Adama CBD Mixed-Use Commercial Tower (B+G+10)',
-      slug: 'adama-cbd-tower',
-      category: 'Structural RC & Tall Buildings',
-      location: 'Adama CBD, Oromia, Ethiopia',
-      year: '2026',
-      client: 'ASTU SoCEA Final Year Capstone Committee',
-      role: 'Lead Structural Capstone Engineer',
-      structuralSystem: 'Reinforced Concrete Dual System (Shear Walls + Moment Resisting Frames)',
-      materials: 'C-30/37 Concrete, Grade 500 High-Yield Ribbed Reinforcement Bars',
-      description: 'Comprehensive B.Sc. capstone engineering design of an 11-story mixed-use commercial tower in downtown Adama, engineered to resist seismic forces in Great East African Rift Valley Zone 4.',
-      challenge: 'High seismic ground acceleration in the Main Ethiopian Rift corridor coupled with high bearing pressure requirements on local soils.',
-      engineeringApproach: 'Conducted 3D finite element dynamic response spectrum analysis in ETABS 2022 and SAP2000, adhering strictly to Ethiopian Building Code Standards EBCS EN 1998:2014 and EBCS EN 1992:2014.',
-      solution: 'Engineered centrally coupled core shear walls, 220mm two-way floor slabs, and a 1.2m reinforced concrete mat raft foundation with perimeter retaining walls.',
-      result: 'Earned 98% defense readiness grade from ASTU School of Civil Engineering & Architecture faculty advisory board.',
+      title: 'ASTU Central Multipurpose Complex & Auditorium',
+      slug: 'astu-central-multipurpose-complex',
+      category: 'Structural & Buildings',
+      location: 'ASTU Main Campus, Adama, Ethiopia',
+      year: '2025 - 2026',
+      client: 'ASTU School of Civil Engineering & Architecture (SoCEA)',
+      role: 'Lead Student Structural Engineer & Capstone Group Lead',
+      structuralSystem: 'Dual Reinforced Concrete Shear Wall & Moment Resisting Frame',
+      materials: 'C30/37 Reinforced Concrete, Grade 500 High-Yield Ribbed Rebar',
+      description: 'A 5-story multipurpose academic auditorium and library complex designed as the final year graduation capstone project at ASTU.',
+      challenge: 'Addressing high seismic response factors in the Great East African Rift Valley corridor and optimizing long-span column-free seating areas.',
+      engineeringApproach: 'Conducted 3D finite element modeling in ETABS, non-linear dynamic spectrum analysis, and foundation soil-structure interaction over Adama volcanic tuff.',
+      solution: 'Engineered a dual RC shear wall core coupled with post-tensioned beam-slab systems conforming strictly to EBCS EN 1992 & EBCS EN 1998.',
+      result: 'Received highest capstone evaluation honor from the ASTU civil engineering faculty and external industry evaluators.',
       imageUrl: 'https://images.unsplash.com/photo-1541971875076-8f970d573be6?auto=format&fit=crop&q=80',
-      softwareUsed: '["ETABS","SAP2000","AutoCAD Civil 3D","SAFE"]'
+      softwareUsed: '["ETABS","SAP2000","AutoCAD","SAFE"]'
     },
     {
       id: '2',
-      title: 'Awash River Highway Bridge Capstone',
-      slug: 'awash-river-bridge',
-      category: 'Bridge & Highway Engineering',
-      location: 'Awash River Crossing, Oromia / Afar Corridor',
-      year: '2025',
-      client: 'ERA / ASTU SoCEA Capstone Directorate',
-      role: 'Lead Bridge & Hydraulic Engineer',
-      structuralSystem: 'Post-Tensioned Concrete Box Girder & Reinforced Pier Shafts',
-      materials: 'C-40/50 High-Strength Concrete, Low-Relaxation Prestressing Strands',
-      description: 'A 120-meter three-span continuous prestressed concrete highway bridge designed across the Awash River gorge along the central freight corridor.',
-      challenge: 'Seasonal torrential flash floods, scouring risks, and long-span deflections over soft alluvial gorge deposits.',
-      engineeringApproach: 'Combined hydrological peak discharge estimation (HEC-RAS) with 3D structural longitudinal girder modeling in SAP2000 and ERA Bridge Design Manual 2024.',
-      solution: 'Designed multi-cell post-tensioned box sections with deep drilled cast-in-place concrete pile groups protected by rip-rap stone pitching.',
-      result: 'Complete calculation dossier and detailed AutoCAD drawing sheets validated by ASTU senior faculty advisors.',
+      title: 'Awash River Highway Link Bridge',
+      slug: 'awash-river-highway-link-bridge',
+      category: 'Highway & Transportation',
+      location: 'Awash Basin Transit Corridor, Oromia, Ethiopia',
+      year: '2024 - 2025',
+      client: 'Ethiopian Roads Administration (ERA) Academic Case Study',
+      role: 'Student Bridge Design Engineer & Team Modeler',
+      structuralSystem: 'Prestressed Concrete Box Girder with Reinforced Concrete Piers',
+      materials: 'Post-Tensioned C40 Concrete, High-Strength Strands, Reinforced Abutments',
+      description: 'A 180-meter continuous prestressed concrete highway bridge designed to handle heavy freight transit across the Awash river basin.',
+      challenge: 'Severe seasonal river flood scouring, expansive riverbank clay deposits, and high vehicular dynamic axle loads.',
+      engineeringApproach: 'Utilized SAP2000 and Midas Civil for moving vehicle live-load analysis in accordance with ERA Bridge Design Manual and AASHTO LRFD specifications.',
+      solution: 'Implemented deep driven bored pile foundations anchored into competent bedrock and elastomeric bearing pads to dissipate thermal expansion.',
+      result: 'Engineered a resilient 100-year design life structure reducing freight detour times by 45 minutes.',
       imageUrl: 'https://images.unsplash.com/photo-1545558014-8692077e9b5c?auto=format&fit=crop&q=80',
-      softwareUsed: '["SAP2000","AutoCAD","HEC-RAS","Civil 3D"]'
+      softwareUsed: '["SAP2000","AutoCAD Civil 3D","Midas Civil"]'
     },
     {
       id: '3',
-      title: 'Adama-Wonji Express Highway Route & Pavement',
-      slug: 'adama-wonji-highway',
-      category: 'Bridge & Highway Engineering',
-      location: 'Adama - Wonji Corridor, Ethiopia',
+      title: 'Adama Smart Mixed-Use Commercial Plaza',
+      slug: 'adama-smart-commercial-plaza',
+      category: 'Geotechnical & Foundation',
+      location: 'Adama Commercial Corridor, Ethiopia',
       year: '2025',
-      client: 'Oromia Roads Authority / ASTU Academic Internship',
-      role: 'Highway & Surveying Engineer',
-      structuralSystem: 'Flexible Asphalt Concrete Pavement & Super-elevated Alignment',
-      materials: 'Hot Mix Asphalt (HMA), Crushed Stone Base Course, Lime-Stabilized Subgrade',
-      description: 'A 28-kilometer trunk road geometric design and multi-layered flexible pavement system designed using AutoCAD Civil 3D per ERA Geometric Design Manual.',
-      challenge: 'Traversing expansive black cotton soil zones prone to severe seasonal swelling and shrinkage cracks.',
-      engineeringApproach: 'Conducted comprehensive laboratory soil classification (Atterberg limits, CBR, and Proctor compaction) and mass-haul cut/fill optimization.',
-      solution: 'Specified a 400mm lime-stabilized capping layer topped with 150mm crushed stone base course and 60mm asphalt concrete surfacing.',
-      result: 'Optimized cut-and-fill earthworks by 22%, ensuring cost-effective construction and durability over a 20-year design life.',
-      imageUrl: 'https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&q=80',
-      softwareUsed: '["AutoCAD Civil 3D","AASHTO / ERA Guide","ArcGIS"]'
+      client: 'Adama Urban Development & Infrastructure Syndicate',
+      role: 'Senior Design Team Member',
+      structuralSystem: 'Special RC Moment Resisting Frame on Compensated Raft Foundation',
+      materials: 'High-Strength Concrete, Geosynthetic Reinforcement, ASTM A615 Steel',
+      description: 'A 7-story commercial plaza engineered with sustainable thermal mass and underground parking in downtown Adama.',
+      challenge: 'Challenging geotechnical conditions characterized by expansive black cotton soil with high swelling pressure and seasonal moisture fluctuations.',
+      engineeringApproach: 'Conducted laboratory consolidation and direct shear testing at the ASTU Geotechnical Lab; modeled foundation settlement using SAFE.',
+      solution: 'Designed a compensated reinforced concrete mat foundation combined with a 1.5m replacement layer of compacted granular sub-base.',
+      result: 'Prevented differential settlement cracking and achieved full compliance with Ethiopian Building Code Standard (EBCS 7).',
+      imageUrl: 'https://images.unsplash.com/photo-1579202673506-ca3ce28943ef?auto=format&fit=crop&q=80',
+      softwareUsed: '["SAFE","ETABS","AutoCAD","Geostudio"]'
     }
   ];
+
+  const categories = ['All', ...new Set([
+    ...allProjects.map((p) => p.category).filter(Boolean),
+    ...PROJECT_CATEGORIES.filter((c) => c !== 'All')
+  ])].filter((cat) => cat === 'All' || allProjects.some((p) => p.category === cat));
 
   const filteredProjects = allProjects.filter((proj) => {
     const matchesCategory = selectedCategory === 'All' || proj.category === selectedCategory;
@@ -274,7 +280,7 @@ export const Portfolio = () => {
                 {/* Spotlight Image & Badge */}
                 <div className="relative aspect-[16/10] rounded-2xl overflow-hidden bg-[#12151C] shadow-inner">
                   <img
-                    src={spotlightProject.imageUrl}
+                    src={resolveMediaUrl(spotlightProject.imageUrl)}
                     alt={spotlightProject.title}
                     className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                   />
@@ -346,7 +352,7 @@ export const Portfolio = () => {
             
             {/* Category Tabs */}
             <div className="flex gap-2 overflow-x-auto pb-1 sm:pb-0 scrollbar-none items-center">
-              {PROJECT_CATEGORIES.map((cat) => {
+              {categories.map((cat) => {
                 const count = cat === 'All' 
                   ? allProjects.length 
                   : allProjects.filter(p => p.category === cat).length;

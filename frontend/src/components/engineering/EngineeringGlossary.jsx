@@ -153,7 +153,20 @@ export const EngineeringGlossary = () => {
 
       {/* Grid of Glossary Items */}
       <div className="relative z-10 grid md:grid-cols-2 gap-6 my-6">
-        {filtered.map((item, idx) => {
+        {filtered.length === 0 ? (
+          <div className="md:col-span-2 py-16 text-center rounded-3xl bg-black/[0.03] dark:bg-white/[0.04] p-8">
+            <BookOpen className="mx-auto w-10 h-10 text-[#D3AE36] mb-3 opacity-75" />
+            <p className="text-[#1E2025] dark:text-[#F8F9FA] text-base font-bold mb-1">No engineering terms match your search.</p>
+            <p className="text-zinc-500 dark:text-[#F8F9FA]/60 text-xs font-mono uppercase tracking-wider mb-4">Reset search or switch categories.</p>
+            <button
+              type="button"
+              onClick={() => { setActiveCategory('All'); setSearchQuery(''); }}
+              className="rounded-full bg-[#D3AE36] hover:bg-[#C29F2F] text-[#12151C] px-6 py-2 text-xs font-mono font-bold uppercase cursor-pointer"
+            >
+              Reset Filter
+            </button>
+          </div>
+        ) : filtered.map((item, idx) => {
           const isExpanded = selectedTerm === item.term;
           return (
             <div

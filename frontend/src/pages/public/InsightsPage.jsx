@@ -15,6 +15,8 @@ import {
   ArrowRight
 } from 'lucide-react';
 import { useFetch } from '../../hooks/useFetch';
+import { resolveMediaUrl } from '../../services/api';
+import { formatDate } from '../../utils/formatDates';
 import { Hero3DCanvas } from '../../components/engineering/Hero3DCanvas';
 import { TechMarquee } from '../../components/common/TechMarquee';
 
@@ -59,7 +61,7 @@ export const InsightsPage = () => {
   ];
 
   const articles = data?.insights?.length ? data.insights : defaultArticles;
-  const categories = ['All', 'Seismic & Structural', 'Geotechnical Engineering', 'Highway & Transportation', 'Technical Note'];
+  const categories = ['All', ...new Set(articles.map(a => a.category).filter(Boolean))];
 
   const filteredArticles = articles.filter(item => {
     const matchesCat = selectedCategory === 'All' || item.category === selectedCategory;
@@ -252,7 +254,7 @@ export const InsightsPage = () => {
 
                 <div className="relative aspect-[16/10] rounded-2xl overflow-hidden bg-[#12151C] mb-4">
                   <img
-                    src={featuredArticle.imageUrl}
+                    src={resolveMediaUrl(featuredArticle.imageUrl)}
                     alt={featuredArticle.title}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                   />
@@ -264,7 +266,7 @@ export const InsightsPage = () => {
 
                   <div className="absolute bottom-3 left-3 right-3 text-[#F8F9FA]">
                     <span className="text-[10px] font-mono text-zinc-300 flex items-center gap-1 mb-1">
-                      <Calendar size={11} className="text-[#D3AE36]" /> {featuredArticle.publishedAt}
+                      <Calendar size={11} className="text-[#D3AE36]" /> {formatDate(featuredArticle.publishedAt)}
                     </span>
                     <h3 className="font-extrabold text-base sm:text-lg leading-tight line-clamp-2">
                       {featuredArticle.title}
@@ -381,7 +383,7 @@ export const InsightsPage = () => {
                       <div className="aspect-[16/10] bg-[#12151C] overflow-hidden relative rounded-2xl mb-4">
                         {item.imageUrl && (
                           <img 
-                            src={item.imageUrl} 
+                            src={resolveMediaUrl(item.imageUrl)} 
                             alt={item.title} 
                             className="w-full h-full object-cover group-hover:scale-105 transition-all duration-700" 
                           />
@@ -394,7 +396,7 @@ export const InsightsPage = () => {
 
                       <div>
                         <div className="flex items-center gap-3 text-[10px] font-mono text-[#1E2025]/60 dark:text-[#F8F9FA]/60 mb-2 uppercase tracking-wider">
-                          <span className="flex items-center gap-1"><Calendar size={12} className="text-[#D3AE36]" /> {item.publishedAt}</span>
+                          <span className="flex items-center gap-1"><Calendar size={12} className="text-[#D3AE36]" /> {formatDate(item.publishedAt)}</span>
                           <span>·</span>
                           <span className="flex items-center gap-1"><Clock size={12} className="text-[#D3AE36]" /> {item.readTime}</span>
                         </div>

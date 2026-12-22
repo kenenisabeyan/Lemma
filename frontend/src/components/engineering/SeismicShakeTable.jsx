@@ -312,7 +312,7 @@ export const SeismicShakeTable = () => {
               Status: <strong className="text-[#1E2025] dark:text-[#F8F9FA]">{isSimulating ? 'SEISMIC MOTION INJECTED' : 'STATIC EQUILIBRIUM'}</strong>
             </span>
             <span className="text-[10px] text-[#D3AE36] font-bold">
-              Tower H = 160m (40 Stories) · $T_1 = 2.45s$
+              Tower H = 160m (40 Stories) · T₁ = 2.45s
             </span>
           </div>
 
@@ -444,7 +444,7 @@ export const SeismicShakeTable = () => {
           <div>
             <div className="flex items-center justify-between mb-3">
               <span className="text-xs font-mono uppercase tracking-widest text-[#D3AE36] font-bold">
-                Seismic Response Spectrum ($S_a$ vs $T$)
+                Seismic Response Spectrum (S<sub>a</sub> vs T)
               </span>
               <span className="text-[10px] font-mono text-zinc-500 dark:text-[#F8F9FA]/60 font-bold">ASCE 7-22 Section 11</span>
             </div>
@@ -482,9 +482,9 @@ export const SeismicShakeTable = () => {
                 <circle cx="120" cy="58" r="4" fill="#10B981" />
 
                 {/* Labels */}
-                <text x="5" y="25" fill="#888" fontSize="7" fontFamily="monospace">$S_a$ (g)</text>
-                <text x="110" y="105" fill="#10B981" fontSize="7" fontFamily="monospace">$T_1 = 2.45s$</text>
-                <text x="210" y="105" fill="#888" fontSize="7" fontFamily="monospace">Period $T$</text>
+                <text x="5" y="25" fill="#888" fontSize="7" fontFamily="monospace">Sa (g)</text>
+                <text x="110" y="105" fill="#10B981" fontSize="7" fontFamily="monospace">T1 = 2.45s</text>
+                <text x="200" y="105" fill="#888" fontSize="7" fontFamily="monospace">Period T</text>
               </svg>
 
               <div className="flex justify-between items-center text-[10px] font-mono text-zinc-500 dark:text-[#F8F9FA]/70 mt-1 pt-1">

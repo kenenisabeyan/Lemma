@@ -1,11 +1,20 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { MapPin, ArrowUpRight, Building2, ShieldCheck } from 'lucide-react';
+import { resolveMediaUrl } from '../../services/api';
 
 export const ProjectCard = ({ project, onClick, index = 0, className = '' }) => {
-  const softwareList = typeof project.softwareUsed === 'string'
-    ? JSON.parse(project.softwareUsed || '[]')
-    : (project.softwareUsed || []);
+  let softwareList = [];
+  if (Array.isArray(project.softwareUsed)) {
+    softwareList = project.softwareUsed;
+  } else if (typeof project.softwareUsed === 'string') {
+    try {
+      const parsed = JSON.parse(project.softwareUsed);
+      softwareList = Array.isArray(parsed) ? parsed : project.softwareUsed.split(',').map(s => s.trim()).filter(Boolean);
+    } catch {
+      softwareList = project.softwareUsed.split(',').map(s => s.trim()).filter(Boolean);
+    }
+  }
 
   return (
     <motion.div
@@ -17,7 +26,7 @@ export const ProjectCard = ({ project, onClick, index = 0, className = '' }) => 
         {/* Project Thumbnail Image with Blueprint Crosshairs Overlay */}
         <div className="relative aspect-[16/10] bg-[#12151C] overflow-hidden rounded-2xl mb-4">
           <img
-            src={project.imageUrl}
+            src={resolveMediaUrl(project.imageUrl)}
             alt={project.title}
             className="w-full h-full object-cover grayscale opacity-85 group-hover:grayscale-0 group-hover:scale-105 transition-all duration-700"
           />

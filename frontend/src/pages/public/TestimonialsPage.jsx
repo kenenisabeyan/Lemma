@@ -15,6 +15,7 @@ import {
   Building2
 } from 'lucide-react';
 import { useFetch } from '../../hooks/useFetch';
+import { resolveMediaUrl } from '../../services/api';
 import { Hero3DCanvas } from '../../components/engineering/Hero3DCanvas';
 import { TechMarquee } from '../../components/common/TechMarquee';
 
@@ -61,12 +62,25 @@ export const TestimonialsPage = () => {
   const testimonials = data?.testimonials?.length ? data.testimonials : defaultTestimonials;
   const categories = ['All', 'Academic Faculty', 'Industry Mentors', 'Student Cohort'];
 
+  const matchesCategory = (t, cat) => {
+    if (cat === 'All') return true;
+    if (t.category === cat) return true;
+    const role = (t.clientRole || '').toLowerCase();
+    const company = (t.clientCompany || '').toLowerCase();
+    if (cat === 'Student Cohort') {
+      return role.includes('brother') || role.includes('student') || role.includes('colleague') || role.includes('co-researcher') || company.includes('brotherhood');
+    }
+    if (cat === 'Academic Faculty') {
+      return !matchesCategory(t, 'Student Cohort') && (role.includes('professor') || role.includes('advisor') || role.includes('lecturer') || company.includes('university') || company.includes('astu'));
+    }
+    if (cat === 'Industry Mentors') {
+      return role.includes('engineer') || role.includes('supervisor') || role.includes('architect') || role.includes('vp') || company.includes('oromia') || company.includes('corporation') || company.includes('properties') || company.includes('design');
+    }
+    return false;
+  };
+
   const filteredTestimonials = testimonials.filter(t => {
-    const roleMatches = selectedCategory === 'All' || 
-      t.category === selectedCategory ||
-      (selectedCategory === 'Academic Faculty' && (t.category === 'Academic Faculty' || t.clientRole?.toLowerCase().includes('professor') || t.clientCompany?.toLowerCase().includes('astu'))) ||
-      (selectedCategory === 'Industry Mentors' && (t.category === 'Industry Mentors' || t.clientRole?.toLowerCase().includes('engineer') || t.clientCompany?.toLowerCase().includes('oromia') || t.clientCompany?.toLowerCase().includes('corporation'))) ||
-      (selectedCategory === 'Student Cohort' && (t.category === 'Student Cohort' || t.clientRole?.toLowerCase().includes('colleague') || t.clientCompany?.toLowerCase().includes('brotherhood')));
+    const roleMatches = matchesCategory(t, selectedCategory);
 
     const textMatches = searchQuery === '' ||
       t.clientName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -248,7 +262,7 @@ export const TestimonialsPage = () => {
                 <div className="flex items-center gap-3.5 pt-4">
                   {featuredTestimonial.avatarUrl ? (
                     <img
-                      src={featuredTestimonial.avatarUrl}
+                      src={resolveMediaUrl(featuredTestimonial.avatarUrl)}
                       alt={featuredTestimonial.clientName}
                       className="w-12 h-12 rounded-full object-cover shadow-xs"
                     />
@@ -286,15 +300,7 @@ export const TestimonialsPage = () => {
           {/* Category Tabs */}
           <div className="flex gap-2 overflow-x-auto pb-1 sm:pb-0 scrollbar-none items-center">
             {categories.map((cat) => {
-              const count = cat === 'All'
-                ? testimonials.length
-                : testimonials.filter(t => {
-                    if (t.category === cat) return true;
-                    if (cat === 'Academic Faculty' && (t.category === 'Academic Faculty' || t.clientRole?.toLowerCase().includes('professor') || t.clientCompany?.toLowerCase().includes('astu'))) return true;
-                    if (cat === 'Industry Mentors' && (t.category === 'Industry Mentors' || t.clientRole?.toLowerCase().includes('engineer') || t.clientCompany?.toLowerCase().includes('oromia') || t.clientCompany?.toLowerCase().includes('corporation'))) return true;
-                    if (cat === 'Student Cohort' && (t.category === 'Student Cohort' || t.clientRole?.toLowerCase().includes('colleague') || t.clientCompany?.toLowerCase().includes('brotherhood')));
-                    return false;
-                  }).length;
+              const count = testimonials.filter(t => matchesCategory(t, cat)).length;
               const isSelected = selectedCategory === cat;
 
               return (
@@ -382,7 +388,7 @@ export const TestimonialsPage = () => {
 
                     <div className="flex items-center gap-3.5 pt-4">
                       {t.avatarUrl ? (
-                        <img src={t.avatarUrl} alt={t.clientName} className="w-12 h-12 rounded-full object-cover shadow-2xs" />
+                        <img src={resolveMediaUrl(t.avatarUrl)} alt={t.clientName} className="w-12 h-12 rounded-full object-cover shadow-2xs" />
                       ) : (
                         <div className="w-12 h-12 rounded-full bg-black/[0.04] dark:bg-white/[0.06] flex items-center justify-center text-[#D3AE36] font-bold text-xs">
                           {t.clientName ? t.clientName.substring(0, 2).toUpperCase() : 'CL'}

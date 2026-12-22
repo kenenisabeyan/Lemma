@@ -31,6 +31,7 @@ export const Contact = () => {
     name: '',
     email: '',
     phone: '',
+    subject: '',
     projectType: 'Reinforced Concrete Structure',
     message: ''
   });
@@ -38,20 +39,21 @@ export const Contact = () => {
   const [loading, setLoading] = useState(false);
   const [successMsg, setSuccessMsg] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
+  const [scopeAppliedMsg, setScopeAppliedMsg] = useState('');
   const location = useLocation();
   const [showEstimator, setShowEstimator] = useState(false);
+
+  const scrollToForm = () => {
+    const el = document.getElementById('contact-form') || formRef.current;
+    if (el) {
+      const y = el.getBoundingClientRect().top + window.pageYOffset - 80;
+      window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+    }
+  };
 
   useEffect(() => {
     const targetHash = location.hash || window.location.hash;
     if (targetHash === '#contact-form' || targetHash === '#contact-channels-and-form' || targetHash === '#inquiry-form' || targetHash === '#contact') {
-      const scrollToForm = () => {
-        const el = document.getElementById('contact-form') || formRef.current;
-        if (el) {
-          const navbarHeight = 80;
-          const y = el.getBoundingClientRect().top + window.pageYOffset - navbarHeight;
-          window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
-        }
-      };
       const timer = setTimeout(scrollToForm, 70);
       return () => clearTimeout(timer);
     }
@@ -71,10 +73,12 @@ export const Contact = () => {
       const res = await api.post('/contact', formData);
       if (res.data.success) {
         setSuccessMsg(res.data.message || 'Thank you! Your message has been sent successfully. Our team will respond within 24 hours.');
+        setScopeAppliedMsg('');
         setFormData({
           name: '',
           email: '',
           phone: '',
+          subject: '',
           projectType: 'Reinforced Concrete Structure',
           message: ''
         });
@@ -90,11 +94,11 @@ export const Contact = () => {
     setFormData((prev) => ({
       ...prev,
       projectType: scopeData.projectType,
+      subject: scopeData.subject || prev.subject,
       message: `[Estimated Scope: ${scopeData.projectType}]\n${scopeData.message}`
     }));
-    if (formRef.current) {
-      formRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    setScopeAppliedMsg(scopeData.subject || scopeData.projectType);
+    scrollToForm();
   };
 
   return (
@@ -358,6 +362,15 @@ export const Contact = () => {
                 </div>
               )}
 
+              {scopeAppliedMsg && (
+                <div className="mb-6 p-4 rounded-xl bg-[#D3AE36]/15 border border-[#D3AE36]/40 text-[#1E2025] dark:text-[#F8F9FA] text-xs font-mono flex items-center justify-between gap-2">
+                  <span className="flex items-center gap-2">
+                    <Sparkles size={15} className="text-[#D3AE36] shrink-0" />
+                    <span>Estimator scope attached: <strong>{scopeAppliedMsg}</strong></span>
+                  </span>
+                </div>
+              )}
+
               {/* The Form */}
               <form onSubmit={handleSubmit} className="flex flex-col gap-5">
                 
@@ -421,6 +434,7 @@ export const Contact = () => {
                     className="w-full bg-black/[0.04] dark:bg-white/[0.05] rounded-xl text-[#1E2025] dark:text-[#F8F9FA] px-4 py-3 text-xs sm:text-sm focus:ring-1 focus:ring-[#D3AE36] focus:outline-none transition-all"
                   >
                     <option value="Reinforced Concrete Structure">Reinforced Concrete Structure (EBCS EN 1992)</option>
+                    <option value="Infrastructure & Bridges">Bridge &amp; River Crossing Infrastructure (ERA)</option>
                     <option value="Highway & Transportation">Highway & Transportation Corridor (ERA 2024)</option>
                     <option value="Geotechnical & Soil Mechanics">Geotechnical & Expansive Soil Mechanics</option>
                     <option value="Hydraulic & Water Resources">Hydraulic & Water Resources Modeling</option>

@@ -267,7 +267,9 @@ export const EngineeringPrinciplesMatrix = () => {
                 </div>
               </div>
               <div className="p-4 rounded-xl bg-[#12151C]/5 dark:bg-[#232936] border border-[#31394D]/30 dark:border-[#31394D] text-center space-y-1">
-                <span className="text-[10px] font-mono uppercase text-[#1E2025]/70 dark:text-[#F8F9FA]/70 font-semibold block">Computed Base Shear Demand ($V_b$)</span>
+                <span className="text-[10px] font-mono uppercase text-[#1E2025]/70 dark:text-[#F8F9FA]/70 font-semibold block">
+                  Computed Base Shear Demand (V<sub>b</sub>)
+                </span>
                 <span className="text-2xl font-mono font-black text-[#D3AE36] block">{calcBaseShear.toLocaleString()} kN</span>
                 <span className="text-xs font-mono text-emerald-600 dark:text-emerald-400 font-bold flex items-center justify-center gap-1">
                   <CheckCircle2 size={13} /> {calcBaseShearRatio}% of Gravity Weight · Safe within Soil Bearing Limits
@@ -282,7 +284,7 @@ export const EngineeringPrinciplesMatrix = () => {
                 <div>
                   <div className="flex justify-between text-xs font-mono mb-1">
                     <span className="text-[#1E2025] dark:text-[#F8F9FA]">10-Year Return Wind Speed (V):</span>
-                    <span className="text-[#D3AE36] font-bold">{windVelocity} km/h (36.1 m/s)</span>
+                    <span className="text-[#D3AE36] font-bold">{windVelocity} km/h ({(windVelocity / 3.6).toFixed(1)} m/s)</span>
                   </div>
                   <input
                     type="range"
@@ -298,8 +300,12 @@ export const EngineeringPrinciplesMatrix = () => {
               <div className="p-4 rounded-xl bg-[#12151C]/5 dark:bg-[#232936] border border-[#31394D]/30 dark:border-[#31394D] text-center space-y-1">
                 <span className="text-[10px] font-mono uppercase text-[#1E2025]/70 dark:text-[#F8F9FA]/70 font-semibold block">Peak Occupant Lateral Accel.</span>
                 <span className="text-2xl font-mono font-black text-[#D3AE36] block">{calcWindAccel} milli-g</span>
-                <span className="text-xs font-mono text-emerald-600 dark:text-emerald-400 font-bold flex items-center justify-center gap-1">
-                  <CheckCircle2 size={13} /> ISO 10137 Compliant (Story Drift H/{calcWindDrift})
+                <span className={`text-xs font-mono font-bold flex items-center justify-center gap-1 ${
+                  Number(calcWindAccel) <= 15 ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'
+                }`}>
+                  <CheckCircle2 size={13} /> {Number(calcWindAccel) <= 15
+                    ? `ISO 10137 Compliant (Story Drift H/${calcWindDrift})`
+                    : `Exceeds 15 mg Comfort Threshold (Drift H/${calcWindDrift})`}
                 </span>
               </div>
             </div>

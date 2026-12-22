@@ -62,7 +62,7 @@ export const FaqPage = () => {
   ];
 
   const faqs = (data?.faqs && data.faqs.length > 0) ? data.faqs : defaultFaqs;
-  const categories = ['All', 'Capstone & Academics', 'Student Cohort', 'EBCS & Standards', 'Recruitment', 'Technical Lab'];
+  const categories = ['All', ...new Set(faqs.map(f => f.category).filter(Boolean))];
 
   const filteredFaqs = faqs.filter(faq => {
     const matchesCategory = selectedCategory === 'All' || faq.category === selectedCategory;
@@ -221,14 +221,18 @@ export const FaqPage = () => {
                 </div>
 
                 <div className="flex flex-col gap-3">
-                  {defaultFaqs.slice(0, 3).map((f, idx) => (
+                  {faqs.slice(0, 3).map((f, idx) => (
                     <button
-                      key={idx}
+                      key={f.id || idx}
                       onClick={() => {
-                        setSelectedCategory(f.category);
+                        setSelectedCategory('All');
+                        setSearchQuery('');
                         setOpenIndex(idx);
                         const el = document.getElementById('faq-accordion');
-                        if (el) el.scrollIntoView({ behavior: 'smooth' });
+                        if (el) {
+                          const y = el.getBoundingClientRect().top + window.pageYOffset - 85;
+                          window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+                        }
                       }}
                       className="p-3.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] transition-all text-left group shadow-xs cursor-pointer"
                     >
@@ -318,7 +322,19 @@ export const FaqPage = () => {
 
           {/* Accordion List */}
           <div className="flex flex-col gap-4 mb-24">
-            {filteredFaqs.map((faq, index) => {
+            {filteredFaqs.length === 0 ? (
+              <div className="py-20 text-center rounded-3xl bg-black/[0.03] dark:bg-white/[0.04] p-8">
+                <HelpCircle className="mx-auto w-12 h-12 text-[#D3AE36] mb-3 opacity-75" />
+                <p className="text-[#1E2025] dark:text-[#F8F9FA] text-base font-bold mb-1">No FAQ items match your search.</p>
+                <p className="text-zinc-500 dark:text-[#F8F9FA]/60 text-xs font-mono uppercase tracking-wider mb-4">Try clearing your filters or search keywords.</p>
+                <button
+                  onClick={() => { setSelectedCategory('All'); setSearchQuery(''); }}
+                  className="rounded-full bg-[#D3AE36] text-[#12151C] px-6 py-2.5 text-xs font-mono uppercase font-bold cursor-pointer"
+                >
+                  Reset Filters
+                </button>
+              </div>
+            ) : filteredFaqs.map((faq, index) => {
               const isOpen = openIndex === index;
               return (
                 <div 

@@ -20,8 +20,22 @@ import {
 } from 'lucide-react';
 import { Modal } from '../../components/common/Modal';
 import { useFetch } from '../../hooks/useFetch';
+import { resolveMediaUrl } from '../../services/api';
 import { BlueprintInspector } from '../../components/engineering/BlueprintInspector';
 import { Hero3DCanvas } from '../../components/engineering/Hero3DCanvas';
+
+const parseSoftwareList = (raw) => {
+  if (Array.isArray(raw)) return raw;
+  if (typeof raw === 'string') {
+    try {
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : raw.split(',').map(s => s.trim()).filter(Boolean);
+    } catch {
+      return raw.split(',').map(s => s.trim()).filter(Boolean);
+    }
+  }
+  return [];
+};
 
 // ==========================================
 // 1. QUICK MODAL VIEW (FOR IN-PAGE PREVIEW)
@@ -30,9 +44,7 @@ export const CaseStudyModal = ({ project, onClose }) => {
   const navigate = useNavigate();
   if (!project) return null;
 
-  const softwareList = typeof project.softwareUsed === 'string'
-    ? JSON.parse(project.softwareUsed || '[]')
-    : (project.softwareUsed || []);
+  const softwareList = parseSoftwareList(project.softwareUsed);
 
   const openFullPage = () => {
     onClose();
@@ -45,7 +57,7 @@ export const CaseStudyModal = ({ project, onClose }) => {
         
         {/* Banner Header Image */}
         <div className="relative aspect-[16/9] rounded-2xl bg-[#12151C] border border-zinc-200 dark:border-[#31394D] overflow-hidden shadow-sm">
-          <img src={project.imageUrl} alt={project.title} className="w-full h-full object-cover" />
+          <img src={resolveMediaUrl(project.imageUrl)} alt={project.title} className="w-full h-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-t from-[#12151C]/80 via-transparent to-transparent"></div>
           
           <div className="absolute top-4 left-4">
@@ -153,75 +165,75 @@ export const CaseStudyPage = () => {
   const navigate = useNavigate();
   const [copied, setCopied] = useState(false);
 
-  const { data, loading } = useFetch(`/projects/${slug}`);
+  const { data, loading, error } = useFetch(`/projects/${slug}`);
   const { data: allData } = useFetch('/projects');
 
   const fallbackProjects = [
     {
       id: '1',
-      title: 'Adama CBD Mixed-Use Commercial Tower (B+G+10)',
-      slug: 'adama-cbd-tower',
-      category: 'Structural RC & Tall Buildings',
-      location: 'Adama CBD, Oromia, Ethiopia',
-      year: '2026',
-      client: 'ASTU SoCEA Final Year Capstone Committee',
-      role: 'Lead Structural Capstone Engineer',
-      structuralSystem: 'Reinforced Concrete Dual System (Shear Walls + Moment Resisting Frames)',
-      materials: 'C-30/37 Concrete, Grade 500 High-Yield Ribbed Reinforcement Bars',
-      description: 'Comprehensive B.Sc. capstone engineering design of an 11-story mixed-use commercial tower in downtown Adama, engineered to resist seismic forces in Great East African Rift Valley Zone 4.',
-      challenge: 'High seismic ground acceleration in the Main Ethiopian Rift corridor coupled with high bearing pressure requirements on local soils.',
-      engineeringApproach: 'Conducted 3D finite element dynamic response spectrum analysis in ETABS 2022 and SAP2000, adhering strictly to Ethiopian Building Code Standards EBCS EN 1998:2014 and EBCS EN 1992:2014.',
-      solution: 'Engineered centrally coupled core shear walls, 220mm two-way floor slabs, and a 1.2m reinforced concrete mat raft foundation with perimeter retaining walls.',
-      result: 'Earned 98% defense readiness grade from ASTU School of Civil Engineering & Architecture faculty advisory board.',
+      title: 'ASTU Central Multipurpose Complex & Auditorium',
+      slug: 'astu-central-multipurpose-complex',
+      category: 'Structural & Buildings',
+      location: 'ASTU Main Campus, Adama, Ethiopia',
+      year: '2025 - 2026',
+      client: 'ASTU School of Civil Engineering & Architecture (SoCEA)',
+      role: 'Lead Student Structural Engineer & Capstone Group Lead',
+      structuralSystem: 'Dual Reinforced Concrete Shear Wall & Moment Resisting Frame',
+      materials: 'C30/37 Reinforced Concrete, Grade 500 High-Yield Ribbed Rebar',
+      description: 'A 5-story multipurpose academic auditorium and library complex designed as the final year graduation capstone project at ASTU.',
+      challenge: 'Addressing high seismic response factors in the Great East African Rift Valley corridor and optimizing long-span column-free seating areas.',
+      engineeringApproach: 'Conducted 3D finite element modeling in ETABS, non-linear dynamic spectrum analysis, and foundation soil-structure interaction over Adama volcanic tuff.',
+      solution: 'Engineered a dual RC shear wall core coupled with post-tensioned beam-slab systems conforming strictly to EBCS EN 1992 & EBCS EN 1998.',
+      result: 'Received highest capstone evaluation honor from the ASTU civil engineering faculty and external industry evaluators.',
       imageUrl: 'https://images.unsplash.com/photo-1541971875076-8f970d573be6?auto=format&fit=crop&q=80',
-      softwareUsed: JSON.stringify(['ETABS', 'SAP2000', 'AutoCAD Civil 3D', 'SAFE'])
+      softwareUsed: JSON.stringify(['ETABS', 'SAP2000', 'AutoCAD', 'SAFE'])
     },
     {
       id: '2',
-      title: 'Awash River Highway Bridge Capstone',
-      slug: 'awash-river-bridge',
-      category: 'Bridge & Highway Engineering',
-      location: 'Awash River Crossing, Oromia / Afar Corridor',
-      year: '2025',
-      client: 'ERA / ASTU SoCEA Capstone Directorate',
-      role: 'Lead Bridge & Hydraulic Engineer',
-      structuralSystem: 'Post-Tensioned Concrete Box Girder & Reinforced Pier Shafts',
-      materials: 'C-40/50 High-Strength Concrete, Low-Relaxation Prestressing Strands',
-      description: 'A 120-meter three-span continuous prestressed concrete highway bridge designed across the Awash River gorge along the central freight corridor.',
-      challenge: 'Seasonal torrential flash floods, scouring risks, and long-span deflections over soft alluvial gorge deposits.',
-      engineeringApproach: 'Combined hydrological peak discharge estimation (HEC-RAS) with 3D structural longitudinal girder modeling in SAP2000 and ERA Bridge Design Manual 2024.',
-      solution: 'Designed multi-cell post-tensioned box sections with deep drilled cast-in-place concrete pile groups protected by rip-rap stone pitching.',
-      result: 'Complete calculation dossier and detailed AutoCAD drawing sheets validated by ASTU senior faculty advisors.',
+      title: 'Awash River Highway Link Bridge',
+      slug: 'awash-river-highway-link-bridge',
+      category: 'Highway & Transportation',
+      location: 'Awash Basin Transit Corridor, Oromia, Ethiopia',
+      year: '2024 - 2025',
+      client: 'Ethiopian Roads Administration (ERA) Academic Case Study',
+      role: 'Student Bridge Design Engineer & Team Modeler',
+      structuralSystem: 'Prestressed Concrete Box Girder with Reinforced Concrete Piers',
+      materials: 'Post-Tensioned C40 Concrete, High-Strength Strands, Reinforced Abutments',
+      description: 'A 180-meter continuous prestressed concrete highway bridge designed to handle heavy freight transit across the Awash river basin.',
+      challenge: 'Severe seasonal river flood scouring, expansive riverbank clay deposits, and high vehicular dynamic axle loads.',
+      engineeringApproach: 'Utilized SAP2000 and Midas Civil for moving vehicle live-load analysis in accordance with ERA Bridge Design Manual and AASHTO LRFD specifications.',
+      solution: 'Implemented deep driven bored pile foundations anchored into competent bedrock and elastomeric bearing pads to dissipate thermal expansion.',
+      result: 'Engineered a resilient 100-year design life structure reducing freight detour times by 45 minutes.',
       imageUrl: 'https://images.unsplash.com/photo-1545558014-8692077e9b5c?auto=format&fit=crop&q=80',
-      softwareUsed: JSON.stringify(['SAP2000', 'AutoCAD', 'HEC-RAS', 'Civil 3D'])
+      softwareUsed: JSON.stringify(['SAP2000', 'AutoCAD Civil 3D', 'Midas Civil'])
     },
     {
       id: '3',
-      title: 'Adama-Wonji Express Highway Route & Pavement',
-      slug: 'adama-wonji-highway',
-      category: 'Bridge & Highway Engineering',
-      location: 'Adama - Wonji Corridor, Ethiopia',
+      title: 'Adama Smart Mixed-Use Commercial Plaza',
+      slug: 'adama-smart-commercial-plaza',
+      category: 'Geotechnical & Foundation',
+      location: 'Adama Commercial Corridor, Ethiopia',
       year: '2025',
-      client: 'Oromia Roads Authority / ASTU Academic Internship',
-      role: 'Highway & Surveying Engineer',
-      structuralSystem: 'Flexible Asphalt Concrete Pavement & Super-elevated Alignment',
-      materials: 'Hot Mix Asphalt (HMA), Crushed Stone Base Course, Lime-Stabilized Subgrade',
-      description: 'A 28-kilometer trunk road geometric design and multi-layered flexible pavement system designed using AutoCAD Civil 3D per ERA Geometric Design Manual.',
-      challenge: 'Traversing expansive black cotton soil zones prone to severe seasonal swelling and shrinkage cracks.',
-      engineeringApproach: 'Conducted comprehensive laboratory soil classification (Atterberg limits, CBR, and Proctor compaction) and mass-haul cut/fill optimization.',
-      solution: 'Specified a 400mm lime-stabilized capping layer topped with 150mm crushed stone base course and 60mm asphalt concrete surfacing.',
-      result: 'Optimized cut-and-fill earthworks by 22%, ensuring cost-effective construction and durability over a 20-year design life.',
-      imageUrl: 'https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&q=80',
-      softwareUsed: JSON.stringify(['AutoCAD Civil 3D', 'ERA Geometric Manual', 'ArcGIS'])
+      client: 'Adama Urban Development & Infrastructure Syndicate',
+      role: 'Senior Design Team Member',
+      structuralSystem: 'Special RC Moment Resisting Frame on Compensated Raft Foundation',
+      materials: 'High-Strength Concrete, Geosynthetic Reinforcement, ASTM A615 Steel',
+      description: 'A 7-story commercial plaza engineered with sustainable thermal mass and underground parking in downtown Adama.',
+      challenge: 'Challenging geotechnical conditions characterized by expansive black cotton soil with high swelling pressure and seasonal moisture fluctuations.',
+      engineeringApproach: 'Conducted laboratory consolidation and direct shear testing at the ASTU Geotechnical Lab; modeled foundation settlement using SAFE.',
+      solution: 'Designed a compensated reinforced concrete mat foundation combined with a 1.5m replacement layer of compacted granular sub-base.',
+      result: 'Prevented differential settlement cracking and achieved full compliance with Ethiopian Building Code Standard (EBCS 7).',
+      imageUrl: 'https://images.unsplash.com/photo-1579202673506-ca3ce28943ef?auto=format&fit=crop&q=80',
+      softwareUsed: JSON.stringify(['SAFE', 'ETABS', 'AutoCAD', 'Geostudio'])
     }
   ];
 
-  const project = data?.project || fallbackProjects.find(p => p.slug === slug) || fallbackProjects[0];
+  const isNotFound = error?.response?.status === 404;
+  const matchedFallback = fallbackProjects.find(p => p.slug === slug);
+  const project = data?.project || matchedFallback || (!isNotFound && !loading ? fallbackProjects[0] : null);
   const relatedProjects = (allData?.projects || fallbackProjects).filter(p => p.slug !== slug).slice(0, 2);
 
-  const softwareList = typeof project?.softwareUsed === 'string'
-    ? JSON.parse(project.softwareUsed || '[]')
-    : (project?.softwareUsed || []);
+  const softwareList = parseSoftwareList(project?.softwareUsed);
 
   const handleCopyLink = () => {
     navigator.clipboard.writeText(window.location.href);
@@ -313,7 +325,7 @@ export const CaseStudyPage = () => {
           {/* Main Project Feature Image */}
           <div className="relative aspect-[16/9] rounded-3xl overflow-hidden mb-10 group border border-zinc-200/80 dark:border-[#31394D] shadow-sm">
             <img
-              src={project.imageUrl}
+              src={resolveMediaUrl(project.imageUrl)}
               alt={project.title}
               className="w-full h-full object-cover group-hover:scale-105 transition-all duration-700"
             />
