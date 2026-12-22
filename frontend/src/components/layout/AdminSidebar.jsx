@@ -29,7 +29,7 @@ export const AdminSidebar = () => {
 
   const menuItems = [
     { name: 'Dashboard', path: '/admin/dashboard', icon: LayoutDashboard, tag: 'Live' },
-    { name: 'Pages & Sections CMS', path: '/admin/pages', icon: LayoutGrid, tag: '01-10', matchPrefix: true },
+    { name: 'Pages & Sections CMS', path: '/admin/pages', icon: LayoutGrid, tag: '00-10', matchPrefix: true },
     { name: 'News, Blogs & Insights', path: '/admin/insights', icon: FileText, tag: 'Posts' },
     { name: 'Projects & Capstones', path: '/admin/projects', icon: FolderKanban },
     { name: 'Engineering Services', path: '/admin/services', icon: Wrench },
