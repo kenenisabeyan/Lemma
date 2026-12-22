@@ -3,7 +3,8 @@ import { Routes, Route, useLocation, Navigate } from 'react-router-dom';
 import { motion, MotionConfig } from 'framer-motion';
 import { AuthProvider } from './context/AuthProvider';
 import { ThemeProvider } from './context/ThemeContext';
-import { PageContentProvider } from './context/PageContentContext';
+import { PageContentProvider, usePageContent } from './context/PageContentContext';
+import { resolveSectionMedia } from './utils/pageContentSchema';
 import { useAuth } from './hooks/useAuth';
 import api from './services/api';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
@@ -41,45 +42,52 @@ import { ManageFaqs } from './pages/admin/ManageFaqs';
 import { ManagePageContents } from './pages/admin/ManagePageContents';
 import { Settings } from './pages/admin/Settings';
 
+const ROUTE_TITLE_PREFIXES = {
+  '/about': 'About',
+  '/projects': 'Projects',
+  '/services': 'Services',
+  '/experience': 'Experience',
+  '/insights': 'Insights',
+  '/resources': 'Resources',
+  '/testimonials': 'Testimonials',
+  '/contact': 'Contact',
+  '/faq': 'FAQ',
+  '/admin/login': 'Admin Portal',
+  '/admin': 'Dashboard',
+  '/admin/dashboard': 'Dashboard',
+  '/admin/projects': 'Manage Projects',
+  '/admin/services': 'Manage Services',
+  '/admin/insights': 'Manage Insights',
+  '/admin/testimonials': 'Manage Testimonials',
+  '/admin/inquiries': 'Manage Inquiries',
+  '/admin/media': 'Manage Media',
+  '/admin/resources': 'Manage Resources',
+  '/admin/faqs': 'Manage FAQs',
+  '/admin/pages': 'Pages & Sections CMS',
+  '/admin/settings': 'Settings'
+};
+
 // Scroll to Top, Hash Anchor & Page Title Manager
 const ScrollToTop = () => {
   const { pathname, hash } = useLocation();
+  const { section } = usePageContent('global');
+  const headerNav = section('headerNav');
+  const brandName = (headerNav.brandName || 'Lemma').trim();
+  const brandSubtitle = (headerNav.brandSubtitle || 'CIVIL ENG | ASTU').trim();
 
   useEffect(() => {
-    // Dynamic tab title that appears at top of browser
-    const titles = {
-      '/': 'Lemma | CIVIL ENG | ASTU',
-      '/about': 'About | Lemma - CIVIL ENG | ASTU',
-      '/projects': 'Projects | Lemma - CIVIL ENG | ASTU',
-      '/services': 'Services | Lemma - CIVIL ENG | ASTU',
-      '/experience': 'Experience | Lemma - CIVIL ENG | ASTU',
-      '/insights': 'Insights | Lemma - CIVIL ENG | ASTU',
-      '/resources': 'Resources | Lemma - CIVIL ENG | ASTU',
-      '/testimonials': 'Testimonials | Lemma - CIVIL ENG | ASTU',
-      '/contact': 'Contact | Lemma - CIVIL ENG | ASTU',
-      '/faq': 'FAQ | Lemma - CIVIL ENG | ASTU',
-      '/admin/login': 'Admin Portal | Lemma - CIVIL ENG | ASTU',
-      '/admin': 'Dashboard | Lemma - CIVIL ENG | ASTU',
-      '/admin/projects': 'Manage Projects | Lemma - CIVIL ENG | ASTU',
-      '/admin/services': 'Manage Services | Lemma - CIVIL ENG | ASTU',
-      '/admin/insights': 'Manage Insights | Lemma - CIVIL ENG | ASTU',
-      '/admin/testimonials': 'Manage Testimonials | Lemma - CIVIL ENG | ASTU',
-      '/admin/inquiries': 'Manage Inquiries | Lemma - CIVIL ENG | ASTU',
-      '/admin/media': 'Manage Media | Lemma - CIVIL ENG | ASTU',
-      '/admin/resources': 'Manage Resources | Lemma - CIVIL ENG | ASTU',
-      '/admin/faqs': 'Manage FAQs | Lemma - CIVIL ENG | ASTU',
-      '/admin/pages': 'Pages & Sections CMS | Lemma - CIVIL ENG | ASTU',
-      '/admin/settings': 'Settings | Lemma - CIVIL ENG | ASTU'
-    };
-
-    if (pathname.startsWith('/projects/')) {
-      document.title = 'Case Study | Lemma - CIVIL ENG | ASTU';
+    const brandSuffix = `${brandName} - ${brandSubtitle}`;
+    if (pathname === '/') {
+      document.title = `${brandName} | ${brandSubtitle}`;
+    } else if (pathname.startsWith('/projects/')) {
+      document.title = `Case Study | ${brandSuffix}`;
     } else if (pathname.startsWith('/insights/')) {
-      document.title = 'News & Research | Lemma - CIVIL ENG | ASTU';
+      document.title = `News & Research | ${brandSuffix}`;
     } else if (pathname.startsWith('/admin/pages/')) {
-      document.title = 'Edit Page Sections | Lemma - CIVIL ENG | ASTU';
+      document.title = `Edit Page Sections | ${brandSuffix}`;
     } else {
-      document.title = titles[pathname] || 'Lemma | CIVIL ENG | ASTU';
+      const prefix = ROUTE_TITLE_PREFIXES[pathname];
+      document.title = prefix ? `${prefix} | ${brandSuffix}` : `${brandName} | ${brandSubtitle}`;
     }
 
     if (hash) {
@@ -105,27 +113,61 @@ const ScrollToTop = () => {
     } else {
       window.scrollTo(0, 0);
     }
-  }, [pathname, hash]);
+  }, [pathname, hash, brandName, brandSubtitle]);
   return null;
 };
 
-// Synchronizes document meta description once from CMS SiteSettings
+const upsertHeadTag = (selector, createTag, attrName, attrValue) => {
+  let el = document.head.querySelector(selector);
+  if (!el) {
+    el = createTag();
+    document.head.appendChild(el);
+  }
+  el.setAttribute(attrName, attrValue);
+};
+
+// Synchronizes browser favicon, document meta description & OG tags from CMS + SiteSettings
 const SiteMetadataSync = () => {
+  const { section } = usePageContent('global');
+  const headerNav = section('headerNav');
+  const customFavicon = resolveSectionMedia(headerNav.faviconImage || headerNav.avatarImage || '', '');
+
+  useEffect(() => {
+    const iconLinks = document.head.querySelectorAll('link[rel="icon"], link[rel="shortcut icon"], link[rel="apple-touch-icon"]');
+    iconLinks.forEach((linkEl) => {
+      if (!linkEl.dataset.defaultHref) {
+        linkEl.dataset.defaultHref = linkEl.getAttribute('href') || '/favicon.svg';
+      }
+      linkEl.setAttribute('href', customFavicon || linkEl.dataset.defaultHref);
+    });
+  }, [customFavicon]);
+
   useEffect(() => {
     let active = true;
     api.get('/settings')
       .then((res) => {
         if (!active) return;
         const s = res.data?.settings || res.data || {};
-        const desc = s.metaDescription || s.tagline || '';
+        const desc = s.metaDescription || s.heroTagline || s.tagline || '';
+        const ogTitle = s.metaTitle || '';
         if (desc) {
-          let tag = document.querySelector('meta[name="description"]');
-          if (!tag) {
-            tag = document.createElement('meta');
-            tag.setAttribute('name', 'description');
-            document.head.appendChild(tag);
-          }
-          tag.setAttribute('content', desc);
+          upsertHeadTag('meta[name="description"]', () => {
+            const m = document.createElement('meta');
+            m.setAttribute('name', 'description');
+            return m;
+          }, 'content', desc);
+          upsertHeadTag('meta[property="og:description"]', () => {
+            const m = document.createElement('meta');
+            m.setAttribute('property', 'og:description');
+            return m;
+          }, 'content', desc);
+        }
+        if (ogTitle) {
+          upsertHeadTag('meta[property="og:title"]', () => {
+            const m = document.createElement('meta');
+            m.setAttribute('property', 'og:title');
+            return m;
+          }, 'content', ogTitle);
         }
       })
       .catch(() => {});

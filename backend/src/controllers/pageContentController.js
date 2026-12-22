@@ -1,4 +1,16 @@
+const fs = require('fs');
+const path = require('path');
 const prisma = require('../config/db');
+
+const UPLOADS_DIR = path.resolve(__dirname, '../../uploads');
+const IMAGE_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.webp', '.gif', '.svg', '.ico']);
+const VIDEO_EXTENSIONS = new Set(['.mp4', '.webm', '.mov']);
+
+const classifyMediaKind = (ext) => {
+  if (IMAGE_EXTENSIONS.has(ext)) return 'image';
+  if (VIDEO_EXTENSIONS.has(ext)) return 'video';
+  return 'file';
+};
 
 const parseJsonSafe = (raw) => {
   if (!raw || typeof raw !== 'string') return {};
@@ -99,8 +111,68 @@ const uploadSectionImage = async (req, res) => {
   }
   return res.status(201).json({
     success: true,
+    filename: req.file.filename,
     imageUrl: `/uploads/${req.file.filename}`
   });
+};
+
+const listUploadedMedia = async (req, res, next) => {
+  try {
+    await fs.promises.mkdir(UPLOADS_DIR, { recursive: true });
+    const entries = await fs.promises.readdir(UPLOADS_DIR, { withFileTypes: true });
+    const files = [];
+
+    for (const entry of entries) {
+      if (!entry.isFile() || entry.name.startsWith('.')) continue;
+      const ext = path.extname(entry.name).toLowerCase();
+      const fullPath = path.join(UPLOADS_DIR, entry.name);
+      const stat = await fs.promises.stat(fullPath);
+      files.push({
+        filename: entry.name,
+        url: `/uploads/${entry.name}`,
+        kind: classifyMediaKind(ext),
+        ext: ext.replace(/^\./, '').toUpperCase(),
+        sizeBytes: stat.size,
+        updatedAt: stat.mtime.toISOString()
+      });
+    }
+
+    files.sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
+    res.json({ success: true, files });
+  } catch (err) {
+    next(err);
+  }
+};
+
+const deleteUploadedMedia = async (req, res, next) => {
+  try {
+    const rawName = String(req.params.filename || '');
+    const safeName = path.basename(rawName);
+    if (!safeName || safeName !== rawName || safeName.startsWith('.')) {
+      return res.status(400).json({ success: false, message: 'Invalid media filename.' });
+    }
+
+    const targetPath = path.resolve(UPLOADS_DIR, safeName);
+    if (!targetPath.startsWith(UPLOADS_DIR + path.sep)) {
+      return res.status(400).json({ success: false, message: 'Invalid media path.' });
+    }
+
+    try {
+      const stat = await fs.promises.stat(targetPath);
+      if (!stat.isFile()) {
+        return res.status(404).json({ success: false, message: 'Media file not found.' });
+      }
+      await fs.promises.unlink(targetPath);
+      return res.json({ success: true, deleted: safeName });
+    } catch (err) {
+      if (err && err.code === 'ENOENT') {
+        return res.status(404).json({ success: false, message: 'Media file not found.' });
+      }
+      throw err;
+    }
+  } catch (err) {
+    next(err);
+  }
 };
 
 module.exports = {
@@ -108,5 +180,7 @@ module.exports = {
   getPageContentsByPage,
   upsertPageSectionContent,
   resetPageSectionContent,
-  uploadSectionImage
+  uploadSectionImage,
+  listUploadedMedia,
+  deleteUploadedMedia
 };

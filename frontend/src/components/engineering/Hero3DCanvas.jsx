@@ -5,11 +5,11 @@ import { useTheme } from '../../context/ThemeContext';
 import { Activity, Layers, Cpu, Eye, Compass, RotateCcw, ShieldCheck, Zap } from 'lucide-react';
 
 const TELEMETRY_MODES = [
-  { id: 'all', label: 'Full Model', Icon: Layers },
-  { id: 'fea', label: 'FEA Nodes', Icon: Activity },
-  { id: 'loadpath', label: 'Load Path', Icon: Zap },
-  { id: 'crane', label: 'Erection', Icon: Compass },
-  { id: 'scan', label: 'LiDAR Scan', Icon: Cpu }
+  { id: 'all', label: 'Full Model', Icon: Layers, readout: '14F RC · ALL TELEMETRY' },
+  { id: 'fea', label: 'FEA Nodes', Icon: Activity, readout: 'EBCS EN 1998 · STRESS TENSOR' },
+  { id: 'loadpath', label: 'Load Path', Icon: Zap, readout: 'AXIAL GRAVITY + P-DELTA' },
+  { id: 'crane', label: 'Erection', Icon: Compass, readout: 'TOWER CRANE · JIB 18M' },
+  { id: 'scan', label: 'LiDAR Scan', Icon: Cpu, readout: 'BIM ELEVATION +30.8M' }
 ];
 
 export const Hero3DCanvas = ({ className = '', showControls = true }) => {
@@ -747,41 +747,46 @@ export const Hero3DCanvas = ({ className = '', showControls = true }) => {
       )}
 
       {showControls && !webglUnavailable && (
-        <div className="hidden md:flex items-center gap-1 absolute bottom-5 left-1/2 -translate-x-1/2 z-20 px-2 py-1.5 rounded-full bg-white/80 dark:bg-[#1E232E]/85 backdrop-blur-md shadow-sm pointer-events-auto">
-          <Eye className="w-3.5 h-3.5 text-[#D3AE36] ml-2 mr-1 shrink-0" />
-          {TELEMETRY_MODES.map(({ id, label, Icon }) => {
-            const active = activeMode === id;
-            return (
-              <button
-                key={id}
-                type="button"
-                onClick={() => setActiveMode(id)}
-                className={`relative inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono font-bold transition-colors cursor-pointer ${
-                  active
-                    ? 'text-[#12151C]'
-                    : 'text-[#64748B] dark:text-[#94A3B8] hover:text-[#1E2025] dark:hover:text-white'
-                }`}
-              >
-                {active && (
-                  <motion.span
-                    layoutId="hero-3d-telemetry-pill"
-                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                    className="absolute inset-0 rounded-full bg-[#D3AE36]"
-                  />
-                )}
-                <Icon className="w-3 h-3 relative z-10" />
-                <span className="relative z-10">{label}</span>
-              </button>
-            );
-          })}
-          <button
-            type="button"
-            title="Reset 3D viewport"
-            onClick={() => resetViewRef.current?.()}
-            className="p-1.5 rounded-full text-[#64748B] dark:text-[#94A3B8] hover:text-[#D3AE36] transition-colors"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-          </button>
+        <div className="hidden md:flex flex-col items-center gap-1.5 absolute bottom-5 left-1/2 -translate-x-1/2 z-20 pointer-events-auto">
+          <div className="px-3 py-0.5 rounded-full bg-[#12151C]/75 dark:bg-[#232936]/85 text-[#D3AE36] text-[9px] font-mono font-bold tracking-[0.16em] uppercase backdrop-blur-md">
+            {(TELEMETRY_MODES.find((m) => m.id === activeMode) || TELEMETRY_MODES[0]).readout}
+          </div>
+          <div className="flex items-center gap-1 px-2 py-1.5 rounded-full bg-white/80 dark:bg-[#1E232E]/85 backdrop-blur-md shadow-sm">
+            <Eye className="w-3.5 h-3.5 text-[#D3AE36] ml-2 mr-1 shrink-0" />
+            {TELEMETRY_MODES.map(({ id, label, Icon }) => {
+              const active = activeMode === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setActiveMode(id)}
+                  className={`relative inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono font-bold transition-colors cursor-pointer ${
+                    active
+                      ? 'text-[#12151C]'
+                      : 'text-[#64748B] dark:text-[#94A3B8] hover:text-[#1E2025] dark:hover:text-white'
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="hero-3d-telemetry-pill"
+                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                      className="absolute inset-0 rounded-full bg-[#D3AE36]"
+                    />
+                  )}
+                  <Icon className="w-3 h-3 relative z-10" />
+                  <span className="relative z-10">{label}</span>
+                </button>
+              );
+            })}
+            <button
+              type="button"
+              title="Reset 3D viewport"
+              onClick={() => resetViewRef.current?.()}
+              className="p-1.5 rounded-full text-[#64748B] dark:text-[#94A3B8] hover:text-[#D3AE36] transition-colors cursor-pointer"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+            </button>
+          </div>
         </div>
       )}
     </div>

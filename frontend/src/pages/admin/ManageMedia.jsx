@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { Video, Upload, CheckCircle2, Play, Sparkles, Film, ArrowUpRight } from 'lucide-react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Video, Upload, CheckCircle2, Sparkles, Film, FolderOpen, Trash2, Copy, Check, Image as ImageIcon } from 'lucide-react';
 import { AdminSidebar } from '../../components/layout/AdminSidebar';
 import { useFetch } from '../../hooks/useFetch';
 import api, { resolveMediaUrl } from '../../services/api';
@@ -12,6 +12,35 @@ export const ManageMedia = () => {
   const [videoFile, setVideoFile] = useState(null);
   const [loading, setLoading] = useState(false);
   const [msg, setMsg] = useState('');
+  const [uploadedAssets, setUploadedAssets] = useState([]);
+  const [assetFilter, setAssetFilter] = useState('all');
+  const [copiedUrl, setCopiedUrl] = useState(null);
+
+  const objectPreviewUrl = useMemo(() => {
+    if (!videoFile) return '';
+    return URL.createObjectURL(videoFile);
+  }, [videoFile]);
+
+  useEffect(() => {
+    return () => {
+      if (objectPreviewUrl) URL.revokeObjectURL(objectPreviewUrl);
+    };
+  }, [objectPreviewUrl]);
+
+  const loadAssets = useCallback(async () => {
+    try {
+      const res = await api.get('/page-contents/media');
+      if (res.data?.success && Array.isArray(res.data.files)) {
+        setUploadedAssets(res.data.files);
+      }
+    } catch {
+      // Ignore quietly if offline
+    }
+  }, []);
+
+  useEffect(() => {
+    loadAssets();
+  }, [loadAssets]);
 
   useEffect(() => {
     if (data?.settings?.introVideoUrl) {
@@ -56,6 +85,8 @@ export const ManageMedia = () => {
       if (res.data.success) {
         setMsg('Hero introduction video updated successfully!');
         setData({ ...data, settings: res.data.settings });
+        setVideoFile(null);
+        loadAssets();
       }
     } catch (err) {
       alert('Error updating video: ' + (err.response?.data?.message || err.message));
@@ -190,8 +221,8 @@ export const ManageMedia = () => {
 
               <div className="aspect-video bg-black rounded-xl border border-[#333] overflow-hidden shadow-2xl relative">
                 {(() => {
-                  const previewSrc = videoFile
-                    ? URL.createObjectURL(videoFile)
+                  const previewSrc = objectPreviewUrl
+                    ? objectPreviewUrl
                     : resolveMediaUrl(videoUrl || settings.introVideoUrl || '');
                   const isDirectFile = !previewSrc || /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(previewSrc) || previewSrc.startsWith('blob:') || previewSrc.includes('/uploads/');
                   return isDirectFile ? (
@@ -231,6 +262,107 @@ export const ManageMedia = () => {
             </div>
           </div>
 
+        </div>
+
+        {/* Uploaded Server Media Vault */}
+        <div className="rounded-2xl bg-[#232936] border border-[#333]/80 p-6 sm:p-8 shadow-xl mb-12">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-5 mb-6 border-b border-[#26282D]">
+            <div>
+              <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-widest text-[#D3AE36] font-bold mb-1">
+                <FolderOpen size={13} /> Server Uploads Repository
+              </div>
+              <h2 className="text-lg font-extrabold text-[#F8F9FA] uppercase tracking-wider">
+                Uploaded Images, Videos &amp; Documents ({uploadedAssets.length})
+              </h2>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {['all', 'image', 'video', 'file'].map((kindKey) => (
+                <button
+                  key={kindKey}
+                  type="button"
+                  onClick={() => setAssetFilter(kindKey)}
+                  className={`px-3 py-1.5 rounded-full text-[11px] font-mono font-bold uppercase cursor-pointer border transition-colors ${
+                    assetFilter === kindKey
+                      ? 'bg-[#D3AE36] border-[#D3AE36] text-[#12151C]'
+                      : 'bg-[#12151C] border-[#333] text-[#9CA3AF] hover:text-[#F8F9FA]'
+                  }`}
+                >
+                  {kindKey === 'file' ? 'Docs' : kindKey === 'all' ? 'All' : `${kindKey}s`}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {uploadedAssets.filter((a) => assetFilter === 'all' || a.kind === assetFilter).length === 0 ? (
+            <p className="text-xs font-mono text-[#9CA3AF] py-6 text-center">
+              No uploaded assets found in this category yet. Upload images in Pages CMS or videos above.
+            </p>
+          ) : (
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+              {uploadedAssets
+                .filter((a) => assetFilter === 'all' || a.kind === assetFilter)
+                .map((asset) => (
+                  <div
+                    key={asset.filename}
+                    className="rounded-xl bg-[#12151C] border border-[#2D3137] overflow-hidden flex flex-col justify-between"
+                  >
+                    <div className="aspect-[4/3] bg-[#181C26] flex items-center justify-center overflow-hidden relative">
+                      {asset.kind === 'image' ? (
+                        <img
+                          src={resolveMediaUrl(asset.url)}
+                          alt={asset.filename}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : asset.kind === 'video' ? (
+                        <Film size={28} className="text-[#D3AE36]" />
+                      ) : (
+                        <ImageIcon size={26} className="text-[#9CA3AF]" />
+                      )}
+                      <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-black/75 text-[9px] font-mono text-[#D3AE36] font-bold">
+                        {asset.ext || asset.kind.toUpperCase()}
+                      </span>
+                    </div>
+
+                    <div className="p-3 space-y-2">
+                      <p className="text-[11px] font-mono text-[#F8F9FA] truncate" title={asset.filename}>
+                        {asset.filename}
+                      </p>
+                      <div className="flex items-center justify-between gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            navigator.clipboard?.writeText(asset.url);
+                            setCopiedUrl(asset.url);
+                            setTimeout(() => setCopiedUrl(null), 1600);
+                          }}
+                          className="flex-1 inline-flex items-center justify-center gap-1 px-2 py-1 rounded-lg bg-[#232936] hover:bg-[#D3AE36] hover:text-[#12151C] text-[10px] font-mono font-bold text-[#9CA3AF] transition-colors cursor-pointer"
+                        >
+                          {copiedUrl === asset.url ? <Check size={11} /> : <Copy size={11} />}
+                          <span>{copiedUrl === asset.url ? 'Copied' : 'Copy URL'}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            if (!window.confirm(`Delete "${asset.filename}" from server uploads?`)) return;
+                            try {
+                              await api.delete(`/page-contents/media/${encodeURIComponent(asset.filename)}`);
+                              await loadAssets();
+                            } catch (err) {
+                              alert(err.response?.data?.message || 'Failed to delete file.');
+                            }
+                          }}
+                          title={`Delete ${asset.filename}`}
+                          className="p-1.5 rounded-lg bg-red-950/40 text-red-400 hover:bg-red-600 hover:text-white transition-colors cursor-pointer"
+                        >
+                          <Trash2 size={12} />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+            </div>
+          )}
         </div>
 
       </main>

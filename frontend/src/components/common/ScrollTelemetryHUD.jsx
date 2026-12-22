@@ -17,7 +17,7 @@ export const ScrollTelemetryHUD = () => {
   const [activeIdx, setActiveIdx] = useState(0);
   const [showBackTop, setShowBackTop] = useState(false);
 
-  // Discover visible <section> landmarks cleanly whenever the route changes
+  // Discover visible <section> landmarks dynamically via MutationObserver as route & async data render
   useEffect(() => {
     const discoverSections = () => {
       const mainEl = document.querySelector('main');
@@ -37,11 +37,30 @@ export const ScrollTelemetryHUD = () => {
         };
       });
       setSections(found);
-      setActiveIdx(0);
     };
 
-    const timer = setTimeout(discoverSections, 180);
-    return () => clearTimeout(timer);
+    let debounceTimer = null;
+    const scheduleDiscover = () => {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(discoverSections, 120);
+    };
+
+    setActiveIdx(0);
+    const initialTimer = setTimeout(discoverSections, 120);
+    const mainEl = document.querySelector('main');
+    const observer = mainEl
+      ? new MutationObserver(scheduleDiscover)
+      : null;
+
+    if (mainEl && observer) {
+      observer.observe(mainEl, { childList: true, subtree: true });
+    }
+
+    return () => {
+      clearTimeout(initialTimer);
+      clearTimeout(debounceTimer);
+      observer?.disconnect();
+    };
   }, [pathname]);
 
   // Update live elevation percentage and active section waypoint on scroll

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
 import {
   Layers,
@@ -21,7 +21,13 @@ import {
   Download,
   FileUp,
   Code2,
-  X
+  X,
+  FolderOpen,
+  Monitor,
+  Tablet,
+  Smartphone,
+  RefreshCw,
+  Eye
 } from 'lucide-react';
 import { AdminSidebar } from '../../components/layout/AdminSidebar';
 import { PAGE_CMS_CONFIG, resolveSectionMedia } from '../../utils/pageContentSchema';
@@ -35,8 +41,25 @@ const BUILTIN_IMAGE_PRESETS = [
   { value: 'asset:lemma-four', label: 'Site Photo 4' }
 ];
 
-const ImageFieldControl = ({ value, onChange, alt, isUploading, onFileSelect, compact = false }) => {
+const formatBytesShort = (bytes) => {
+  if (!bytes || bytes < 1024) return `${bytes || 0} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+};
+
+const ImageFieldControl = ({
+  value,
+  onChange,
+  alt,
+  isUploading,
+  onFileSelect,
+  uploadedMedia = [],
+  onDeleteMedia,
+  compact = false
+}) => {
+  const [libraryOpen, setLibraryOpen] = useState(false);
   const resolvedSrc = value ? resolveSectionMedia(value, '') : '';
+  const imageAssets = uploadedMedia.filter((m) => m.kind === 'image');
 
   return (
     <div
@@ -108,7 +131,7 @@ const ImageFieldControl = ({ value, onChange, alt, isUploading, onFileSelect, co
               key={preset.value}
               type="button"
               onClick={() => onChange(preset.value)}
-              className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-lg border text-[10px] font-mono font-bold transition-colors ${
+              className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-lg border text-[10px] font-mono font-bold transition-colors cursor-pointer ${
                 isSelected
                   ? 'bg-[#D3AE36]/20 border-[#D3AE36] text-[#D3AE36]'
                   : 'bg-[#181C26] border-[#2D3137] text-[#9CA3AF] hover:border-[#D3AE36]/50 hover:text-[#F8F9FA]'
@@ -123,16 +146,83 @@ const ImageFieldControl = ({ value, onChange, alt, isUploading, onFileSelect, co
             </button>
           );
         })}
+
+        <button
+          type="button"
+          onClick={() => setLibraryOpen((o) => !o)}
+          className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-lg border text-[10px] font-mono font-bold transition-colors cursor-pointer ${
+            libraryOpen
+              ? 'bg-[#D3AE36]/20 border-[#D3AE36] text-[#D3AE36]'
+              : 'bg-[#181C26] border-[#2D3137] text-[#9CA3AF] hover:border-[#D3AE36]/50 hover:text-[#F8F9FA]'
+          }`}
+        >
+          <FolderOpen size={11} />
+          <span>Library ({imageAssets.length})</span>
+        </button>
+
         {value && (
           <button
             type="button"
             onClick={() => onChange('')}
-            className="ml-auto px-2 py-1 rounded-lg bg-[#181C26] border border-[#2D3137] hover:border-red-500/40 text-[10px] font-mono text-[#9CA3AF] hover:text-red-400 transition-colors"
+            className="ml-auto px-2 py-1 rounded-lg bg-[#181C26] border border-[#2D3137] hover:border-red-500/40 text-[10px] font-mono text-[#9CA3AF] hover:text-red-400 transition-colors cursor-pointer"
           >
             Clear
           </button>
         )}
       </div>
+
+      {libraryOpen && (
+        <div className="pt-2.5 border-t border-[#26282D] space-y-2">
+          {imageAssets.length === 0 ? (
+            <p className="text-[11px] font-mono text-[#6C757D]">
+              No uploaded images in server library yet. Upload an image above to reuse it across any section.
+            </p>
+          ) : (
+            <div className="grid grid-cols-3 sm:grid-cols-5 gap-2 max-h-44 overflow-y-auto pr-1">
+              {imageAssets.map((asset) => {
+                const isSelected = value === asset.url;
+                return (
+                  <div
+                    key={asset.filename}
+                    className={`group relative rounded-lg border overflow-hidden bg-[#181C26] ${
+                      isSelected ? 'border-[#D3AE36] ring-1 ring-[#D3AE36]' : 'border-[#2D3137] hover:border-[#D3AE36]/60'
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onChange(asset.url);
+                        setLibraryOpen(false);
+                      }}
+                      className="w-full block text-left cursor-pointer"
+                      title={asset.filename}
+                    >
+                      <img
+                        src={resolveSectionMedia(asset.url, '')}
+                        alt={asset.filename}
+                        className="w-full h-14 object-cover"
+                      />
+                      <span className="block px-1.5 py-0.5 text-[9px] font-mono text-[#9CA3AF] truncate">
+                        {formatBytesShort(asset.sizeBytes)}
+                      </span>
+                    </button>
+                    {onDeleteMedia && (
+                      <button
+                        type="button"
+                        onClick={() => onDeleteMedia(asset.filename, asset.url)}
+                        title={`Delete ${asset.filename}`}
+                        className="opacity-0 group-hover:opacity-100 absolute top-1 right-1 p-1 rounded bg-black/75 text-red-400 hover:bg-red-600 hover:text-white transition-all cursor-pointer"
+                      >
+                        <Trash2 size={10} />
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 };
@@ -152,6 +242,25 @@ export const ManagePageContents = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [showJsonInspector, setShowJsonInspector] = useState(false);
   const [importingJson, setImportingJson] = useState(false);
+  const [uploadedMedia, setUploadedMedia] = useState([]);
+  const [showLivePreview, setShowLivePreview] = useState(false);
+  const [previewViewport, setPreviewViewport] = useState('desktop');
+  const [previewVersion, setPreviewVersion] = useState(1);
+
+  const loadUploadedMedia = useCallback(async () => {
+    try {
+      const res = await api.get('/page-contents/media');
+      if (res.data?.success && Array.isArray(res.data.files)) {
+        setUploadedMedia(res.data.files);
+      }
+    } catch {
+      // Optional media gallery silently ignores offline state
+    }
+  }, []);
+
+  useEffect(() => {
+    loadUploadedMedia();
+  }, [loadUploadedMedia]);
 
   const activeSection =
     activePage.sections.find((s) => s.sectionKey === activeSectionKey) || activePage.sections[0];
@@ -287,6 +396,7 @@ export const ManagePageContents = () => {
       });
       if (res.data?.imageUrl) {
         onSuccess(res.data.imageUrl);
+        loadUploadedMedia();
         setStatusBanner({ type: 'success', text: 'Image uploaded. Click Save Section Changes to publish it.' });
       }
     } catch (err) {
@@ -299,8 +409,23 @@ export const ManagePageContents = () => {
     }
   };
 
-  const handleSaveSection = async (e) => {
-    e.preventDefault();
+  const handleDeleteUploadedMedia = async (filename) => {
+    if (!window.confirm(`Delete "${filename}" from server uploads folder? Any section using it will fall back cleanly.`)) {
+      return;
+    }
+    try {
+      await api.delete(`/page-contents/media/${encodeURIComponent(filename)}`);
+      await loadUploadedMedia();
+      setStatusBanner({ type: 'success', text: `Deleted "${filename}" from server media library.` });
+    } catch (err) {
+      setStatusBanner({
+        type: 'error',
+        text: err.response?.data?.message || 'Failed to delete media file.'
+      });
+    }
+  };
+
+  const saveCurrentSection = useCallback(async () => {
     setSaving(true);
     setStatusBanner(null);
     try {
@@ -311,6 +436,7 @@ export const ManagePageContents = () => {
       if (res.data?.success) {
         setSectionOverride(activePage.pageKey, activeSection.sectionKey, res.data.data);
         await refreshPageContents();
+        setPreviewVersion((v) => v + 1);
         setStatusBanner({
           type: 'success',
           text: `"${activeSection.title}" updated successfully and synced live on ${activePage.title}!`
@@ -324,7 +450,26 @@ export const ManagePageContents = () => {
     } finally {
       setSaving(false);
     }
+  }, [activePage.pageKey, activePage.title, activeSection.sectionKey, activeSection.title, formState, refreshPageContents, setSectionOverride]);
+
+  const handleSaveSection = async (e) => {
+    e.preventDefault();
+    await saveCurrentSection();
   };
+
+  // Support Ctrl+S / Cmd+S quick save & Escape to close inspector
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        if (!saving) saveCurrentSection();
+      } else if (e.key === 'Escape' && showJsonInspector) {
+        setShowJsonInspector(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [saveCurrentSection, saving, showJsonInspector]);
 
   const handleResetSection = async () => {
     if (!window.confirm(`Reset "${activeSection.title}" back to its default ASTU copy?`)) return;
@@ -335,6 +480,7 @@ export const ManagePageContents = () => {
       clearSectionOverride(activePage.pageKey, activeSection.sectionKey);
       setFormState(JSON.parse(JSON.stringify(activeSection.defaults)));
       await refreshPageContents();
+      setPreviewVersion((v) => v + 1);
       setStatusBanner({
         type: 'success',
         text: `"${activeSection.title}" restored to factory ASTU defaults.`
@@ -374,6 +520,7 @@ export const ManagePageContents = () => {
       );
       setFormState(JSON.parse(JSON.stringify(activeSection.defaults)));
       await refreshPageContents();
+      setPreviewVersion((v) => v + 1);
       setStatusBanner({
         type: 'success',
         text: `Restored all ${customizedSections.length} sections of "${activePage.title}" to defaults.`
@@ -444,6 +591,7 @@ export const ManagePageContents = () => {
       }
 
       await refreshPageContents();
+      setPreviewVersion((v) => v + 1);
       setStatusBanner({
         type: 'success',
         text: `Imported and published ${importedCount} section overrides from JSON backup.`
@@ -480,6 +628,19 @@ export const ManagePageContents = () => {
           </div>
 
           <div className="flex flex-wrap gap-2.5">
+            <button
+              type="button"
+              onClick={() => setShowLivePreview((v) => !v)}
+              className={`rounded-full border px-4 py-2.5 text-xs font-mono font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all cursor-pointer ${
+                showLivePreview
+                  ? 'bg-[#D3AE36] border-[#D3AE36] text-[#12151C] shadow-[0_0_16px_rgba(211,174,54,0.28)]'
+                  : 'bg-[#232936] border-[#333] hover:border-[#D3AE36] text-[#F8F9FA] hover:text-[#D3AE36]'
+              }`}
+            >
+              <Eye size={13} />
+              <span>{showLivePreview ? 'Close Split Preview' : 'Split Live Preview'}</span>
+            </button>
+
             <button
               type="button"
               onClick={handleExportBackup}
@@ -611,10 +772,10 @@ export const ManagePageContents = () => {
           </p>
         </div>
 
-        {/* Main 12-Col Workspace: Sections List Under Active Page (Left) + Section Form Editor (Right) */}
+        {/* Main 12-Col Workspace: Sections List (Left) + Form Editor (Center) + Optional Split Live Preview (Right) */}
         <div className="grid lg:grid-cols-12 gap-6 items-start">
           {/* Left Column: Sections Under Selected Page */}
-          <div className="lg:col-span-4 space-y-3">
+          <div className={`${showLivePreview ? 'lg:col-span-4 xl:col-span-3' : 'lg:col-span-4'} space-y-3`}>
             <div className="flex items-center justify-between gap-2">
               <span className="block text-[10px] font-mono uppercase tracking-widest text-[#9CA3AF] font-bold">
                 Step 2 · Sections Under {activePage.title}
@@ -689,7 +850,7 @@ export const ManagePageContents = () => {
           </div>
 
           {/* Right Column: Live Field Editor for Selected Section */}
-          <div className="lg:col-span-8 rounded-2xl bg-[#232936] border border-[#333] p-6 sm:p-8 shadow-xl">
+          <div className={`${showLivePreview ? 'lg:col-span-8 xl:col-span-5' : 'lg:col-span-8'} rounded-2xl bg-[#232936] border border-[#333] p-6 sm:p-8 shadow-xl`}>
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-5 mb-6 border-b border-[#2D3137]">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
@@ -888,6 +1049,8 @@ export const ManagePageContents = () => {
                                                 handleArrayItemChange(field.name, idx, sub.name, url)
                                               );
                                             }}
+                                            uploadedMedia={uploadedMedia}
+                                            onDeleteMedia={handleDeleteUploadedMedia}
                                             compact
                                           />
                                         ) : (
@@ -929,6 +1092,8 @@ export const ManagePageContents = () => {
                           setUploadingField(field.name);
                           handleImageUpload(f, (url) => handleFieldChange(field.name, url));
                         }}
+                        uploadedMedia={uploadedMedia}
+                        onDeleteMedia={handleDeleteUploadedMedia}
                       />
                     </div>
                   );
@@ -967,7 +1132,7 @@ export const ManagePageContents = () => {
 
               <div className="pt-4 border-t border-[#2D3137] flex flex-wrap items-center justify-between gap-4">
                 <span className="text-[11px] font-mono text-[#9CA3AF]">
-                  Changes save immediately to SQLite via <code className="text-[#D3AE36]">/api/page-contents/{activePage.pageKey}/{activeSection.sectionKey}</code>
+                  Saves to SQLite (<code className="text-[#D3AE36]">Ctrl+S</code>) → <code className="text-[#D3AE36]">/api/page-contents/{activePage.pageKey}/{activeSection.sectionKey}</code>
                 </span>
                 <button
                   type="submit"
@@ -980,6 +1145,70 @@ export const ManagePageContents = () => {
               </div>
             </form>
           </div>
+
+          {/* Interactive Split-Screen Route Preview */}
+          {showLivePreview && (
+            <div className="lg:col-span-12 xl:col-span-4 rounded-2xl bg-[#232936] border border-[#D3AE36]/40 p-4 shadow-xl sticky top-6">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-[#2D3137]">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+                  <span className="text-[11px] font-mono font-bold uppercase text-[#D3AE36] truncate">
+                    Live Preview · {activePage.route}
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-1">
+                  {[
+                    { id: 'desktop', Icon: Monitor, title: 'Desktop Width' },
+                    { id: 'tablet', Icon: Tablet, title: 'Tablet Width (768px)' },
+                    { id: 'mobile', Icon: Smartphone, title: 'Mobile Width (390px)' }
+                  ].map(({ id, Icon, title }) => (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => setPreviewViewport(id)}
+                      title={title}
+                      className={`p-1.5 rounded-lg border transition-colors cursor-pointer ${
+                        previewViewport === id
+                          ? 'bg-[#D3AE36] border-[#D3AE36] text-[#12151C]'
+                          : 'bg-[#12151C] border-[#333] text-[#9CA3AF] hover:text-[#F8F9FA]'
+                      }`}
+                    >
+                      <Icon size={12} />
+                    </button>
+                  ))}
+
+                  <button
+                    type="button"
+                    onClick={() => setPreviewVersion((v) => v + 1)}
+                    title="Reload Preview Frame"
+                    className="p-1.5 rounded-lg bg-[#12151C] border border-[#333] text-[#9CA3AF] hover:text-[#D3AE36] transition-colors cursor-pointer"
+                  >
+                    <RefreshCw size={12} />
+                  </button>
+                </div>
+              </div>
+
+              <div className="rounded-xl bg-[#12151C] border border-[#2D3137] p-2 overflow-x-auto">
+                <iframe
+                  key={`${activePage.route}-${previewVersion}`}
+                  src={activePage.route}
+                  title={`Live Preview of ${activePage.title}`}
+                  className={`mx-auto rounded-lg bg-white h-[640px] border-0 transition-all duration-300 ${
+                    previewViewport === 'mobile'
+                      ? 'w-[390px]'
+                      : previewViewport === 'tablet'
+                      ? 'w-[768px]'
+                      : 'w-full'
+                  }`}
+                />
+              </div>
+
+              <p className="mt-2.5 text-[10px] font-mono text-[#9CA3AF]">
+                Auto-refreshes each time you save or reset a section so you can verify live changes without leaving the studio.
+              </p>
+            </div>
+          )}
         </div>
       </main>
     </div>
