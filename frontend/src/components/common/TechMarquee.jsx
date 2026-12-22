@@ -1,10 +1,14 @@
 import React, { useRef, useState } from 'react';
 import { motion, useScroll, useVelocity, useSpring, useTransform, useAnimationFrame, useMotionValue } from 'framer-motion';
+import { usePageContent } from '../../context/PageContentContext';
 
 export const TechMarquee = ({ className = '' }) => {
   const trackRef = useRef(null);
   const [isPaused, setIsPaused] = useState(false);
   const baseX = useMotionValue(0);
+  const { section } = usePageContent('global');
+  const marqueeCms = section('marquee');
+  const marqueeItems = Array.isArray(marqueeCms.items) ? marqueeCms.items : [];
 
   const { scrollY } = useScroll();
   const scrollVelocity = useVelocity(scrollY);
@@ -25,22 +29,6 @@ export const TechMarquee = ({ className = '' }) => {
     if (next > 0) next -= halfWidth;
     baseX.set(next);
   });
-  const marqueeItems = [
-    { category: 'ASTU CORE', title: 'ASTU SoCEA Brotherhood · Class of 2026' },
-    { category: 'FEA / ETABS', title: 'ETABS 3D Seismic Dynamic Analysis' },
-    { category: 'EBCS CODE', title: 'EBCS EN 1992 Reinforced Concrete Design' },
-    { category: 'SEISMIC', title: 'EBCS EN 1998 Ductility Class High (DCH)' },
-    { category: 'CIVIL 3D', title: 'AutoCAD Civil 3D Road Corridors & Profiles' },
-    { category: 'ERA 2024', title: 'ERA Geometric & Pavement Design Manuals' },
-    { category: 'SITE QC', title: 'OCC Practical Site Supervision & Inspection' },
-    { category: 'SURVEYING', title: 'Digital Total Station Coordinate Topography' },
-    { category: 'MATERIALS', title: 'Concrete Slump & 28-Day Cube Crushing QC' },
-    { category: 'REBAR', title: 'Bar Bending Schedules (BBS) & Detailing' },
-    { category: 'GEOTECH', title: 'Field Density Sand Cone Testing (FDT)' },
-    { category: 'SOIL MECH', title: 'Expansive Black Cotton Soil Chemical Stabilization' },
-    { category: 'BRIDGES', title: 'SAP2000 Prestressed Girder Modeling' },
-    { category: 'DEFENSE', title: 'ASTU Capstone Defense · EBCS Verified' }
-  ];
 
   return (
     <section 
@@ -60,7 +48,7 @@ export const TechMarquee = ({ className = '' }) => {
             <span className="relative inline-flex rounded-full h-2 w-2 bg-[#D3AE36]"></span>
           </span>
           <span className="text-[10px] font-mono uppercase tracking-[0.2em] font-extrabold text-[#D3AE36] whitespace-nowrap">
-            ASTU CAD / FEA
+            {marqueeCms.stampLabel}
           </span>
         </div>
 

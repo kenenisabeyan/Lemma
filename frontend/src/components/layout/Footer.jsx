@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import lemmaImg from '../../assets/lemma.JPG';
 import { ScrollReveal } from '../common/ScrollMotion';
+import { usePageContent } from '../../context/PageContentContext';
 
 const formatAdamaTime = () => {
   try {
@@ -30,6 +31,8 @@ const formatAdamaTime = () => {
 export const Footer = () => {
   const [copied, setCopied] = useState(false);
   const [adamaTime, setAdamaTime] = useState(formatAdamaTime);
+  const { section } = usePageContent('global');
+  const footerCms = section('footer');
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -39,7 +42,7 @@ export const Footer = () => {
   }, []);
 
   const handleCopyEmail = () => {
-    navigator.clipboard.writeText('lemmayezedlij21@gmail.com');
+    navigator.clipboard.writeText(footerCms.copyEmail || 'lemmayezedlij21@gmail.com');
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -95,14 +98,14 @@ export const Footer = () => {
             <div className="space-y-1">
               <div className="flex items-center gap-2.5">
                 <h3 className="font-extrabold text-xl sm:text-2xl text-[#F8F9FA] tracking-tight">
-                  Lemma Amensisa
+                  {footerCms.name}
                 </h3>
                 <span className="text-[10px] font-mono font-bold text-[#D3AE36] bg-[#D3AE36]/15 px-2.5 py-0.5 rounded-full uppercase">
-                  Class of 2026
+                  {footerCms.cohortTag}
                 </span>
               </div>
               <p className="text-xs sm:text-sm text-[#F8F9FA]/75 max-w-md leading-relaxed">
-                Civil Engineering Student at ASTU SoCEA · Open for graduate engineering roles, B.Sc. capstone collaborations, and structural consultations.
+                {footerCms.bio}
               </p>
             </div>
           </div>
@@ -123,7 +126,7 @@ export const Footer = () => {
               className="flex-1 sm:flex-initial rounded-full bg-[#D3AE36] hover:bg-[#C29F2F] active:scale-95 text-[#12151C] px-6 py-3 font-mono font-bold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2 shadow-[0_4px_15px_rgba(211,174,54,0.3)] cursor-pointer"
             >
               <Mail size={14} />
-              <span>Say Hello</span>
+              <span>{footerCms.ctaLabel}</span>
             </Link>
 
             <button
@@ -171,7 +174,7 @@ export const Footer = () => {
           {/* Personal Social & Communication Channels */}
           <div className="flex items-center gap-3">
             <a
-              href="https://linkedin.com"
+              href={footerCms.linkedinUrl || 'https://linkedin.com'}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="LinkedIn"
@@ -180,7 +183,7 @@ export const Footer = () => {
               <Linkedin size={15} />
             </a>
             <a
-              href="https://t.me/lemmaamensisa"
+              href={footerCms.telegramUrl || 'https://t.me/lemmaamensisa'}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Telegram"
@@ -189,7 +192,7 @@ export const Footer = () => {
               <Send size={14} className="-translate-x-0.5" />
             </a>
             <a
-              href="tel:+251934830919"
+              href={`tel:${footerCms.phoneHref || '+251934830919'}`}
               aria-label="Phone"
               className="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center text-[#F8F9FA]/80 hover:bg-[#D3AE36] hover:text-[#12151C] transition-all"
             >
@@ -199,7 +202,7 @@ export const Footer = () => {
             <div className="flex items-center gap-3 text-xs text-[#F8F9FA]/70 font-mono">
               <span className="flex items-center gap-1.5">
                 <MapPin size={13} className="text-[#D3AE36]" />
-                <span>Adama, Ethiopia</span>
+                <span>{footerCms.location}</span>
               </span>
               {adamaTime && (
                 <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/5 text-[10px] text-[#D3AE36]">
@@ -218,12 +221,12 @@ export const Footer = () => {
         <ScrollReveal variant="fade" delay={0.14}>
         <div className="pt-6 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-[#F8F9FA]/60 font-mono">
           <p className="text-center sm:text-left">
-            Designed &amp; Engineered by <strong className="text-[#F8F9FA] font-bold">Lemma Amensisa</strong> · &copy; {new Date().getFullYear()}
+            Designed &amp; Engineered by <strong className="text-[#F8F9FA] font-bold">{footerCms.name}</strong> · &copy; {new Date().getFullYear()}
           </p>
 
           <div className="flex items-center gap-4">
             <span className="text-[11px] text-[#D3AE36]">
-              ✦ ASTU SoCEA Civil Engineering
+              {footerCms.bottomTag}
             </span>
             <button
               onClick={scrollToTop}

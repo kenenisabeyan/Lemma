@@ -25,6 +25,7 @@ import {
 import { useFetch } from '../../hooks/useFetch';
 import { resolveMediaUrl } from '../../services/api';
 import { usePageContent } from '../../context/PageContentContext';
+import { formatDate } from '../../utils/formatDates';
 import { TechMarquee } from '../../components/common/TechMarquee';
 import { Hero3DCanvas } from '../../components/engineering/Hero3DCanvas';
 import { LoadPathSimulator } from '../../components/engineering/LoadPathSimulator';
@@ -54,6 +55,7 @@ export const Home = () => {
   const disciplinesCms = section('disciplines');
   const brotherhoodBarCms = section('brotherhoodBar');
   const featuredCms = section('featuredProjects');
+  const newsCms = section('latestNews');
   const ctaCms = section('ctaBanner');
 
   const brotherhoodMembers = [
@@ -172,6 +174,39 @@ export const Home = () => {
   });
   const { data: liveProjectsData } = useFetch('/projects');
   const { data: liveTestimonialsData } = useFetch('/testimonials');
+  const { data: liveInsightsData } = useFetch('/insights');
+
+  const latestDispatches = (liveInsightsData?.insights?.length
+    ? liveInsightsData.insights.slice(0, 3)
+    : [
+        {
+          id: 'n1',
+          slug: 'ebcs-en-1998-seismic-design-rift-valley',
+          category: 'Seismic & Structural',
+          title: 'EBCS EN 1998 Seismic Design Provisions for Multi-Story RC Frames in Great Rift Valley',
+          excerpt: 'Evaluating dynamic response spectrum calculations, inter-story drift limits, and ductility detailing in Zone 4.',
+          readTime: '7 min read',
+          publishedAt: '2026-10-12'
+        },
+        {
+          id: 'n2',
+          slug: 'expansive-black-cotton-soil-stabilization-adama',
+          category: 'Geotechnical Engineering',
+          title: 'Expansive Black Cotton Soil Stabilization with Hydrated Lime in Adama Subgrades',
+          excerpt: 'Laboratory CBR and free-swell mitigation benchmarks from ASTU SoCEA geotechnical testing trials.',
+          readTime: '6 min read',
+          publishedAt: '2026-09-28'
+        },
+        {
+          id: 'n3',
+          slug: 'autocad-civil-3d-highway-alignment-era',
+          category: 'Highway & Transportation',
+          title: 'AutoCAD Civil 3D Highway Route Alignment & Mass-Haul Optimization per ERA Manuals',
+          excerpt: 'Balancing cut and fill earthwork volumes while enforcing stopping sight distance and curve safety.',
+          readTime: '8 min read',
+          publishedAt: '2026-08-15'
+        }
+      ]);
 
   const settings = settingsData?.settings || settingsData || {};
 
@@ -789,11 +824,78 @@ export const Home = () => {
       </section>
 
       {/* ========================================================================= */}
-      {/* 5. ENDORSEMENTS & DIRECT COLLABORATION (INTEGRATED CLOSING SECTION)        */}
+      {/* 5. LATEST NEWS, BLOGS & ENDORSEMENTS + DIRECT COLLABORATION               */}
       {/* ========================================================================= */}
       <section className="py-20 md:py-24 relative transition-colors bg-[#F8F9FA] dark:bg-[#12151C]" id="endorsements">
         <span id="testimonials" className="scroll-mt-24" />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
+
+          {/* Latest Engineering News, Blogs & Research Feed */}
+          <div className="space-y-8">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+              <div>
+                <ScrollReveal variant="fade">
+                  <div className="inline-flex items-center gap-2 px-3 py-1 text-xs font-mono text-[#D3AE36] mb-3 font-semibold">
+                    <span className="w-2 h-2 rounded-full bg-[#D3AE36] animate-pulse" />
+                    {newsCms.eyebrow}
+                  </div>
+                </ScrollReveal>
+                <ScrollTextMask showRule ruleAlign="left">
+                  <h2 className="text-3xl md:text-4xl font-extrabold text-[#1E2025] tracking-tight dark:text-[#F8F9FA]">
+                    {newsCms.titlePrefix} <span className="text-[#D3AE36]">{newsCms.titleAccent}</span>
+                  </h2>
+                </ScrollTextMask>
+                <ScrollReveal variant="rise" delay={0.1}>
+                  <p className="text-[#1E2025]/80 dark:text-[#F8F9FA]/80 text-xs sm:text-sm mt-3 max-w-2xl leading-relaxed">
+                    {newsCms.subtitle}
+                  </p>
+                </ScrollReveal>
+              </div>
+
+              <ScrollReveal variant="slideRight" delay={0.12}>
+                <Link
+                  to="/insights"
+                  className="rounded-full bg-black/[0.04] dark:bg-white/[0.06] px-5 py-2.5 text-xs font-mono font-bold uppercase tracking-wider text-[#1E2025] dark:text-[#F8F9FA] hover:text-[#D3AE36] transition-all flex items-center gap-2 shrink-0 self-start md:self-auto"
+                >
+                  <span>{newsCms.viewAllLabel}</span>
+                  <ArrowUpRight size={14} className="text-[#D3AE36]" />
+                </Link>
+              </ScrollReveal>
+            </div>
+
+            <div className="grid md:grid-cols-3 gap-6">
+              {latestDispatches.map((post, idx) => (
+                <ScrollSpotlightCard
+                  key={post.id || idx}
+                  delay={idx * 0.08}
+                  className="rounded-3xl bg-black/[0.03] dark:bg-white/[0.04] p-6 transition-all flex flex-col justify-between group"
+                >
+                  <Link to={`/insights/${post.slug}`} className="flex flex-col justify-between h-full">
+                    <div>
+                      <div className="flex items-center justify-between gap-2 text-[10px] font-mono mb-3">
+                        <span className="px-2.5 py-0.5 rounded-full bg-[#D3AE36]/15 text-[#D3AE36] font-bold uppercase">
+                          {post.category}
+                        </span>
+                        <span className="text-[#1E2025]/60 dark:text-[#F8F9FA]/60">
+                          {formatDate(post.publishedAt)}
+                        </span>
+                      </div>
+                      <h3 className="font-extrabold text-base text-[#1E2025] dark:text-[#F8F9FA] group-hover:text-[#D3AE36] transition-colors leading-snug mb-2">
+                        {post.title}
+                      </h3>
+                      <p className="text-xs text-[#1E2025]/75 dark:text-[#F8F9FA]/75 leading-relaxed line-clamp-2">
+                        {post.excerpt}
+                      </p>
+                    </div>
+                    <div className="mt-4 pt-3 flex items-center justify-between text-[11px] font-mono">
+                      <span className="text-[#1E2025]/60 dark:text-[#F8F9FA]/60">{post.readTime || '5 min read'}</span>
+                      <span className="text-[#D3AE36] font-bold">Read Post ↗</span>
+                    </div>
+                  </Link>
+                </ScrollSpotlightCard>
+              ))}
+            </div>
+          </div>
           
           {/* Faculty Endorsement Cards */}
           <div className="grid md:grid-cols-2 gap-8">

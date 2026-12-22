@@ -23,6 +23,103 @@ export const resolveSectionMedia = (value, fallback) => {
 
 export const PAGE_CMS_CONFIG = [
   {
+    pageKey: 'global',
+    num: '00',
+    title: 'Header, Marquee & Footer',
+    route: '/',
+    summary: 'Site-wide navigation bar brand, availability drawer status, scrolling CAD/FEA marquee ticker & dark footer signature.',
+    sections: [
+      {
+        sectionKey: 'headerNav',
+        title: 'Top Header & Drawer Navigation',
+        description: 'Top-left brand name/subtitle, slide-over drawer status badge, and drawer CTA button.',
+        fields: [
+          { name: 'brandName', label: 'Navbar Brand Name', type: 'text' },
+          { name: 'brandSubtitle', label: 'Navbar Gold Subtitle', type: 'text' },
+          { name: 'statusBadge', label: 'Drawer Availability Pill', type: 'text' },
+          { name: 'drawerCtaLabel', label: 'Drawer Primary Button', type: 'text' },
+          { name: 'campusTag', label: 'Drawer Footer Left Tag', type: 'text' },
+          { name: 'timezoneTag', label: 'Drawer Footer Right Tag', type: 'text' }
+        ],
+        defaults: {
+          brandName: 'Lemma',
+          brandSubtitle: 'CIVIL ENG | ASTU',
+          statusBadge: 'Available for 2026 Graduate Roles, Research & Projects',
+          drawerCtaLabel: 'Connect with Us',
+          campusTag: 'ASTU Campus, Adama',
+          timezoneTag: 'EAT / UTC+3'
+        }
+      },
+      {
+        sectionKey: 'marquee',
+        title: 'Scrolling Software & Standards Marquee',
+        description: 'Live badge & looping engineering items shown across the scrolling ribbon on every page.',
+        fields: [
+          { name: 'stampLabel', label: 'Left Telemetry Stamp', type: 'text' },
+          {
+            name: 'items',
+            label: 'Marquee Ribbon Items',
+            type: 'array',
+            itemLabel: 'Ticker Item',
+            newItem: { category: 'STANDARD', title: 'New Engineering Software or Code' },
+            subfields: [
+              { name: 'category', label: 'Category Pill', type: 'text' },
+              { name: 'title', label: 'Ticker Title', type: 'text' }
+            ]
+          }
+        ],
+        defaults: {
+          stampLabel: 'ASTU CAD / FEA',
+          items: [
+            { category: 'ASTU CORE', title: 'ASTU SoCEA Brotherhood · Class of 2026' },
+            { category: 'FEA / ETABS', title: 'ETABS 3D Seismic Dynamic Analysis' },
+            { category: 'EBCS CODE', title: 'EBCS EN 1992 Reinforced Concrete Design' },
+            { category: 'SEISMIC', title: 'EBCS EN 1998 Ductility Class High (DCH)' },
+            { category: 'CIVIL 3D', title: 'AutoCAD Civil 3D Road Corridors & Profiles' },
+            { category: 'ERA 2024', title: 'ERA Geometric & Pavement Design Manuals' },
+            { category: 'SITE QC', title: 'OCC Practical Site Supervision & Inspection' },
+            { category: 'SURVEYING', title: 'Digital Total Station Coordinate Topography' },
+            { category: 'MATERIALS', title: 'Concrete Slump & 28-Day Cube Crushing QC' },
+            { category: 'REBAR', title: 'Bar Bending Schedules (BBS) & Detailing' },
+            { category: 'GEOTECH', title: 'Field Density Sand Cone Testing (FDT)' },
+            { category: 'SOIL MECH', title: 'Expansive Black Cotton Soil Chemical Stabilization' },
+            { category: 'BRIDGES', title: 'SAP2000 Prestressed Girder Modeling' },
+            { category: 'DEFENSE', title: 'ASTU Capstone Defense · EBCS Verified' }
+          ]
+        }
+      },
+      {
+        sectionKey: 'footer',
+        title: 'Site Footer, Contact & Socials',
+        description: 'Footer introduction, quick contact buttons, location label & copyright attribution.',
+        fields: [
+          { name: 'name', label: 'Footer Display Name', type: 'text' },
+          { name: 'cohortTag', label: 'Gold Cohort Tag', type: 'text' },
+          { name: 'bio', label: 'Footer Bio Statement', type: 'textarea' },
+          { name: 'ctaLabel', label: 'Primary Button Label', type: 'text' },
+          { name: 'copyEmail', label: 'Email Copied by Button', type: 'text' },
+          { name: 'location', label: 'City / Country Label', type: 'text' },
+          { name: 'linkedinUrl', label: 'LinkedIn URL', type: 'text' },
+          { name: 'telegramUrl', label: 'Telegram URL', type: 'text' },
+          { name: 'phoneHref', label: 'Telephone Number (+251...)', type: 'text' },
+          { name: 'bottomTag', label: 'Bottom Right Gold Stamp', type: 'text' }
+        ],
+        defaults: {
+          name: 'Lemma Amensisa',
+          cohortTag: 'Class of 2026',
+          bio: 'Civil Engineering Student at ASTU SoCEA · Open for graduate engineering roles, B.Sc. capstone collaborations, and structural consultations.',
+          ctaLabel: 'Say Hello',
+          copyEmail: 'lemmayezedlij21@gmail.com',
+          location: 'Adama, Ethiopia',
+          linkedinUrl: 'https://linkedin.com',
+          telegramUrl: 'https://t.me/lemmaamensisa',
+          phoneHref: '+251934830919',
+          bottomTag: '✦ ASTU SoCEA Civil Engineering'
+        }
+      }
+    ]
+  },
+  {
     pageKey: 'home',
     num: '01',
     title: 'Home',
@@ -151,6 +248,25 @@ export const PAGE_CMS_CONFIG = [
           titleAccent: 'Projects.',
           subtitle: 'Engineering multi-story RC frames, prestressed bridges, and expansive clay mat footings designed to Ethiopian Building Code Standards (EBCS) & ERA Manuals.',
           viewAllLabel: 'View All 25+ Works'
+        }
+      },
+      {
+        sectionKey: 'latestNews',
+        title: 'News, Blogs & Insights Feed Header',
+        description: 'Heading and CTA above the latest News & Blogs cards on the Home page (fed automatically from News, Blogs & Insights CMS).',
+        fields: [
+          { name: 'eyebrow', label: 'Section Eyebrow', type: 'text' },
+          { name: 'titlePrefix', label: 'Heading Start', type: 'text' },
+          { name: 'titleAccent', label: 'Heading Gold Word', type: 'text' },
+          { name: 'subtitle', label: 'Section Subtitle', type: 'textarea' },
+          { name: 'viewAllLabel', label: 'View All Link Label', type: 'text' }
+        ],
+        defaults: {
+          eyebrow: 'ASTU News, Blogs & Technical Dispatches',
+          titlePrefix: 'Latest Field',
+          titleAccent: 'News & Blogs.',
+          subtitle: 'Recent ASTU capstone defense updates, OCC field supervision blogs, and EBCS technical notes authored by Lemma Amensisa & Brothers.',
+          viewAllLabel: 'All News & Blogs'
         }
       },
       {
@@ -370,6 +486,25 @@ export const PAGE_CMS_CONFIG = [
         }
       },
       {
+        sectionKey: 'latestNews',
+        title: 'News, Blogs & Insights Feed Header',
+        description: 'Heading and CTA above the latest News & Blogs cards on the Home page (fed automatically from News, Blogs & Insights CMS).',
+        fields: [
+          { name: 'eyebrow', label: 'Section Eyebrow', type: 'text' },
+          { name: 'titlePrefix', label: 'Heading Start', type: 'text' },
+          { name: 'titleAccent', label: 'Heading Gold Word', type: 'text' },
+          { name: 'subtitle', label: 'Section Subtitle', type: 'textarea' },
+          { name: 'viewAllLabel', label: 'View All Link Label', type: 'text' }
+        ],
+        defaults: {
+          eyebrow: 'ASTU News, Blogs & Technical Dispatches',
+          titlePrefix: 'Latest Field',
+          titleAccent: 'News & Blogs.',
+          subtitle: 'Recent ASTU capstone defense updates, OCC field supervision blogs, and EBCS technical notes authored by Lemma Amensisa & Brothers.',
+          viewAllLabel: 'All News & Blogs'
+        }
+      },
+      {
         sectionKey: 'ctaBanner',
         title: 'About Recruitment CTA Banner',
         description: 'Closing banner at the bottom of About & Brotherhood.',
@@ -441,6 +576,25 @@ export const PAGE_CMS_CONFIG = [
           titlePrefix: 'Interactive Drawing',
           titleAccent: 'Dossier & FEA Inspector.',
           subtitle: 'Examine capstone project documentation layers: toggle between 3D non-linear stress wireframes, physical architectural finishes, and high-strength rebar / post-tensioning profiles.'
+        }
+      },
+      {
+        sectionKey: 'latestNews',
+        title: 'News, Blogs & Insights Feed Header',
+        description: 'Heading and CTA above the latest News & Blogs cards on the Home page (fed automatically from News, Blogs & Insights CMS).',
+        fields: [
+          { name: 'eyebrow', label: 'Section Eyebrow', type: 'text' },
+          { name: 'titlePrefix', label: 'Heading Start', type: 'text' },
+          { name: 'titleAccent', label: 'Heading Gold Word', type: 'text' },
+          { name: 'subtitle', label: 'Section Subtitle', type: 'textarea' },
+          { name: 'viewAllLabel', label: 'View All Link Label', type: 'text' }
+        ],
+        defaults: {
+          eyebrow: 'ASTU News, Blogs & Technical Dispatches',
+          titlePrefix: 'Latest Field',
+          titleAccent: 'News & Blogs.',
+          subtitle: 'Recent ASTU capstone defense updates, OCC field supervision blogs, and EBCS technical notes authored by Lemma Amensisa & Brothers.',
+          viewAllLabel: 'All News & Blogs'
         }
       },
       {
@@ -527,6 +681,25 @@ export const PAGE_CMS_CONFIG = [
           titlePrefix: 'Four Core',
           titleAccent: 'Engineering Capabilities.',
           subtitle: 'Every deliverable adheres to rigorous structural mechanics and finite element verification, delivering code-compliant design packages for Ethiopian infrastructure.'
+        }
+      },
+      {
+        sectionKey: 'latestNews',
+        title: 'News, Blogs & Insights Feed Header',
+        description: 'Heading and CTA above the latest News & Blogs cards on the Home page (fed automatically from News, Blogs & Insights CMS).',
+        fields: [
+          { name: 'eyebrow', label: 'Section Eyebrow', type: 'text' },
+          { name: 'titlePrefix', label: 'Heading Start', type: 'text' },
+          { name: 'titleAccent', label: 'Heading Gold Word', type: 'text' },
+          { name: 'subtitle', label: 'Section Subtitle', type: 'textarea' },
+          { name: 'viewAllLabel', label: 'View All Link Label', type: 'text' }
+        ],
+        defaults: {
+          eyebrow: 'ASTU News, Blogs & Technical Dispatches',
+          titlePrefix: 'Latest Field',
+          titleAccent: 'News & Blogs.',
+          subtitle: 'Recent ASTU capstone defense updates, OCC field supervision blogs, and EBCS technical notes authored by Lemma Amensisa & Brothers.',
+          viewAllLabel: 'All News & Blogs'
         }
       },
       {
@@ -831,6 +1004,25 @@ export const PAGE_CMS_CONFIG = [
         }
       },
       {
+        sectionKey: 'latestNews',
+        title: 'News, Blogs & Insights Feed Header',
+        description: 'Heading and CTA above the latest News & Blogs cards on the Home page (fed automatically from News, Blogs & Insights CMS).',
+        fields: [
+          { name: 'eyebrow', label: 'Section Eyebrow', type: 'text' },
+          { name: 'titlePrefix', label: 'Heading Start', type: 'text' },
+          { name: 'titleAccent', label: 'Heading Gold Word', type: 'text' },
+          { name: 'subtitle', label: 'Section Subtitle', type: 'textarea' },
+          { name: 'viewAllLabel', label: 'View All Link Label', type: 'text' }
+        ],
+        defaults: {
+          eyebrow: 'ASTU News, Blogs & Technical Dispatches',
+          titlePrefix: 'Latest Field',
+          titleAccent: 'News & Blogs.',
+          subtitle: 'Recent ASTU capstone defense updates, OCC field supervision blogs, and EBCS technical notes authored by Lemma Amensisa & Brothers.',
+          viewAllLabel: 'All News & Blogs'
+        }
+      },
+      {
         sectionKey: 'ctaBanner',
         title: 'Advisory & Research CTA Banner',
         description: 'Closing banner below the News & Blogs grid.',
@@ -929,6 +1121,25 @@ export const PAGE_CMS_CONFIG = [
         }
       },
       {
+        sectionKey: 'latestNews',
+        title: 'News, Blogs & Insights Feed Header',
+        description: 'Heading and CTA above the latest News & Blogs cards on the Home page (fed automatically from News, Blogs & Insights CMS).',
+        fields: [
+          { name: 'eyebrow', label: 'Section Eyebrow', type: 'text' },
+          { name: 'titlePrefix', label: 'Heading Start', type: 'text' },
+          { name: 'titleAccent', label: 'Heading Gold Word', type: 'text' },
+          { name: 'subtitle', label: 'Section Subtitle', type: 'textarea' },
+          { name: 'viewAllLabel', label: 'View All Link Label', type: 'text' }
+        ],
+        defaults: {
+          eyebrow: 'ASTU News, Blogs & Technical Dispatches',
+          titlePrefix: 'Latest Field',
+          titleAccent: 'News & Blogs.',
+          subtitle: 'Recent ASTU capstone defense updates, OCC field supervision blogs, and EBCS technical notes authored by Lemma Amensisa & Brothers.',
+          viewAllLabel: 'All News & Blogs'
+        }
+      },
+      {
         sectionKey: 'ctaBanner',
         title: 'Collaboration Banner',
         description: 'Bottom banner on Testimonials page.',
@@ -971,6 +1182,25 @@ export const PAGE_CMS_CONFIG = [
           headlineAccent: 'Clarity',
           headlineEnd: 'on Codes & ASTU Civil.',
           description: 'Comprehensive technical advisory and academic inquiry guide by Lemma Amensisa & ASTU SoCEA Civil Engineering Cohort. Unpacking Ethiopian building code standards, finite element methodologies, and post-graduation recruitment.'
+        }
+      },
+      {
+        sectionKey: 'latestNews',
+        title: 'News, Blogs & Insights Feed Header',
+        description: 'Heading and CTA above the latest News & Blogs cards on the Home page (fed automatically from News, Blogs & Insights CMS).',
+        fields: [
+          { name: 'eyebrow', label: 'Section Eyebrow', type: 'text' },
+          { name: 'titlePrefix', label: 'Heading Start', type: 'text' },
+          { name: 'titleAccent', label: 'Heading Gold Word', type: 'text' },
+          { name: 'subtitle', label: 'Section Subtitle', type: 'textarea' },
+          { name: 'viewAllLabel', label: 'View All Link Label', type: 'text' }
+        ],
+        defaults: {
+          eyebrow: 'ASTU News, Blogs & Technical Dispatches',
+          titlePrefix: 'Latest Field',
+          titleAccent: 'News & Blogs.',
+          subtitle: 'Recent ASTU capstone defense updates, OCC field supervision blogs, and EBCS technical notes authored by Lemma Amensisa & Brothers.',
+          viewAllLabel: 'All News & Blogs'
         }
       },
       {

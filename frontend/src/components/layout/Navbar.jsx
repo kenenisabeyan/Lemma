@@ -18,6 +18,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../../hooks/useAuth';
 import { useTheme } from '../../context/ThemeContext';
 import { useFetch } from '../../hooks/useFetch';
+import { usePageContent } from '../../context/PageContentContext';
 import lemmaImg from '../../assets/lemma.JPG';
 
 export const Navbar = () => {
@@ -27,6 +28,8 @@ export const Navbar = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { theme, toggleTheme, isDark } = useTheme();
+  const { section } = usePageContent('global');
+  const navCms = section('headerNav');
 
   // Fetch settings for dynamic name & avatar
   const { data: settingsData } = useFetch('/settings', {
@@ -38,8 +41,8 @@ export const Navbar = () => {
   });
 
   const settings = settingsData?.settings || settingsData || {};
-  const brandName = 'Lemma';
-  const brandSubtitle = 'CIVIL ENG | ASTU';
+  const brandName = navCms.brandName || 'Lemma';
+  const brandSubtitle = navCms.brandSubtitle || 'CIVIL ENG | ASTU';
   const avatarImage = settings.avatarUrl || lemmaImg;
 
   useEffect(() => {
@@ -192,7 +195,7 @@ export const Navbar = () => {
                 {/* Status Badge */}
                 <div className="my-5 flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-emerald-500/10 text-[11px] font-medium text-emerald-800 dark:text-emerald-300">
                   <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                  <span>Available for 2026 Graduate Roles, Research & Projects</span>
+                  <span>{navCms.statusBadge}</span>
                 </div>
 
                 {/* Navigation Links */}
@@ -267,12 +270,12 @@ export const Navbar = () => {
                   }}
                   className="rounded-full bg-[#D3AE36] hover:bg-[#C29F2F] active:scale-95 text-[#12151C] py-3.5 px-6 font-bold text-xs uppercase tracking-widest transition-all shadow-lg shadow-[#D3AE36]/25 flex items-center justify-center gap-2"
                 >
-                  Connect with Us <ArrowUpRight size={14} />
+                  {navCms.drawerCtaLabel} <ArrowUpRight size={14} />
                 </button>
 
                 <div className="flex items-center justify-between text-[11px] text-zinc-500 dark:text-zinc-400 font-mono pt-2">
-                  <span>ASTU Campus, Adama</span>
-                  <span>EAT / UTC+3</span>
+                  <span>{navCms.campusTag}</span>
+                  <span>{navCms.timezoneTag}</span>
                 </div>
               </div>
 
