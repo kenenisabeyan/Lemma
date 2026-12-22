@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
 import {
   Layers,
@@ -16,7 +16,12 @@ import {
   ArrowDown,
   FileText,
   Sparkles,
-  LayoutGrid
+  LayoutGrid,
+  Search,
+  Download,
+  FileUp,
+  Code2,
+  X
 } from 'lucide-react';
 import { AdminSidebar } from '../../components/layout/AdminSidebar';
 import { PAGE_CMS_CONFIG, resolveSectionMedia } from '../../utils/pageContentSchema';
@@ -35,9 +40,63 @@ export const ManagePageContents = () => {
   const [saving, setSaving] = useState(false);
   const [uploadingField, setUploadingField] = useState(null);
   const [statusBanner, setStatusBanner] = useState(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [showJsonInspector, setShowJsonInspector] = useState(false);
+  const [importingJson, setImportingJson] = useState(false);
 
   const activeSection =
     activePage.sections.find((s) => s.sectionKey === activeSectionKey) || activePage.sections[0];
+
+  const mergedBaseline = useMemo(() => {
+    const dbOverride = contents?.[activePage.pageKey]?.[activeSection.sectionKey];
+    return {
+      ...activeSection.defaults,
+      ...(dbOverride && typeof dbOverride === 'object' ? dbOverride : {})
+    };
+  }, [contents, activePage.pageKey, activeSection]);
+
+  const hasUnsavedChanges = useMemo(
+    () => JSON.stringify(formState) !== JSON.stringify(mergedBaseline),
+    [formState, mergedBaseline]
+  );
+
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+
+  const filteredPages = useMemo(() => {
+    if (!normalizedQuery) return PAGE_CMS_CONFIG;
+    return PAGE_CMS_CONFIG.filter(
+      (pg) =>
+        pg.title.toLowerCase().includes(normalizedQuery) ||
+        pg.summary.toLowerCase().includes(normalizedQuery) ||
+        pg.sections.some(
+          (sec) =>
+            sec.title.toLowerCase().includes(normalizedQuery) ||
+            sec.description.toLowerCase().includes(normalizedQuery) ||
+            sec.sectionKey.toLowerCase().includes(normalizedQuery)
+        )
+    );
+  }, [normalizedQuery]);
+
+  const filteredSections = useMemo(() => {
+    if (!normalizedQuery) return activePage.sections;
+    const matched = activePage.sections.filter(
+      (sec) =>
+        sec.title.toLowerCase().includes(normalizedQuery) ||
+        sec.description.toLowerCase().includes(normalizedQuery) ||
+        sec.sectionKey.toLowerCase().includes(normalizedQuery)
+    );
+    return matched.length > 0 ? matched : activePage.sections;
+  }, [activePage, normalizedQuery]);
+
+  const totalCustomizedCount = useMemo(
+    () =>
+      PAGE_CMS_CONFIG.reduce(
+        (acc, pg) =>
+          acc + pg.sections.filter((sec) => Boolean(contents?.[pg.pageKey]?.[sec.sectionKey])).length,
+        0
+      ),
+    [contents]
+  );
 
   // Ensure valid section is selected when page changes
   useEffect(() => {
@@ -181,6 +240,115 @@ export const ManagePageContents = () => {
     }
   };
 
+  const handleResetWholePage = async () => {
+    const customizedSections = activePage.sections.filter((s) =>
+      Boolean(contents?.[activePage.pageKey]?.[s.sectionKey])
+    );
+    if (customizedSections.length === 0) return;
+    if (
+      !window.confirm(
+        `Reset ALL ${customizedSections.length} customized sections in "${activePage.title}" back to defaults?`
+      )
+    ) {
+      return;
+    }
+    setSaving(true);
+    setStatusBanner(null);
+    try {
+      await Promise.all(
+        customizedSections.map((sec) =>
+          api.delete(`/page-contents/${activePage.pageKey}/${sec.sectionKey}`)
+        )
+      );
+      customizedSections.forEach((sec) =>
+        clearSectionOverride(activePage.pageKey, sec.sectionKey)
+      );
+      setFormState(JSON.parse(JSON.stringify(activeSection.defaults)));
+      await refreshPageContents();
+      setStatusBanner({
+        type: 'success',
+        text: `Restored all ${customizedSections.length} sections of "${activePage.title}" to defaults.`
+      });
+    } catch (err) {
+      setStatusBanner({
+        type: 'error',
+        text: err.response?.data?.message || 'Failed to reset page sections.'
+      });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDiscardLocalEdits = () => {
+    setFormState(JSON.parse(JSON.stringify(mergedBaseline)));
+    setStatusBanner({
+      type: 'success',
+      text: `Reverted unsaved draft edits on "${activeSection.title}".`
+    });
+  };
+
+  const handleExportBackup = () => {
+    const payload = {
+      exportedAt: new Date().toISOString(),
+      cmsSchemaVersion: '2.0',
+      overrides: contents || {}
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `lema-cms-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    setStatusBanner({
+      type: 'success',
+      text: `Exported CMS backup (${totalCustomizedCount} custom section overrides).`
+    });
+  };
+
+  const handleImportBackup = async (file) => {
+    if (!file) return;
+    setImportingJson(true);
+    setStatusBanner(null);
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      const rawOverrides = parsed?.overrides && typeof parsed.overrides === 'object' ? parsed.overrides : parsed;
+      if (!rawOverrides || typeof rawOverrides !== 'object') {
+        throw new Error('Invalid JSON backup structure.');
+      }
+
+      const validMap = new Map(
+        PAGE_CMS_CONFIG.map((pg) => [pg.pageKey, new Set(pg.sections.map((s) => s.sectionKey))])
+      );
+
+      let importedCount = 0;
+      for (const [pageKey, sectionGroup] of Object.entries(rawOverrides)) {
+        const allowedSections = validMap.get(pageKey);
+        if (!allowedSections || !sectionGroup || typeof sectionGroup !== 'object') continue;
+        for (const [sectionKey, sectionData] of Object.entries(sectionGroup)) {
+          if (!allowedSections.has(sectionKey) || !sectionData || typeof sectionData !== 'object') continue;
+          await api.put(`/page-contents/${pageKey}/${sectionKey}`, { data: sectionData });
+          setSectionOverride(pageKey, sectionKey, sectionData);
+          importedCount += 1;
+        }
+      }
+
+      await refreshPageContents();
+      setStatusBanner({
+        type: 'success',
+        text: `Imported and published ${importedCount} section overrides from JSON backup.`
+      });
+    } catch (err) {
+      setStatusBanner({
+        type: 'error',
+        text: err.response?.data?.message || err.message || 'Failed to import CMS JSON backup.'
+      });
+    } finally {
+      setImportingJson(false);
+    }
+  };
+
   const isSectionCustomized = (pKey, sKey) => Boolean(contents?.[pKey]?.[sKey]);
 
   return (
@@ -203,6 +371,31 @@ export const ManagePageContents = () => {
           </div>
 
           <div className="flex flex-wrap gap-2.5">
+            <button
+              type="button"
+              onClick={handleExportBackup}
+              className="rounded-full bg-[#232936] border border-[#333] hover:border-[#D3AE36] text-[#F8F9FA] hover:text-[#D3AE36] px-4 py-2.5 text-xs font-mono font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all cursor-pointer"
+            >
+              <Download size={13} />
+              <span>Export JSON</span>
+            </button>
+
+            <label className="rounded-full bg-[#232936] border border-[#333] hover:border-[#D3AE36] text-[#F8F9FA] hover:text-[#D3AE36] px-4 py-2.5 text-xs font-mono font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all cursor-pointer">
+              <FileUp size={13} />
+              <span>{importingJson ? 'Importing...' : 'Import JSON'}</span>
+              <input
+                type="file"
+                accept="application/json,.json"
+                className="hidden"
+                disabled={importingJson}
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  e.target.value = '';
+                  if (file) handleImportBackup(file);
+                }}
+              />
+            </label>
+
             {activePage.relatedAdminPath && (
               <Link
                 to={activePage.relatedAdminPath}
@@ -223,13 +416,46 @@ export const ManagePageContents = () => {
           </div>
         </div>
 
+        {/* Search + Global CMS Override Status */}
+        <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="relative flex-1 max-w-md">
+            <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#9CA3AF]" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Filter pages or sections (e.g. header, news, stats)..."
+              className="w-full bg-[#181C26] border border-[#2D3137] focus:border-[#D3AE36] rounded-xl pl-9 pr-9 py-2.5 text-xs font-mono text-[#F8F9FA] focus:outline-none transition-colors"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#9CA3AF] hover:text-[#F8F9FA] cursor-pointer"
+                aria-label="Clear filter"
+              >
+                <X size={13} />
+              </button>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono">
+            <span className="px-3 py-1.5 rounded-full bg-[#181C26] border border-[#2D3137] text-[#9CA3AF]">
+              Pages: <strong className="text-[#F8F9FA]">{filteredPages.length}/{PAGE_CMS_CONFIG.length}</strong>
+            </span>
+            <span className="px-3 py-1.5 rounded-full bg-emerald-950/40 border border-emerald-500/30 text-emerald-300">
+              Live Custom Overrides: <strong>{totalCustomizedCount}</strong>
+            </span>
+          </div>
+        </div>
+
         {/* Page Selector Strip Divided by Site Pages */}
         <div className="mb-8">
           <span className="block text-[10px] font-mono uppercase tracking-widest text-[#9CA3AF] mb-2.5 font-bold">
-            Step 1 · Select Site Page (01–10)
+            Step 1 · Select Site Page (00–10)
           </span>
           <div className="flex flex-wrap gap-2">
-            {PAGE_CMS_CONFIG.map((pg) => {
+            {filteredPages.map((pg) => {
               const selected = pg.pageKey === activePage.pageKey;
               const customizedCount = pg.sections.filter((s) => isSectionCustomized(pg.pageKey, s.sectionKey)).length;
               return (
@@ -269,11 +495,24 @@ export const ManagePageContents = () => {
         <div className="grid lg:grid-cols-12 gap-6 items-start">
           {/* Left Column: Sections Under Selected Page */}
           <div className="lg:col-span-4 space-y-3">
-            <span className="block text-[10px] font-mono uppercase tracking-widest text-[#9CA3AF] font-bold">
-              Step 2 · Sections Under {activePage.title}
-            </span>
+            <div className="flex items-center justify-between gap-2">
+              <span className="block text-[10px] font-mono uppercase tracking-widest text-[#9CA3AF] font-bold">
+                Step 2 · Sections Under {activePage.title}
+              </span>
+              {activePage.sections.some((s) => isSectionCustomized(activePage.pageKey, s.sectionKey)) && (
+                <button
+                  type="button"
+                  onClick={handleResetWholePage}
+                  disabled={saving}
+                  className="text-[10px] font-mono uppercase font-bold text-amber-400 hover:text-amber-300 transition-colors cursor-pointer"
+                >
+                  Reset Full Page
+                </button>
+              )}
+            </div>
 
-            {activePage.sections.map((sec, idx) => {
+            {filteredSections.map((sec) => {
+              const secOrder = activePage.sections.findIndex((s) => s.sectionKey === sec.sectionKey);
               const isSelected = sec.sectionKey === activeSection.sectionKey;
               const customized = isSectionCustomized(activePage.pageKey, sec.sectionKey);
               return (
@@ -289,7 +528,7 @@ export const ManagePageContents = () => {
                 >
                   <div className="flex items-center justify-between gap-2 mb-1">
                     <span className="text-[10px] font-mono text-[#D3AE36] uppercase font-bold">
-                      Section 0{idx + 1}
+                      Section 0{secOrder + 1}
                     </span>
                     <span
                       className={`text-[9px] font-mono px-2 py-0.5 rounded-full uppercase font-bold ${
@@ -333,23 +572,72 @@ export const ManagePageContents = () => {
           <div className="lg:col-span-8 rounded-2xl bg-[#232936] border border-[#333] p-6 sm:p-8 shadow-xl">
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-5 mb-6 border-b border-[#2D3137]">
               <div>
-                <span className="text-[10px] font-mono uppercase tracking-widest text-[#D3AE36] font-bold">
-                  Step 3 · Edit Content Inside "{activeSection.title}"
-                </span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-[10px] font-mono uppercase tracking-widest text-[#D3AE36] font-bold">
+                    Step 3 · Edit Content Inside "{activeSection.title}"
+                  </span>
+                  {hasUnsavedChanges && (
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 border border-amber-400/40 px-2.5 py-0.5 text-[10px] font-mono font-bold text-amber-300 uppercase">
+                      <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
+                      Unsaved Edits
+                    </span>
+                  )}
+                </div>
                 <h2 className="text-xl font-extrabold text-[#F8F9FA] mt-0.5">
                   {activePage.num} {activePage.title} → {activeSection.title}
                 </h2>
               </div>
 
-              <button
-                type="button"
-                onClick={handleResetSection}
-                disabled={saving}
-                className="rounded-xl bg-[#12151C] border border-[#333] hover:border-amber-500/60 text-[#9CA3AF] hover:text-amber-300 px-3.5 py-2 text-[11px] font-mono font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all cursor-pointer shrink-0"
-              >
-                <RotateCcw size={13} /> Reset to Default
-              </button>
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                {hasUnsavedChanges && (
+                  <button
+                    type="button"
+                    onClick={handleDiscardLocalEdits}
+                    disabled={saving}
+                    className="rounded-xl bg-[#12151C] border border-amber-500/40 hover:bg-amber-500/10 text-amber-300 px-3 py-2 text-[11px] font-mono font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all cursor-pointer"
+                  >
+                    <X size={13} /> Discard Draft
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => setShowJsonInspector((v) => !v)}
+                  className={`rounded-xl border px-3 py-2 text-[11px] font-mono font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all cursor-pointer ${
+                    showJsonInspector
+                      ? 'bg-[#D3AE36]/15 border-[#D3AE36]/50 text-[#D3AE36]'
+                      : 'bg-[#12151C] border-[#333] hover:border-[#D3AE36]/40 text-[#9CA3AF] hover:text-[#F8F9FA]'
+                  }`}
+                >
+                  <Code2 size={13} /> {showJsonInspector ? 'Hide JSON' : 'JSON Payload'}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleResetSection}
+                  disabled={saving}
+                  className="rounded-xl bg-[#12151C] border border-[#333] hover:border-amber-500/60 text-[#9CA3AF] hover:text-amber-300 px-3.5 py-2 text-[11px] font-mono font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all cursor-pointer"
+                >
+                  <RotateCcw size={13} /> Reset to Default
+                </button>
+              </div>
             </div>
+
+            {showJsonInspector && (
+              <div className="mb-6 rounded-2xl bg-[#12151C] border border-[#2D3137] p-4 space-y-2">
+                <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-[#9CA3AF]">
+                  <span>Live Section JSON Payload ({activePage.pageKey}.{activeSection.sectionKey})</span>
+                  <span className="text-[#D3AE36]">
+                    {isSectionCustomized(activePage.pageKey, activeSection.sectionKey)
+                      ? 'Source: Prisma SQLite Override'
+                      : 'Source: ASTU Factory Default'}
+                  </span>
+                </div>
+                <pre className="text-[11px] font-mono text-emerald-300/90 overflow-x-auto max-h-60 leading-relaxed">
+                  {JSON.stringify(formState, null, 2)}
+                </pre>
+              </div>
+            )}
 
             {statusBanner && (
               <div
