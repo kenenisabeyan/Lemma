@@ -9,8 +9,8 @@ const {
 const verifyJWT = require('../middlewares/verifyJWT');
 
 router.get('/', getFaqs);
-router.post('/', verifyJWT, createFaq);
-router.put('/:id', verifyJWT, updateFaq);
-router.delete('/:id', verifyJWT, deleteFaq);
+router.post('/', verifyJWT, verifyJWT.requireAdmin, createFaq);
+router.put('/:id', verifyJWT, verifyJWT.requireAdmin, updateFaq);
+router.delete('/:id', verifyJWT, verifyJWT.requireAdmin, deleteFaq);
 
 module.exports = router;

@@ -4,14 +4,16 @@ const {
   getResources,
   createResource,
   updateResource,
-  deleteResource
+  deleteResource,
+  downloadResource
 } = require('../controllers/resourceController');
 const verifyJWT = require('../middlewares/verifyJWT');
 const upload = require('../middlewares/upload');
 
 router.get('/', getResources);
-router.post('/', verifyJWT, upload.single('file'), createResource);
-router.put('/:id', verifyJWT, upload.single('file'), updateResource);
-router.delete('/:id', verifyJWT, deleteResource);
+router.get('/:id/download', downloadResource);
+router.post('/', verifyJWT, verifyJWT.requireAdmin, upload.single('file'), createResource);
+router.put('/:id', verifyJWT, verifyJWT.requireAdmin, upload.single('file'), updateResource);
+router.delete('/:id', verifyJWT, verifyJWT.requireAdmin, deleteResource);
 
 module.exports = router;

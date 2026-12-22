@@ -63,6 +63,13 @@ const getMe = async (req, res, next) => {
 const register = async (req, res, next) => {
   try {
     const { name, email, password, role } = req.body;
+    if (!name || !email || !password || password.length < 8) {
+      return res.status(400).json({
+        success: false,
+        message: 'Name, valid email, and password (minimum 8 characters) are required'
+      });
+    }
+
     const existing = await prisma.user.findUnique({ where: { email } });
     if (existing) {
       return res.status(400).json({ success: false, message: 'User already exists' });
@@ -74,7 +81,7 @@ const register = async (req, res, next) => {
         name,
         email,
         password: hashedPassword,
-        role: role || 'ADMIN'
+        role: role === 'CLIENT' ? 'CLIENT' : 'ADMIN'
       }
     });
 
@@ -87,4 +94,36 @@ const register = async (req, res, next) => {
   }
 };
 
-module.exports = { login, getMe, register };
+const changePassword = async (req, res, next) => {
+  try {
+    const { currentPassword, newPassword } = req.body;
+    if (!currentPassword || !newPassword || newPassword.length < 8) {
+      return res.status(400).json({
+        success: false,
+        message: 'Current password and new password (minimum 8 characters) are required'
+      });
+    }
+
+    const user = await prisma.user.findUnique({ where: { id: req.user.userId } });
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'User not found' });
+    }
+
+    const isMatch = await comparePassword(currentPassword, user.password);
+    if (!isMatch) {
+      return res.status(401).json({ success: false, message: 'Current password is incorrect' });
+    }
+
+    const hashedPassword = await hashPassword(newPassword);
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { password: hashedPassword }
+    });
+
+    res.json({ success: true, message: 'Password updated successfully' });
+  } catch (err) {
+    next(err);
+  }
+};
+
+module.exports = { login, getMe, register, changePassword };

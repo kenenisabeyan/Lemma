@@ -14,9 +14,20 @@ const getSettings = async (req, res, next) => {
   }
 };
 
+const SETTINGS_FIELDS = [
+  'engineerName', 'title', 'heroTagline', 'heroBio', 'introVideoUrl',
+  'yearsExp', 'projectsCount', 'safetyRecord', 'clientsCount',
+  'email', 'phone', 'officeAddress', 'metaTitle', 'metaDescription'
+];
+
 const updateSettings = async (req, res, next) => {
   try {
-    const data = { ...req.body };
+    const data = {};
+    for (const key of SETTINGS_FIELDS) {
+      if (req.body && req.body[key] !== undefined) {
+        data[key] = req.body[key];
+      }
+    }
 
     if (req.file) {
       data.introVideoUrl = `/uploads/${req.file.filename}`;

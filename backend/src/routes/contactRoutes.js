@@ -4,8 +4,8 @@ const { submitInquiry, getInquiries, updateInquiryStatus, deleteInquiry } = requ
 const verifyJWT = require('../middlewares/verifyJWT');
 
 router.post('/', submitInquiry);
-router.get('/', verifyJWT, getInquiries);
-router.patch('/:id/status', verifyJWT, updateInquiryStatus);
-router.delete('/:id', verifyJWT, deleteInquiry);
+router.get('/', verifyJWT, verifyJWT.requireAdmin, getInquiries);
+router.patch('/:id/status', verifyJWT, verifyJWT.requireAdmin, updateInquiryStatus);
+router.delete('/:id', verifyJWT, verifyJWT.requireAdmin, deleteInquiry);
 
 module.exports = router;

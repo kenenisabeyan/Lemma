@@ -17,10 +17,28 @@ const getFaqs = async (req, res, next) => {
   }
 };
 
+const FAQ_FIELDS = ['question', 'answer', 'category', 'order'];
+
+const pickFaqFields = (body = {}) => {
+  const data = {};
+  for (const key of FAQ_FIELDS) {
+    if (body[key] !== undefined) {
+      data[key] = body[key];
+    }
+  }
+  if (data.order !== undefined) {
+    const ord = Number(data.order);
+    data.order = Number.isFinite(ord) ? ord : 0;
+  }
+  return data;
+};
+
 const createFaq = async (req, res, next) => {
   try {
-    const data = req.body;
-    if (data.order !== undefined) data.order = Number(data.order);
+    const data = pickFaqFields(req.body);
+    if (!data.question || !data.answer) {
+      return res.status(400).json({ success: false, message: 'FAQ question and answer are required.' });
+    }
     const faq = await prisma.faq.create({ data });
     res.status(201).json({ success: true, faq });
   } catch (err) {
@@ -31,8 +49,7 @@ const createFaq = async (req, res, next) => {
 const updateFaq = async (req, res, next) => {
   try {
     const { id } = req.params;
-    const data = { ...req.body };
-    if (data.order !== undefined) data.order = Number(data.order);
+    const data = pickFaqFields(req.body);
     const faq = await prisma.faq.update({ where: { id }, data });
     res.json({ success: true, faq });
   } catch (err) {

@@ -4,8 +4,8 @@ const { getServices, createService, updateService, deleteService } = require('..
 const verifyJWT = require('../middlewares/verifyJWT');
 
 router.get('/', getServices);
-router.post('/', verifyJWT, createService);
-router.put('/:id', verifyJWT, updateService);
-router.delete('/:id', verifyJWT, deleteService);
+router.post('/', verifyJWT, verifyJWT.requireAdmin, createService);
+router.put('/:id', verifyJWT, verifyJWT.requireAdmin, updateService);
+router.delete('/:id', verifyJWT, verifyJWT.requireAdmin, deleteService);
 
 module.exports = router;

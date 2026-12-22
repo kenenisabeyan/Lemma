@@ -13,8 +13,8 @@ const upload = require('../middlewares/upload');
 router.get('/', getProjects);
 router.get('/:slug', getProjectBySlug);
 
-router.post('/', verifyJWT, upload.single('image'), createProject);
-router.put('/:id', verifyJWT, upload.single('image'), updateProject);
-router.delete('/:id', verifyJWT, deleteProject);
+router.post('/', verifyJWT, verifyJWT.requireAdmin, upload.single('image'), createProject);
+router.put('/:id', verifyJWT, verifyJWT.requireAdmin, upload.single('image'), updateProject);
+router.delete('/:id', verifyJWT, verifyJWT.requireAdmin, deleteProject);
 
 module.exports = router;
