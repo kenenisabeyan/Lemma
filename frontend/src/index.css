@@ -41,10 +41,40 @@
     --brand-charcoal: #1E2025;
   }
 
+  html {
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
   body {
     background-color: var(--bg-main);
     color: var(--text-main);
     @apply overflow-x-hidden min-h-screen transition-colors duration-200 selection:bg-[#D3AE36] selection:text-[#12151C];
+  }
+
+  .spotlight-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    opacity: 0;
+    transition: opacity 0.35s ease;
+    background: radial-gradient(
+      400px circle at var(--mx, 50%) var(--my, 50%),
+      rgba(211, 174, 54, 0.12),
+      transparent 65%
+    );
+    z-index: 2;
+  }
+
+  .spotlight-card:hover::before {
+    opacity: 1;
   }
 }
 

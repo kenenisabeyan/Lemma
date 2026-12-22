@@ -1,10 +1,12 @@
 import React, { useEffect } from 'react';
 import { Routes, Route, useLocation, Navigate } from 'react-router-dom';
+import { MotionConfig } from 'framer-motion';
 import { AuthProvider } from './context/AuthProvider';
 import { ThemeProvider } from './context/ThemeContext';
 import { useAuth } from './hooks/useAuth';
 import api from './services/api';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
+import { ScrollTelemetryHUD } from './components/common/ScrollTelemetryHUD';
 
 // Public Layout
 import { Navbar } from './components/layout/Navbar';
@@ -159,6 +161,7 @@ const PublicLayout = ({ children }) => {
         style={{ transform: `scaleX(${scrollProgress})` }}
       />
       <Navbar />
+      <ScrollTelemetryHUD />
       <main className="bg-[#F8F9FA] dark:bg-[#12151C] min-h-screen text-[#1E2025] dark:text-[#F8F9FA] transition-colors duration-200">{children}</main>
       <Footer />
     </>
@@ -168,6 +171,7 @@ const PublicLayout = ({ children }) => {
 export default function App() {
   return (
     <ThemeProvider>
+      <MotionConfig reducedMotion="user">
       <AuthProvider>
         <ScrollToTop />
         <SiteMetadataSync />
@@ -214,6 +218,7 @@ export default function App() {
         </Routes>
         </ErrorBoundary>
     </AuthProvider>
+      </MotionConfig>
     </ThemeProvider>
   );
 }
