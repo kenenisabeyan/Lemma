@@ -12,11 +12,14 @@ import {
   ExternalLink
 } from 'lucide-react';
 import { SlidingFilterTab, ScrollListGroup, ScrollListItem } from '../common/ScrollMotion';
+import { usePageContent } from '../../context/PageContentContext';
 
 export const CodeComplianceMatrix = () => {
   const [activeCode, setActiveCode] = useState('EBCS EN 1998:2015');
   const [riskCategory, setRiskCategory] = useState('III'); // 'I', 'II', 'III', 'IV'
   const [seismicCategory, setSeismicCategory] = useState('D'); // 'A', 'B', 'C', 'D', 'E', 'F'
+  const { section } = usePageContent('labs');
+  const cmCms = section('codeMatrix');
 
   const codesData = {
     'EBCS EN 1998:2015': {
@@ -99,13 +102,13 @@ export const CodeComplianceMatrix = () => {
         <div>
           <div className="inline-flex items-center gap-2 rounded-full bg-[#12151C]/5 dark:bg-[#232936] px-3.5 py-1 text-xs font-mono text-[#D3AE36] mb-2 shadow-xs font-semibold">
             <FileCheck2 size={13} className="text-[#D3AE36]" />
-            Regulatory Building Code &amp; ERA Compliance Matrix
+            {cmCms.badge || 'Regulatory Building Code & ERA Compliance Matrix'}
           </div>
           <h3 className="text-2xl sm:text-3xl font-extrabold text-[#1E2025] dark:text-[#F8F9FA] tracking-tight">
-            EBCS EN &amp; ERA <span className="text-[#D3AE36]">Compliance Auditor</span>
+            {cmCms.titlePrefix || 'EBCS EN & ERA'} <span className="text-[#D3AE36]">{cmCms.titleAccent || 'Compliance Auditor'}</span>
           </h3>
           <p className="text-xs sm:text-sm text-[#1E2025] dark:text-[#F8F9FA]/70 font-mono mt-1">
-            Audit structural and infrastructure parameters against EBCS EN 1998, EBCS EN 1992, ERA 2024, and EBCS EN 1997 standards
+            {cmCms.subtitle || 'Audit structural and infrastructure parameters against EBCS EN 1998, EBCS EN 1992, ERA 2024, and EBCS EN 1997 standards'}
           </p>
         </div>
 
@@ -225,8 +228,8 @@ export const CodeComplianceMatrix = () => {
           </div>
 
           <div className="pt-4 flex items-center justify-between text-xs font-mono text-[#1E2025] dark:text-[#F8F9FA]/70">
-            <span>Audit Status: <span className="text-emerald-600 dark:text-emerald-400 font-bold">100% Code Verified</span></span>
-            <span className="text-[#D3AE36] font-bold">ASTU SoCEA Verified · Class of 2026</span>
+            <span>Audit Status: <span className="text-emerald-600 dark:text-emerald-400 font-bold">{cmCms.auditStatusText || '100% Code Verified'}</span></span>
+            <span className="text-[#D3AE36] font-bold">{cmCms.verifiedStamp || 'ASTU SoCEA Verified · Class of 2026'}</span>
           </div>
         </div>
 

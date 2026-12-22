@@ -18,6 +18,9 @@ import { useNavigate } from 'react-router-dom';
 import { useFetch } from '../../hooks/useFetch';
 import { usePageContent } from '../../context/PageContentContext';
 import { EngineeringGlossary } from '../../components/engineering/EngineeringGlossary';
+import { Hero3DCanvas } from '../../components/engineering/Hero3DCanvas';
+import { TechMarquee } from '../../components/common/TechMarquee';
+import { BlueprintReveal } from '../../components/engineering/BlueprintReveal';
 import {
   ScrollReveal,
   ScrollTextMask,
@@ -155,13 +158,13 @@ export const FaqPage = () => {
                     <ScrollListItem className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-black/[0.04] dark:bg-white/[0.05]">
                       <span className="text-[#D3AE36] font-bold">✦</span>
                       <span className="text-[#1E2025]/85 dark:text-[#F8F9FA]/85 text-[11px] truncate">
-                        <strong className="text-[#1E2025] dark:text-[#F8F9FA] font-semibold">ASTU Cohort:</strong> Class of 2026 Candidates
+                        <strong className="text-[#1E2025] dark:text-[#F8F9FA] font-semibold">{heroCms.bullet1Title || 'ASTU Cohort:'}</strong> {heroCms.bullet1Text || 'Class of 2026 Candidates'}
                       </span>
                     </ScrollListItem>
                     <ScrollListItem className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-black/[0.04] dark:bg-white/[0.05]">
                       <span className="text-[#D3AE36] font-bold">✦</span>
                       <span className="text-[#1E2025]/85 dark:text-[#F8F9FA]/85 text-[11px] truncate">
-                        <strong className="text-[#1E2025] dark:text-[#F8F9FA] font-semibold">EBCS &amp; ERA:</strong> Full Code Verification
+                        <strong className="text-[#1E2025] dark:text-[#F8F9FA] font-semibold">{heroCms.bullet2Title || 'EBCS & ERA:'}</strong> {heroCms.bullet2Text || 'Full Code Verification'}
                       </span>
                     </ScrollListItem>
                   </ScrollListGroup>
@@ -179,14 +182,14 @@ export const FaqPage = () => {
                   href="#faq-accordion"
                   className="rounded-full bg-[#D3AE36] hover:bg-[#C29F2F] active:scale-95 text-[#12151C] px-8 sm:px-9 py-3.5 sm:py-4 font-bold text-xs sm:text-sm tracking-widest uppercase transition-all shadow-[0_10px_25px_rgba(211,174,54,0.35)] hover:shadow-[0_14px_32px_rgba(211,174,54,0.5)] flex items-center gap-2 cursor-pointer"
                 >
-                  <span>Explore Questions</span>
+                  <span>{heroCms.primaryCta || 'Explore Questions'}</span>
                   <HelpCircle size={15} />
                 </a>
                 <a
                   href="#glossary"
                   className="rounded-full text-zinc-800 dark:text-zinc-200 hover:text-[#D3AE36] dark:hover:text-[#D3AE36] active:scale-95 px-6 py-3.5 font-bold text-xs sm:text-sm tracking-widest uppercase transition-all flex items-center gap-2 cursor-pointer"
                 >
-                  <span>Engineering Glossary</span>
+                  <span>{heroCms.secondaryCta || 'Engineering Glossary'}</span>
                   <BookOpen size={14} className="text-[#D3AE36]" />
                 </a>
               </motion.div>
@@ -194,16 +197,16 @@ export const FaqPage = () => {
               {/* Quick KPI Stats Row */}
               <ScrollListGroup immediate stagger={0.09} delayChildren={0.32} className="grid grid-cols-3 gap-2.5 pt-1 w-full max-w-lg">
                 <ScrollListItem className="py-2 text-left">
-                  <span className="block text-xl sm:text-2xl font-black text-zinc-900 dark:text-white font-mono">5th</span>
-                  <span className="block text-[9px] sm:text-[10px] uppercase font-mono tracking-wider text-zinc-500 font-medium">Academic Year</span>
+                  <span className="block text-xl sm:text-2xl font-black text-zinc-900 dark:text-white font-mono">{heroCms.kpi1Value || '5th'}</span>
+                  <span className="block text-[9px] sm:text-[10px] uppercase font-mono tracking-wider text-zinc-500 font-medium">{heroCms.kpi1Label || 'Academic Year'}</span>
                 </ScrollListItem>
                 <ScrollListItem className="py-2 text-left">
-                  <span className="block text-xl sm:text-2xl font-black text-[#D3AE36] font-mono">5</span>
-                  <span className="block text-[9px] sm:text-[10px] uppercase font-mono tracking-wider text-zinc-500 font-medium">Focus Areas</span>
+                  <span className="block text-xl sm:text-2xl font-black text-[#D3AE36] font-mono">{heroCms.kpi2Value || '5'}</span>
+                  <span className="block text-[9px] sm:text-[10px] uppercase font-mono tracking-wider text-zinc-500 font-medium">{heroCms.kpi2Label || 'Focus Areas'}</span>
                 </ScrollListItem>
                 <ScrollListItem className="py-2 text-left">
-                  <span className="block text-xl sm:text-2xl font-black text-[#D3AE36] font-mono">ASTU</span>
-                  <span className="block text-[9px] sm:text-[10px] uppercase font-mono tracking-wider text-zinc-500 font-medium">SoCEA Brotherhood</span>
+                  <span className="block text-xl sm:text-2xl font-black text-[#D3AE36] font-mono">{heroCms.kpi3Value || 'ASTU'}</span>
+                  <span className="block text-[9px] sm:text-[10px] uppercase font-mono tracking-wider text-zinc-500 font-medium">{heroCms.kpi3Label || 'SoCEA Brotherhood'}</span>
                 </ScrollListItem>
               </ScrollListGroup>
 
@@ -221,9 +224,9 @@ export const FaqPage = () => {
                 <div className="flex items-center justify-between pb-3 mb-4 text-xs font-mono">
                   <div className="flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-[#D3AE36] animate-pulse"></span>
-                    <span className="font-bold text-zinc-900 dark:text-zinc-100 uppercase tracking-wider">Top Consultation Inquiries</span>
+                    <span className="font-bold text-zinc-900 dark:text-zinc-100 uppercase tracking-wider">{heroCms.quickCardTitle || 'Top Consultation Inquiries'}</span>
                   </div>
-                  <span className="text-[10px] text-zinc-500 font-mono">Quick Answer</span>
+                  <span className="text-[10px] text-zinc-500 font-mono">{heroCms.quickCardBadge || 'Quick Answer'}</span>
                 </div>
 
                 <ScrollListGroup immediate stagger={0.09} delayChildren={0.25} className="flex flex-col gap-3">
@@ -308,7 +311,7 @@ export const FaqPage = () => {
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400 dark:text-zinc-500 w-4 h-4" />
             <input
               type="text"
-              placeholder="Search questions, codes, fees..."
+              placeholder={heroCms.searchPlaceholder || 'Search questions, codes, fees...'}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full bg-black/[0.04] dark:bg-white/[0.06] rounded-full pl-10 pr-9 py-2.5 text-xs text-[#1E2025] dark:text-[#F8F9FA] placeholder:text-zinc-400 dark:placeholder:text-[#F8F9FA]/40 focus:outline-none transition-all"
@@ -430,7 +433,7 @@ export const FaqPage = () => {
               onClick={() => navigate('/contact#contact-form')}
               className="rounded-full bg-[#D3AE36] hover:bg-[#C29F2F] text-[#12151C] px-8 py-4 text-xs font-mono font-extrabold uppercase tracking-wider transition-all shadow-[0_10px_25px_rgba(211,174,54,0.3)] shrink-0 flex items-center gap-2 hover:scale-[1.02] cursor-pointer"
             >
-              <span>Connect With Brothers</span>
+              <span>{ctaCms.ctaLabel || 'Connect With Brothers'}</span>
               <ArrowUpRight size={15} className="text-[#12151C]" />
             </button>
           </div>

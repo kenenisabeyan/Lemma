@@ -45,10 +45,20 @@ import lemmaFourImg from '../../assets/lemma-four.jpg';
 export const About = () => {
   const navigate = useNavigate();
   const { section } = usePageContent('about');
+  const { section: expSection } = usePageContent('experience');
   const heroCms = section('hero');
   const siteCms = section('siteCapabilities');
+  const feaCms = section('feaStack');
+  const timelineCms = expSection('timeline');
   const brotherhoodCms = section('brotherhood');
   const ctaCms = section('ctaBanner');
+
+  const softwareItems = Array.isArray(feaCms.items) && feaCms.items.length > 0
+    ? feaCms.items
+    : SOFTWARE_STACK;
+  const timelineItems = Array.isArray(timelineCms.items) && timelineCms.items.length > 0
+    ? timelineCms.items
+    : CAREER_TIMELINE;
 
   const brotherhoodCohort = (brotherhoodCms.members || []).map((member, idx) => ({
     ...member,
@@ -161,14 +171,14 @@ export const About = () => {
                   onClick={() => navigate('/projects')}
                   className="rounded-full bg-[#D3AE36] hover:bg-[#C29F2F] active:scale-95 text-[#12151C] px-8 sm:px-9 py-3.5 sm:py-4 font-bold text-xs sm:text-sm tracking-widest uppercase transition-all shadow-[0_10px_25px_rgba(211,174,54,0.35)] flex items-center gap-2 cursor-pointer font-mono"
                 >
-                  <span>Explore Capstone Projects</span>
+                  <span>{heroCms.primaryCta || 'Explore Capstone Projects'}</span>
                   <ArrowRight size={15} />
                 </button>
                 <button
                   onClick={() => navigate('/contact#contact-form')}
                   className="rounded-full text-zinc-800 dark:text-zinc-200 hover:text-[#D3AE36] active:scale-95 px-6 py-3.5 font-bold text-xs sm:text-sm tracking-widest uppercase transition-all flex items-center gap-2 cursor-pointer font-mono"
                 >
-                  <span>Contact Our Team</span>
+                  <span>{heroCms.secondaryCta || 'Contact Our Team'}</span>
                   <ArrowUpRight size={14} className="text-[#D3AE36]" />
                 </button>
               </motion.div>
@@ -180,16 +190,16 @@ export const About = () => {
                 className="grid grid-cols-3 gap-2.5 pt-1 w-full max-w-lg"
               >
                 <ScrollListItem className="py-2 text-left">
-                  <span className="block text-xl sm:text-2xl font-black text-zinc-900 dark:text-white font-mono">5th</span>
-                  <span className="block text-[9px] sm:text-[10px] uppercase font-mono tracking-wider text-zinc-500 font-medium">Academic Year</span>
+                  <span className="block text-xl sm:text-2xl font-black text-zinc-900 dark:text-white font-mono">{heroCms.kpi1Value || '5th'}</span>
+                  <span className="block text-[9px] sm:text-[10px] uppercase font-mono tracking-wider text-zinc-500 font-medium">{heroCms.kpi1Label || 'Academic Year'}</span>
                 </ScrollListItem>
                 <ScrollListItem className="py-2 text-left">
-                  <span className="block text-xl sm:text-2xl font-black text-[#D3AE36] font-mono">25+</span>
-                  <span className="block text-[9px] sm:text-[10px] uppercase font-mono tracking-wider text-zinc-500 font-medium">Capstone Works</span>
+                  <span className="block text-xl sm:text-2xl font-black text-[#D3AE36] font-mono">{heroCms.kpi2Value || '25+'}</span>
+                  <span className="block text-[9px] sm:text-[10px] uppercase font-mono tracking-wider text-zinc-500 font-medium">{heroCms.kpi2Label || 'Capstone Works'}</span>
                 </ScrollListItem>
                 <ScrollListItem className="py-2 text-left">
-                  <span className="block text-xl sm:text-2xl font-black text-[#D3AE36] font-mono">ASTU</span>
-                  <span className="block text-[9px] sm:text-[10px] uppercase font-mono tracking-wider text-zinc-500 font-medium">SoCEA Campus</span>
+                  <span className="block text-xl sm:text-2xl font-black text-[#D3AE36] font-mono">{heroCms.kpi3Value || 'ASTU'}</span>
+                  <span className="block text-[9px] sm:text-[10px] uppercase font-mono tracking-wider text-zinc-500 font-medium">{heroCms.kpi3Label || 'SoCEA Campus'}</span>
                 </ScrollListItem>
               </ScrollListGroup>
 
@@ -278,7 +288,7 @@ export const About = () => {
                     </p>
                   </div>
                   <div className="mt-4 pt-3 text-[10px] font-mono text-[#D3AE36] font-bold">
-                    ✓ Verified on OCC Sites
+                    {siteCms.verifiedTag || '✓ Verified on OCC Sites'}
                   </div>
                 </ScrollSpotlightCard>
               ))}
@@ -292,13 +302,13 @@ export const About = () => {
             <div className="lg:col-span-6 space-y-4">
               <ScrollReveal variant="slideLeft">
                 <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-[#D3AE36] flex items-center gap-2">
-                  <span>✦</span> FEA Numerical Modeling Stack
+                  <span>✦</span> {feaCms.heading || 'FEA Numerical Modeling Stack'}
                 </h3>
               </ScrollReveal>
               <div className="grid sm:grid-cols-2 gap-4">
-                {SOFTWARE_STACK.slice(0, 4).map((soft, idx) => (
+                {softwareItems.slice(0, 4).map((soft, idx) => (
                   <ScrollSpotlightCard 
-                    key={soft.name}
+                    key={`${soft.name}-${idx}`}
                     delay={idx * 0.07}
                     className="p-5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] flex flex-col justify-between"
                   >
@@ -320,11 +330,11 @@ export const About = () => {
             <div className="lg:col-span-6 space-y-4">
               <ScrollReveal variant="slideRight">
                 <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-[#D3AE36] flex items-center gap-2">
-                  <span>✦</span> Academic &amp; Field Milestones
+                  <span>✦</span> {timelineCms.aboutHeading || 'Academic & Field Milestones'}
                 </h3>
               </ScrollReveal>
               <div className="space-y-3">
-                {CAREER_TIMELINE.slice(0, 3).map((item, idx) => (
+                {timelineItems.slice(0, 3).map((item, idx) => (
                   <ScrollReveal
                     key={idx}
                     variant="slideRight"

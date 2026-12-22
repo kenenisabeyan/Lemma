@@ -19,6 +19,7 @@ import { useAuth } from '../../hooks/useAuth';
 import { useTheme } from '../../context/ThemeContext';
 import { useFetch } from '../../hooks/useFetch';
 import { usePageContent } from '../../context/PageContentContext';
+import { resolveSectionMedia } from '../../utils/pageContentSchema';
 import lemmaImg from '../../assets/lemma.JPG';
 
 export const Navbar = () => {
@@ -43,7 +44,7 @@ export const Navbar = () => {
   const settings = settingsData?.settings || settingsData || {};
   const brandName = navCms.brandName || 'Lemma';
   const brandSubtitle = navCms.brandSubtitle || 'CIVIL ENG | ASTU';
-  const avatarImage = settings.avatarUrl || lemmaImg;
+  const avatarImage = resolveSectionMedia(navCms.avatarImage, settings.avatarUrl || lemmaImg);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -58,14 +59,16 @@ export const Navbar = () => {
     setMenuOpen(false);
   }, [location.pathname]);
 
-  const navLinks = [
-    { num: '01', name: 'Home', path: '/' },
-    { num: '02', name: 'About & Brotherhood', path: '/about' },
-    { num: '03', name: 'Projects', path: '/projects' },
-    { num: '04', name: 'Services', path: '/services' },
-    { num: '05', name: 'Experience', path: '/experience' },
-    { num: '06', name: 'Contact', path: '/contact#contact-form' }
-  ];
+  const navLinks = Array.isArray(navCms.navLinks) && navCms.navLinks.length > 0
+    ? navCms.navLinks
+    : [
+        { num: '01', name: 'Home', path: '/' },
+        { num: '02', name: 'About & Brotherhood', path: '/about' },
+        { num: '03', name: 'Projects', path: '/projects' },
+        { num: '04', name: 'Services', path: '/services' },
+        { num: '05', name: 'Experience', path: '/experience' },
+        { num: '06', name: 'Contact', path: '/contact#contact-form' }
+      ];
 
   return (
     <>

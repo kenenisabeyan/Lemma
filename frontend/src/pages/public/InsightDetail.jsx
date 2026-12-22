@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { useFetch } from '../../hooks/useFetch';
 import { resolveMediaUrl } from '../../services/api';
+import { usePageContent } from '../../context/PageContentContext';
 import { formatDate } from '../../utils/formatDates';
 import { BlueprintReveal } from '../../components/engineering/BlueprintReveal';
 import {
@@ -36,6 +37,8 @@ export const InsightDetail = () => {
   const navigate = useNavigate();
   const [copied, setCopied] = useState(false);
   const [copiedCitation, setCopiedCitation] = useState(false);
+  const { section } = usePageContent('insights');
+  const ctaCms = section('ctaBanner');
 
   const { data, loading, error } = useFetch(`/insights/${slug}`);
   const { data: allData } = useFetch('/insights');
@@ -303,15 +306,15 @@ Analyzing cumulative cut-fill volumes across chainages minimizes costly external
           <div className="rounded-3xl bg-black/[0.03] dark:bg-white/[0.04] p-6 sm:p-8 mb-12 flex flex-col sm:flex-row justify-between items-center gap-6">
             <div className="text-left max-w-xl">
               <h4 className="text-xl font-black text-[#1E2025] dark:text-[#F8F9FA] mb-1">
-                Have questions about this <span className="text-[#D3AE36]">engineering methodology?</span>
+                {ctaCms.detailQuestionTitle || 'Have questions about this'} <span className="text-[#D3AE36]">{ctaCms.detailQuestionAccent || 'engineering methodology?'}</span>
               </h4>
-              <p className="text-xs sm:text-sm text-zinc-600 dark:text-[#F8F9FA]/70 leading-relaxed">Directly discuss EBCS compliance, structural modeling, or capstone collaboration with our ASTU student team.</p>
+              <p className="text-xs sm:text-sm text-zinc-600 dark:text-[#F8F9FA]/70 leading-relaxed">{ctaCms.detailQuestionSub || 'Directly discuss EBCS compliance, structural modeling, or capstone collaboration with our ASTU student team.'}</p>
             </div>
             <button
               onClick={() => navigate('/contact#contact-form')}
               className="rounded-full bg-[#D3AE36] hover:bg-[#C29F2F] text-[#12151C] px-7 py-3.5 text-xs font-mono font-extrabold uppercase tracking-wider transition-all shadow-[0_8px_20px_rgba(211,174,54,0.3)] shrink-0 flex items-center gap-2 cursor-pointer"
             >
-              Connect With Brothers <ArrowUpRight size={14} />
+              {ctaCms.ctaLabel || 'Connect With Brothers'} <ArrowUpRight size={14} />
             </button>
           </div>
           </ScrollReveal>

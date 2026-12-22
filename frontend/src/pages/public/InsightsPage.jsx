@@ -172,13 +172,13 @@ export const InsightsPage = () => {
                     <ScrollListItem className="flex items-center gap-2 px-3 py-2 rounded-xl bg-black/[0.04] dark:bg-white/[0.05]">
                       <span className="text-[#D3AE36] font-bold">✦</span>
                       <span className="text-[#1E2025]/90 dark:text-[#F8F9FA]/90 text-[11px] truncate">
-                        <strong className="text-[#1E2025] dark:text-[#F8F9FA] font-bold">Seismic:</strong> EBCS EN 1998 Zone 4
+                        <strong className="text-[#1E2025] dark:text-[#F8F9FA] font-bold">{heroCms.bullet1Title || 'Seismic:'}</strong> {heroCms.bullet1Text || 'EBCS EN 1998 Zone 4'}
                       </span>
                     </ScrollListItem>
                     <ScrollListItem className="flex items-center gap-2 px-3 py-2 rounded-xl bg-black/[0.04] dark:bg-white/[0.05]">
                       <span className="text-[#D3AE36] font-bold">✦</span>
                       <span className="text-[#1E2025]/90 dark:text-[#F8F9FA]/90 text-[11px] truncate">
-                        <strong className="text-[#1E2025] dark:text-[#F8F9FA] font-bold">Soils:</strong> Lime Stabilization (CBR)
+                        <strong className="text-[#1E2025] dark:text-[#F8F9FA] font-bold">{heroCms.bullet2Title || 'Soils:'}</strong> {heroCms.bullet2Text || 'Lime Stabilization (CBR)'}
                       </span>
                     </ScrollListItem>
                   </ScrollListGroup>
@@ -188,15 +188,15 @@ export const InsightsPage = () => {
                 <ScrollListGroup immediate stagger={0.07} delayChildren={0.22} className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 font-mono text-xs">
                   <ScrollListItem className="flex items-center gap-2 text-[#1E2025]/80 dark:text-[#F8F9FA]/80">
                     <BookOpen size={15} className="text-[#D3AE36] shrink-0" />
-                    <span className="font-semibold">ASTU SoCEA Capstones</span>
+                    <span className="font-semibold">{heroCms.auth1 || 'ASTU SoCEA Capstones'}</span>
                   </ScrollListItem>
                   <ScrollListItem className="flex items-center gap-2 text-[#1E2025]/80 dark:text-[#F8F9FA]/80">
                     <ShieldCheck size={15} className="text-[#D3AE36] shrink-0" />
-                    <span className="font-semibold">EBCS &amp; ERA Commentary</span>
+                    <span className="font-semibold">{heroCms.auth2 || 'EBCS & ERA Commentary'}</span>
                   </ScrollListItem>
                   <ScrollListItem className="flex items-center gap-2 text-[#1E2025]/80 dark:text-[#F8F9FA]/80">
                     <Layers size={15} className="text-[#D3AE36] shrink-0" />
-                    <span className="font-semibold">Free Open Access</span>
+                    <span className="font-semibold">{heroCms.auth3 || 'Free Open Access'}</span>
                   </ScrollListItem>
                 </ScrollListGroup>
               </motion.div>
@@ -227,16 +227,16 @@ export const InsightsPage = () => {
               {/* Quick KPI Stats Row */}
               <ScrollListGroup immediate stagger={0.09} delayChildren={0.34} className="grid grid-cols-3 gap-2.5 pt-1 w-full max-w-lg">
                 <ScrollListItem className="p-3 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] text-left">
-                  <span className="block text-xl sm:text-2xl font-black text-[#1E2025] dark:text-[#F8F9FA] font-mono">12+</span>
-                  <span className="block text-[9px] sm:text-[10px] uppercase font-mono tracking-wider text-[#1E2025]/60 dark:text-[#F8F9FA]/60 font-medium">Research Papers</span>
+                  <span className="block text-xl sm:text-2xl font-black text-[#1E2025] dark:text-[#F8F9FA] font-mono">{heroCms.kpi1Value || '12+'}</span>
+                  <span className="block text-[9px] sm:text-[10px] uppercase font-mono tracking-wider text-[#1E2025]/60 dark:text-[#F8F9FA]/60 font-medium">{heroCms.kpi1Label || 'Research Papers'}</span>
                 </ScrollListItem>
                 <ScrollListItem className="p-3 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] text-left">
-                  <span className="block text-xl sm:text-2xl font-black text-[#D3AE36] font-mono">3</span>
-                  <span className="block text-[9px] sm:text-[10px] uppercase font-mono tracking-wider text-[#1E2025]/60 dark:text-[#F8F9FA]/60 font-medium">Focus Disciplines</span>
+                  <span className="block text-xl sm:text-2xl font-black text-[#D3AE36] font-mono">{heroCms.kpi2Value || '3'}</span>
+                  <span className="block text-[9px] sm:text-[10px] uppercase font-mono tracking-wider text-[#1E2025]/60 dark:text-[#F8F9FA]/60 font-medium">{heroCms.kpi2Label || 'Focus Disciplines'}</span>
                 </ScrollListItem>
                 <ScrollListItem className="p-3 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] text-left">
-                  <span className="block text-xl sm:text-2xl font-black text-[#D3AE36] font-mono">Free</span>
-                  <span className="block text-[9px] sm:text-[10px] uppercase font-mono tracking-wider text-[#1E2025]/60 dark:text-[#F8F9FA]/60 font-medium">Open Access</span>
+                  <span className="block text-xl sm:text-2xl font-black text-[#D3AE36] font-mono">{heroCms.kpi3Value || 'Free'}</span>
+                  <span className="block text-[9px] sm:text-[10px] uppercase font-mono tracking-wider text-[#1E2025]/60 dark:text-[#F8F9FA]/60 font-medium">{heroCms.kpi3Label || 'Open Access'}</span>
                 </ScrollListItem>
               </ScrollListGroup>
 
@@ -256,7 +256,7 @@ export const InsightsPage = () => {
                 <div className="flex items-center justify-between pb-3 mb-3 text-xs font-mono">
                   <div className="flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-[#D3AE36] animate-pulse"></span>
-                    <span className="font-bold text-[#1E2025] dark:text-[#F8F9FA] uppercase tracking-wider">Featured Whitepaper</span>
+                    <span className="font-bold text-[#1E2025] dark:text-[#F8F9FA] uppercase tracking-wider">{heroCms.spotlightHeader || 'Featured Whitepaper'}</span>
                   </div>
                   <span className="text-[10px] text-[#D3AE36] font-bold uppercase">
                     {featuredArticle.readTime}
@@ -293,7 +293,7 @@ export const InsightsPage = () => {
                   to={`/insights/${featuredArticle.slug || 'innovations-high-strength-c80-concrete'}`}
                   className="rounded-full bg-[#D3AE36] hover:bg-[#C29F2F] active:scale-95 text-[#12151C] px-5 py-3 text-xs font-mono font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-2 shadow-md cursor-pointer"
                 >
-                  <span>Read Complete Paper</span>
+                  <span>{heroCms.spotlightBtnLabel || 'Read Complete Paper'}</span>
                   <ArrowRight size={13} className="text-[#12151C]" />
                 </Link>
 
@@ -351,7 +351,7 @@ export const InsightsPage = () => {
               <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#D3AE36] w-4 h-4" />
               <input
                 type="text"
-                placeholder="Search research papers, EBCS codes, ERA manuals..."
+                placeholder={heroCms.searchPlaceholder || 'Search research papers, EBCS codes, ERA manuals...'}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full bg-black/[0.04] dark:bg-white/[0.06] rounded-full pl-10 pr-9 py-2.5 text-xs text-[#1E2025] dark:text-[#F8F9FA] placeholder:text-[#1E2025]/50 dark:placeholder:text-[#F8F9FA]/50 focus:outline-none transition-colors"

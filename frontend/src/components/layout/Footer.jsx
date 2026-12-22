@@ -14,6 +14,7 @@ import {
 import lemmaImg from '../../assets/lemma.JPG';
 import { ScrollReveal } from '../common/ScrollMotion';
 import { usePageContent } from '../../context/PageContentContext';
+import { resolveSectionMedia } from '../../utils/pageContentSchema';
 
 const formatAdamaTime = () => {
   try {
@@ -51,18 +52,21 @@ export const Footer = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const navLinks = [
-    { name: 'Home', path: '/' },
-    { name: 'About & Brotherhood', path: '/about' },
-    { name: 'Projects', path: '/projects' },
-    { name: 'Services', path: '/services' },
-    { name: 'Experience', path: '/experience' },
-    { name: 'Insights', path: '/insights' },
-    { name: 'Resources', path: '/resources' },
-    { name: 'Testimonials', path: '/testimonials' },
-    { name: 'FAQ', path: '/faq' },
-    { name: 'Contact', path: '/contact#contact-form' }
-  ];
+  const navLinks = Array.isArray(footerCms.navLinks) && footerCms.navLinks.length > 0
+    ? footerCms.navLinks
+    : [
+        { name: 'Home', path: '/' },
+        { name: 'About & Brotherhood', path: '/about' },
+        { name: 'Projects', path: '/projects' },
+        { name: 'Services', path: '/services' },
+        { name: 'Experience', path: '/experience' },
+        { name: 'Insights', path: '/insights' },
+        { name: 'Resources', path: '/resources' },
+        { name: 'Testimonials', path: '/testimonials' },
+        { name: 'FAQ', path: '/faq' },
+        { name: 'Contact', path: '/contact#contact-form' }
+      ];
+  const avatarImage = resolveSectionMedia(footerCms.avatarImage, lemmaImg);
 
   return (
     <footer className="bg-[#12151C] text-[#F8F9FA] pt-14 pb-8 relative overflow-hidden transition-colors border-t border-white/5">
@@ -83,8 +87,8 @@ export const Footer = () => {
             <div className="relative shrink-0">
               <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full overflow-hidden border-2 border-[#D3AE36] shadow-lg">
                 <img 
-                  src={lemmaImg} 
-                  alt="Lemma Amensisa" 
+                  src={avatarImage} 
+                  alt={footerCms.name || 'Lemma Amensisa'} 
                   className="w-full h-full object-cover object-top" 
                 />
               </div>
@@ -135,7 +139,7 @@ export const Footer = () => {
               title="Copy Email Address"
             >
               {copied ? <Check size={14} className="text-emerald-400" /> : <Copy size={14} className="text-[#D3AE36]" />}
-              <span>{copied ? 'Copied!' : 'Copy Email'}</span>
+              <span>{copied ? 'Copied!' : (footerCms.copyButtonLabel || 'Copy Email')}</span>
             </button>
           </div>
 
@@ -221,7 +225,7 @@ export const Footer = () => {
         <ScrollReveal variant="fade" delay={0.14}>
         <div className="pt-6 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-[#F8F9FA]/60 font-mono">
           <p className="text-center sm:text-left">
-            Designed &amp; Engineered by <strong className="text-[#F8F9FA] font-bold">{footerCms.name}</strong> · &copy; {new Date().getFullYear()}
+            {footerCms.copyrightPrefix || 'Designed & Engineered by'} <strong className="text-[#F8F9FA] font-bold">{footerCms.name}</strong> · &copy; {new Date().getFullYear()}
           </p>
 
           <div className="flex items-center gap-4">
@@ -233,7 +237,7 @@ export const Footer = () => {
               className="hover:text-[#D3AE36] transition-colors flex items-center gap-1 text-[11px] uppercase tracking-wider cursor-pointer text-[#F8F9FA]/80"
               title="Back to Top"
             >
-              <span>Back to Top</span>
+              <span>{footerCms.backToTopLabel || 'Back to Top'}</span>
               <ChevronUp size={14} />
             </button>
           </div>

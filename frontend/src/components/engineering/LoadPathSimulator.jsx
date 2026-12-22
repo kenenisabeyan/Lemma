@@ -15,10 +15,13 @@ import {
   BookOpen
 } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
+import { usePageContent } from '../../context/PageContentContext';
 import { SlidingFilterTab, ScrollListGroup, ScrollListItem } from '../common/ScrollMotion';
 
 export const LoadPathSimulator = () => {
   const { isDark } = useTheme();
+  const { section } = usePageContent('labs');
+  const labCms = section('loadPathLab');
   const [loadMode, setLoadMode] = useState('wind'); // 'gravity', 'wind', 'seismic', 'thermal'
   const [intensity, setIntensity] = useState(70); // 10 to 100%
 
@@ -200,13 +203,13 @@ export const LoadPathSimulator = () => {
         <div>
           <div className="inline-flex items-center gap-2 py-1 text-xs font-mono text-[#D3AE36] mb-1.5 font-bold">
             <Gauge size={13} className="text-[#D3AE36]" />
-            <span>Interactive Structural Finite Element Simulator</span>
+            <span>{labCms.eyebrow || 'Interactive Structural Finite Element Simulator'}</span>
           </div>
           <h3 className="text-2xl sm:text-3xl font-extrabold text-[#1E2025] dark:text-[#F8F9FA] tracking-tight">
-            Structural Load Path &amp; Drift Mechanics
+            {labCms.title || 'Structural Load Path & Drift Mechanics'}
           </h3>
           <p className="text-xs sm:text-sm text-[#1E2025]/80 dark:text-[#F8F9FA]/80 mt-1 max-w-2xl leading-relaxed">
-            Simulate force vector distribution, lateral drift resistance, and energy dissipation on a 52-story dual-core outrigger skyscraper model in real-time.
+            {labCms.subtitle || 'Simulate force vector distribution, lateral drift resistance, and energy dissipation on a 52-story dual-core outrigger skyscraper model in real-time.'}
           </p>
         </div>
 
@@ -241,9 +244,9 @@ export const LoadPathSimulator = () => {
           <div className="w-full flex justify-between items-center text-[10px] font-mono text-[#1E2025]/75 dark:text-[#F8F9FA]/75">
             <span className="flex items-center gap-1.5 text-[#D3AE36] font-bold">
               <span className="w-2 h-2 rounded-full bg-[#D3AE36] animate-pulse"></span>
-              ELEVATION SECTION: TOWER CORE
+              {labCms.elevationLabel || 'ELEVATION SECTION: TOWER CORE'}
             </span>
-            <span className="font-semibold">H = 215m · 52 STORIES</span>
+            <span className="font-semibold">{labCms.buildingSpec || 'H = 215m · 52 STORIES'}</span>
           </div>
 
           {/* SVG Animated Tower Cross Section */}
@@ -525,10 +528,10 @@ export const LoadPathSimulator = () => {
           <div className="pt-3 flex flex-wrap justify-between items-center text-xs font-mono text-[#1E2025]/75 dark:text-[#F8F9FA]/75 gap-2">
             <div className="flex items-center gap-2">
               <ShieldCheck size={14} className="text-[#D3AE36]" />
-              <span>FEA Solver Model: ETABS v21 / SAP2000 Non-Linear Dynamic Engine</span>
+              <span>{labCms.solverModel || 'FEA Solver Model: ETABS v21 / SAP2000 Non-Linear Dynamic Engine'}</span>
             </div>
             <span className="text-[#D3AE36] font-bold text-[11px] tracking-wider uppercase">
-              ✦ ASTU SoCEA VERIFIED · Class of 2026
+              {labCms.verifyStamp || '✦ ASTU SoCEA VERIFIED · Class of 2026'}
             </span>
           </div>
 

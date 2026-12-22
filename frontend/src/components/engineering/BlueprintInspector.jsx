@@ -13,59 +13,24 @@ import {
   Maximize2 
 } from 'lucide-react';
 import { SlidingFilterTab } from '../common/ScrollMotion';
+import { usePageContent } from '../../context/PageContentContext';
+import { resolveSectionMedia } from '../../utils/pageContentSchema';
 
 export const BlueprintInspector = () => {
   const [activeLayer, setActiveLayer] = useState('wireframe'); // 'render', 'wireframe', 'rebar'
   const [selectedHotspot, setSelectedHotspot] = useState(1);
+  const { section } = usePageContent('labs');
+  const inspectorCms = section('blueprintInspector');
 
-  const hotspots = [
-    {
-      id: 1,
-      x: '50%',
-      y: '35%',
-      title: 'Dual System RC Coupled Shear Wall (L8)',
-      spec: 'C30/37 Concrete & S500 Rebar (EBCS EN 1992)',
-      code: 'EBCS EN 1998 Section 5.4 / Dual System',
-      description: 'Couples the central RC shear wall core to perimeter portal frames, reversing bending moments and dissipating seismic base shear across the Rift Valley tectonic axis.',
-      stressRatio: '0.74 (PASS)',
-      capacity: '28,000 kN Shear Resistance'
-    },
-    {
-      id: 2,
-      x: '50%',
-      y: '58%',
-      title: 'Ductile Moment-Resisting Beam-Column Joints',
-      spec: '135° Seismic Confinement Ties (Φ10 @ 100mm)',
-      code: 'EBCS EN 1998 Ductility Class Medium (DCM)',
-      description: 'Provides rotational ductility and confines column concrete core against high seismic axial loads, ensuring a strong-column weak-beam hierarchy.',
-      stressRatio: '0.62 (PASS)',
-      capacity: 'High Ductility Class DCM Compliance'
-    },
-    {
-      id: 3,
-      x: '30%',
-      y: '72%',
-      title: 'Reinforced Concrete Solid Two-Way Slab',
-      spec: '200mm Thickness with Ribbed Grade 60 Rebar',
-      code: 'EBCS EN 1992-1-1 Serviceability Deflection',
-      description: 'Cast-in-place two-way solid slab with top and bottom reinforcement meshes, maintaining rigid diaphragm behavior under horizontal wind and earthquake loads.',
-      stressRatio: '0.68 (PASS)',
-      capacity: 'Deflection Limit: L/250 (Calculated: L/480)'
-    },
-    {
-      id: 4,
-      x: '50%',
-      y: '90%',
-      title: 'Dense Stratum Footing with Grade Tie Beams',
-      spec: 'Reinforced Concrete Pad Footing (3.2m x 3.2m)',
-      code: 'EBCS EN 1997 Geotechnical Standard',
-      description: 'Isolated pad footings seated onto dense volcanic agglomerate / ignimbrite strata with strap beams to resist differential settlement in expansive soil.',
-      stressRatio: '0.55 (PASS)',
-      capacity: '220 kPa Allowable Ground Bearing'
-    }
-  ];
+  const hotspots = (Array.isArray(inspectorCms.hotspots) && inspectorCms.hotspots.length > 0
+    ? inspectorCms.hotspots
+    : []
+  ).map((h, idx) => ({
+    ...h,
+    id: h.id || idx + 1
+  }));
 
-  const currentHotspot = hotspots.find((h) => h.id === selectedHotspot) || hotspots[0];
+  const currentHotspot = hotspots.find((h) => Number(h.id) === Number(selectedHotspot)) || hotspots[0] || {};
 
   return (
     <div className="py-6 relative overflow-hidden transition-colors duration-200">
@@ -78,13 +43,13 @@ export const BlueprintInspector = () => {
         <div>
           <div className="inline-flex items-center gap-2 px-3 py-1 text-xs font-mono text-[#D3AE36] mb-2 font-semibold">
             <Compass size={13} className="text-[#D3AE36]" />
-            Multi-Layer Engineering Drawing Inspector
+            {inspectorCms.eyebrow || 'Multi-Layer Engineering Drawing Inspector'}
           </div>
           <h3 className="text-2xl sm:text-3xl font-extrabold text-[#1E2025] tracking-tight dark:text-[#F8F9FA]">
-            CAD Elevation & Stress Layer Discretization
+            {inspectorCms.title || 'CAD Elevation & Stress Layer Discretization'}
           </h3>
           <p className="text-xs sm:text-sm text-[#1E2025]/85 dark:text-[#F8F9FA]/85 font-mono mt-1">
-            Toggle between architectural render, structural FEA wireframe, and rebar post-tensioning placement.
+            {inspectorCms.subtitle || 'Toggle between architectural render, structural FEA wireframe, and rebar post-tensioning placement.'}
           </p>
         </div>
 
@@ -123,8 +88,8 @@ export const BlueprintInspector = () => {
               className="absolute inset-0"
             >
               <img 
-                src="https://images.unsplash.com/photo-1541971875076-8f970d573be6?auto=format&fit=crop&q=80" 
-                alt="Nexus Tower Architecture"
+                src={resolveSectionMedia(inspectorCms.renderImage, 'https://images.unsplash.com/photo-1541971875076-8f970d573be6?auto=format&fit=crop&q=80')} 
+                alt="Architectural Blueprint Render"
                 className="w-full h-full object-cover grayscale opacity-80"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/40"></div>
@@ -220,9 +185,9 @@ export const BlueprintInspector = () => {
 
           {/* Technical Corner Stamp Block */}
           <div className="absolute bottom-3 left-3 right-3 flex justify-between items-center text-[9px] font-mono text-[#F8F9FA]/80 bg-black/85 backdrop-blur-md px-3 py-1.5 rounded-xl z-20">
-            <span>DRAWING: S-104 (SCHEMATIC ELEVATION)</span>
-            <span className="text-[#D3AE36] font-bold">CLICK NODES 1-4 TO INSPECT</span>
-            <span>SCALE: 1:500</span>
+            <span>{inspectorCms.drawingNumber || 'DRAWING: S-104 (SCHEMATIC ELEVATION)'}</span>
+            <span className="text-[#D3AE36] font-bold">CLICK NODES 1-{hotspots.length || 4} TO INSPECT</span>
+            <span>{inspectorCms.scaleText || 'SCALE: 1:500'}</span>
           </div>
 
         </div>
@@ -272,9 +237,9 @@ export const BlueprintInspector = () => {
             {/* ASTU SoCEA Seal */}
             <div className="pt-4 flex items-center justify-between text-[11px] text-[#1E2025] dark:text-[#F8F9FA]">
               <span className="flex items-center gap-1.5">
-                <ShieldCheck size={14} className="text-[#D3AE36]" /> ASTU SoCEA Capstone Detail
+                <ShieldCheck size={14} className="text-[#D3AE36]" /> {inspectorCms.sealText || 'ASTU SoCEA Capstone Detail'}
               </span>
-              <span className="text-[#D3AE36] font-bold">EBCS EN VERIFIED</span>
+              <span className="text-[#D3AE36] font-bold">{inspectorCms.verifiedTag || 'EBCS EN VERIFIED'}</span>
             </div>
           </div>
 

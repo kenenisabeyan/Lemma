@@ -22,6 +22,7 @@ import {
 import { Modal } from '../../components/common/Modal';
 import { useFetch } from '../../hooks/useFetch';
 import { resolveMediaUrl } from '../../services/api';
+import { usePageContent } from '../../context/PageContentContext';
 import { BlueprintInspector } from '../../components/engineering/BlueprintInspector';
 import { BlueprintReveal } from '../../components/engineering/BlueprintReveal';
 import { Hero3DCanvas } from '../../components/engineering/Hero3DCanvas';
@@ -179,6 +180,8 @@ export const CaseStudyPage = () => {
   const navigate = useNavigate();
   const [copied, setCopied] = useState(false);
   const phasesRef = useRef(null);
+  const { section } = usePageContent('projects');
+  const ctaCms = section('ctaBanner');
 
   const { data, loading, error } = useFetch(`/projects/${slug}`);
   const { data: allData } = useFetch('/projects');
@@ -607,20 +610,20 @@ export const CaseStudyPage = () => {
             <div className="text-left max-w-2xl space-y-2">
               <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-[#D3AE36] font-bold">
                 <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                <span>Available for Technical Consultations &amp; Capstone Defense</span>
+                <span>{ctaCms.badge || 'Available for Technical Consultations & Capstone Defense'}</span>
               </div>
               <h3 className="text-2xl sm:text-3xl font-black text-[#1E2025] dark:text-[#F8F9FA] tracking-tight leading-snug">
-                Facing an <span className="text-[#D3AE36]">Ambitious</span> Civil or Structural Engineering Challenge?
+                {ctaCms.headline}
               </h3>
               <p className="text-xs sm:text-sm text-[#1E2025]/80 dark:text-[#F8F9FA]/80 leading-relaxed">
-                Connect with our ASTU 5th-year graduating civil engineering team to review technical drawings, EBCS code compliance, or explore capstone graduate collaborations.
+                {ctaCms.description}
               </p>
             </div>
             <button
               onClick={() => navigate('/contact#contact-form')}
               className="rounded-full bg-[#D3AE36] hover:bg-[#C29F2F] text-[#12151C] px-8 py-4 text-xs font-mono font-extrabold uppercase tracking-wider transition-all shadow-md shrink-0 flex items-center gap-2 cursor-pointer active:scale-95"
             >
-              <span>Connect With Our Team</span>
+              <span>{ctaCms.ctaLabel || 'Connect With Our Team'}</span>
               <ArrowUpRight size={15} />
             </button>
           </div>

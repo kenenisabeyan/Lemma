@@ -14,8 +14,11 @@ import {
   ShieldCheck, 
   Sliders
 } from 'lucide-react';
+import { usePageContent } from '../../context/PageContentContext';
 
 export const StructuralScopeEstimator = ({ onApplyScope }) => {
+  const { section } = usePageContent('labs');
+  const estCms = section('scopeEstimator');
   const [buildingType, setBuildingType] = useState('high-rise');
   const [grossArea, setGrossArea] = useState(85000);
   const [stories, setStories] = useState(11);
@@ -24,41 +27,16 @@ export const StructuralScopeEstimator = ({ onApplyScope }) => {
   const [seismicCategory, setSeismicCategory] = useState('Zone-4');
   const [activeTab, setActiveTab] = useState('deliverables');
 
-  // Building type presets
-  const buildingTypes = [
-    {
-      id: 'high-rise',
-      name: 'Multi-Story RC Frame (B+G+10)',
-      icon: Building2,
-      defaultStories: 11,
-      defaultArea: 85000,
-      desc: 'Commercial & residential towers requiring ETABS 3D lateral shear wall and EBCS EN 1998 seismic analysis.'
-    },
-    {
-      id: 'bridge',
-      name: 'Awash River Highway Bridge',
-      icon: Activity,
-      defaultStories: 1,
-      defaultArea: 45000,
-      desc: 'Prestressed concrete girder / continuous RC deck slab over river gorges per ERA Bridge Design Manual.'
-    },
-    {
-      id: 'highway',
-      name: 'ERA Highway Alignment',
-      icon: Layers,
-      defaultStories: 1,
-      defaultArea: 120000,
-      desc: 'AutoCAD Civil 3D geometric corridor, super-elevation, and earthwork mass-haul balancing.'
-    },
-    {
-      id: 'foundation',
-      name: 'Expansive Soil Foundation',
-      icon: ShieldCheck,
-      defaultStories: 5,
-      defaultArea: 35000,
-      desc: 'Isolated footings with stiffened strap beams over active black cotton clay formations in Adama.'
-    }
-  ];
+  const iconCycle = [Building2, Activity, Layers, ShieldCheck];
+  const buildingTypes = (Array.isArray(estCms.archetypes) && estCms.archetypes.length > 0
+    ? estCms.archetypes
+    : []
+  ).map((t, idx) => ({
+    ...t,
+    icon: iconCycle[idx % iconCycle.length],
+    defaultStories: Number(t.defaultStories) || 1,
+    defaultArea: Number(t.defaultArea) || 45000
+  }));
 
   const handleTypeChange = (typeId) => {
     setBuildingType(typeId);
@@ -109,13 +87,13 @@ export const StructuralScopeEstimator = ({ onApplyScope }) => {
         <div>
           <div className="inline-flex items-center gap-2 rounded-full bg-[#D3AE36]/15 px-3.5 py-1 text-xs font-mono text-[#D3AE36] mb-2 font-bold">
             <Sliders size={13} />
-            <span>ASTU Capstone Feasibility Telemetry</span>
+            <span>{estCms.badge || 'ASTU Capstone Feasibility Telemetry'}</span>
           </div>
           <h3 className="text-2xl sm:text-3xl font-extrabold text-[#1E2025] dark:text-zinc-100 tracking-tight">
-            Civil Engineering Scope &amp; <span className="text-[#D3AE36]">Deliverables</span> Estimator
+            {estCms.titlePrefix || 'Civil Engineering Scope &'} <span className="text-[#D3AE36]">{estCms.titleAccent || 'Deliverables'}</span> {estCms.titleSuffix || 'Estimator'}
           </h3>
           <p className="text-xs sm:text-sm text-[#1E2025] dark:text-zinc-400 mt-1 max-w-2xl leading-relaxed">
-            Configure your project parameters to estimate calculation package volume, CAD/BIM drawing sheets, design timeline, and material optimization per Ethiopian standards.
+            {estCms.subtitle || 'Configure your project parameters to estimate calculation package volume, CAD/BIM drawing sheets, design timeline, and material optimization per Ethiopian standards.'}
           </p>
         </div>
 
@@ -124,7 +102,7 @@ export const StructuralScopeEstimator = ({ onApplyScope }) => {
           <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></div>
           <div className="text-left font-mono">
             <span className="text-[9px] text-[#1E2025]/70 dark:text-zinc-400 block uppercase">CALC ENGINE</span>
-            <span className="text-xs font-bold text-[#1E2025] dark:text-zinc-200">EBCS EN / ERA 2024</span>
+            <span className="text-xs font-bold text-[#1E2025] dark:text-zinc-200">{estCms.engineBadge || 'EBCS EN / ERA 2024'}</span>
           </div>
         </div>
       </div>
@@ -383,10 +361,10 @@ export const StructuralScopeEstimator = ({ onApplyScope }) => {
               onClick={handleApply}
               className="w-full rounded-full bg-[#D3AE36] hover:bg-[#C29F2F] text-[#12151C] py-3.5 px-6 text-xs font-extrabold uppercase tracking-wider transition-all shadow-md flex items-center justify-center gap-2"
             >
-              Apply Scope to Inquiry Brief <ArrowRight size={14} />
+              {estCms.applyLabel || 'Apply Scope to Inquiry Brief'} <ArrowRight size={14} />
             </button>
-            <p className="text-[10px] font-mono text-center text-[#1E2025]/80 mt-2">
-              Populates your parameters directly into the confidential inquiry form below.
+            <p className="text-[10px] font-mono text-center text-[#1E2025]/80 dark:text-[#F8F9FA]/70 mt-2">
+              {estCms.applyNote || 'Populates your parameters directly into the confidential inquiry form below.'}
             </p>
           </div>
 

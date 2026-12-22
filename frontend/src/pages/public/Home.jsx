@@ -25,6 +25,7 @@ import {
 import { useFetch } from '../../hooks/useFetch';
 import { resolveMediaUrl } from '../../services/api';
 import { usePageContent } from '../../context/PageContentContext';
+import { resolveSectionMedia } from '../../utils/pageContentSchema';
 import { formatDate } from '../../utils/formatDates';
 import { TechMarquee } from '../../components/common/TechMarquee';
 import { Hero3DCanvas } from '../../components/engineering/Hero3DCanvas';
@@ -52,93 +53,33 @@ export const Home = () => {
   const [activeBrotherIndex, setActiveBrotherIndex] = useState(0);
   const { section } = usePageContent('home');
   const heroCms = section('hero');
+  const showcaseCms = section('heroShowcase');
   const disciplinesCms = section('disciplines');
   const brotherhoodBarCms = section('brotherhoodBar');
   const featuredCms = section('featuredProjects');
   const newsCms = section('latestNews');
   const ctaCms = section('ctaBanner');
 
-  const brotherhoodMembers = [
-    {
-      name: 'Lemma Amensisa',
-      role: 'Senior Capstone Lead & Structural Dynamics',
-      sub: 'Adama Science & Technology University · SoCEA',
-      img: lemmaImg,
-      badge: 'Team Lead · Class of 2026'
-    },
-    {
-      name: 'Structural Modeling Cohort',
-      role: 'ETABS 3D Seismic & Beam-Column Joint Detailing',
-      sub: 'EBCS EN 1998 Seismic Ductility · Eurocode 2',
-      img: lemmaTwoImg,
-      badge: 'FEA Specialist'
-    },
-    {
-      name: 'Highway Infrastructure Specialist',
-      role: 'Civil 3D Geometric Corridor & Mass-Haul',
-      sub: 'ERA 2024 Road Standards · Earthwork Balance',
-      img: lemmaThreeImg,
-      badge: 'ERA Certified'
-    },
-    {
-      name: 'Geotechnical & Foundation Engineer',
-      role: 'Expansive Clay Soil Stabilization & Caisson Piles',
-      sub: 'EBCS EN 1997 Geotechnical · Lime Mitigation',
-      img: lemmaFourImg,
-      badge: 'Soil & Bedrock Lead'
-    },
-    {
-      name: 'Site QC & Field Supervision Officer',
-      role: 'Total Station Surveying & Concrete Slump/Cube QC',
-      sub: 'OCC Site Internship · Bar Bending Schedules (BBS)',
-      img: 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&q=80',
-      badge: 'Site QC Trainee'
-    },
-    {
-      name: 'Hydraulic & Water Resources Engineer',
-      role: 'Corridor Drainage, Culverts & Watershed Runoff',
-      sub: 'Hydraulic Modeling · Flood Risk Mitigation',
-      img: 'https://images.unsplash.com/photo-1578328819058-b69f3a3b0f6b?auto=format&fit=crop&q=80',
-      badge: 'Drainage Lead'
-    }
-  ];
+  const brotherhoodMembers = (Array.isArray(brotherhoodBarCms.members) && brotherhoodBarCms.members.length > 0
+    ? brotherhoodBarCms.members
+    : []
+  ).map((member) => ({
+    ...member,
+    img: resolveSectionMedia(member.img, lemmaImg)
+  }));
 
   const [selectedCaseStudy, setSelectedCaseStudy] = useState(null);
   const [isVideoModalOpen, setIsVideoModalOpen] = useState(false);
   const [activeHeroProjectIdx, setActiveHeroProjectIdx] = useState(0);
 
-  const heroProjects = [
-    {
-      id: '1',
-      title: 'ASTU Central Multipurpose Complex',
-      category: 'Structural & Buildings',
-      metric: '5-Story Dual RC Core',
-      tag: 'EBCS EN 1992 · ETABS FEA',
-      imageUrl: 'https://images.unsplash.com/photo-1541971875076-8f970d573be6?auto=format&fit=crop&q=80',
-      slug: 'astu-central-multipurpose-complex',
-      location: 'ASTU Campus, Adama'
-    },
-    {
-      id: '2',
-      title: 'Awash River Highway Link Bridge',
-      category: 'Highway & Transportation',
-      metric: '180m Prestressed Box Girder',
-      tag: 'ERA Manuals · SAP2000',
-      imageUrl: 'https://images.unsplash.com/photo-1545558014-8692077e9b5c?auto=format&fit=crop&q=80',
-      slug: 'awash-river-highway-link-bridge',
-      location: 'Awash Transit Corridor'
-    },
-    {
-      id: '3',
-      title: 'Adama Smart Commercial Plaza',
-      category: 'Geotechnical & Foundation',
-      metric: 'Mat Foundation on Expansive Clay',
-      tag: 'EBCS 7 · Lime Stabilization',
-      imageUrl: 'https://images.unsplash.com/photo-1579202673506-ca3ce28943ef?auto=format&fit=crop&q=80',
-      slug: 'adama-smart-commercial-plaza',
-      location: 'Downtown Adama'
-    }
-  ];
+  const heroProjects = (Array.isArray(showcaseCms.items) && showcaseCms.items.length > 0
+    ? showcaseCms.items
+    : []
+  ).map((item, idx) => ({
+    ...item,
+    id: item.id || String(idx + 1),
+    imageUrl: resolveSectionMedia(item.imageUrl, 'https://images.unsplash.com/photo-1541971875076-8f970d573be6?auto=format&fit=crop&q=80')
+  }));
 
   const rotatingDisciplines = (heroCms.rotatingList || '')
     .split('\n')
@@ -285,9 +226,14 @@ export const Home = () => {
     }
   ];
 
-  const liveFeatured = (liveProjectsData?.projects || []).filter(p => p.isFeatured);
-  const featuredProjects = (liveFeatured.length >= 3
-    ? liveFeatured.slice(0, 3)
+  const liveProjects = liveProjectsData?.projects || [];
+  const liveFeatured = liveProjects.filter((p) => p.isFeatured);
+  const combinedLiveFeatured = [
+    ...liveFeatured,
+    ...liveProjects.filter((p) => !p.isFeatured)
+  ].slice(0, 3);
+  const featuredProjects = (combinedLiveFeatured.length > 0
+    ? combinedLiveFeatured
     : defaultFeaturedProjects
   ).map((p, idx) => ({
     ...defaultFeaturedProjects[idx % defaultFeaturedProjects.length],
@@ -313,7 +259,7 @@ export const Home = () => {
     }
   ];
 
-  const endorsements = (liveTestimonialsData?.testimonials?.length >= 2
+  const endorsements = (liveTestimonialsData?.testimonials?.length > 0
     ? liveTestimonialsData.testimonials.slice(0, 2).map((t) => ({
         name: t.clientName,
         role: t.clientRole,
@@ -395,7 +341,7 @@ export const Home = () => {
 
                 {/* Rotating Focus Tag */}
                 <div className="flex items-center gap-2 text-xs font-mono pt-1">
-                  <span className="font-semibold text-[#1E2025]/60 dark:text-[#F8F9FA]/60 uppercase tracking-wider text-[10px]">Active Focus:</span>
+                  <span className="font-semibold text-[#1E2025]/60 dark:text-[#F8F9FA]/60 uppercase tracking-wider text-[10px]">{heroCms.activeFocusLabel || 'Active Focus:'}</span>
                   <AnimatePresence mode="wait">
                     <motion.span
                       key={disciplineIndex % safeRotatingDisciplines.length}
@@ -444,11 +390,11 @@ export const Home = () => {
               >
                 <ScrollListItem>
                   <span className="block text-2xl sm:text-3xl font-black text-[#1E2025] dark:text-[#F8F9FA] font-mono leading-none">{settings.yearsExp || '5th Year'}</span>
-                  <span className="block text-[10px] sm:text-[11px] uppercase font-mono tracking-wider text-[#1E2025]/60 dark:text-[#F8F9FA]/60 font-semibold mt-1">Academic Level</span>
+                  <span className="block text-[10px] sm:text-[11px] uppercase font-mono tracking-wider text-[#1E2025]/60 dark:text-[#F8F9FA]/60 font-semibold mt-1">{heroCms.kpi1Label || 'Academic Level'}</span>
                 </ScrollListItem>
                 <ScrollListItem>
                   <span className="block text-2xl sm:text-3xl font-black text-[#D3AE36] font-mono leading-none">{settings.projectsCount || '25+'}</span>
-                  <span className="block text-[10px] sm:text-[11px] uppercase font-mono tracking-wider text-[#1E2025]/60 dark:text-[#F8F9FA]/60 font-semibold mt-1">Capstone Works</span>
+                  <span className="block text-[10px] sm:text-[11px] uppercase font-mono tracking-wider text-[#1E2025]/60 dark:text-[#F8F9FA]/60 font-semibold mt-1">{heroCms.kpi2Label || 'Capstone Works'}</span>
                 </ScrollListItem>
                 <ScrollListItem>
                   <span className="block text-2xl sm:text-3xl font-black text-[#D3AE36] font-mono leading-none">{heroCms.kpi3Value}</span>
@@ -472,7 +418,7 @@ export const Home = () => {
                   <div className="flex items-center gap-3">
                     <img 
                       src={settings.avatarUrl || lemmaImg} 
-                      alt="Lemma Amensisa" 
+                      alt={settings.engineerName || 'Lemma Amensisa'} 
                       className="w-11 h-11 rounded-full object-cover object-top shadow-md shrink-0" 
                     />
                     <div>
@@ -480,31 +426,35 @@ export const Home = () => {
                         {settings.engineerName || 'Lemma Amensisa'}
                       </span>
                       <span className="text-[10px] font-mono text-[#D3AE36] font-semibold block mt-0.5">
-                        ASTU Civil Engineering · Class of 2026
+                        {heroCms.showcaseSub || 'ASTU Civil Engineering · Class of 2026'}
                       </span>
                     </div>
                   </div>
 
                   <span className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 font-bold bg-emerald-500/10 px-3 py-1 rounded-full flex items-center gap-1.5 shrink-0">
                     <ShieldCheck size={13} />
-                    <span>EBCS VERIFIED</span>
+                    <span>{heroCms.ebcsBadge || 'EBCS VERIFIED'}</span>
                   </span>
                 </div>
 
                 {/* Main Visual Display Frame */}
+                {heroProjects.length > 0 && (() => {
+                  const safeHeroIdx = activeHeroProjectIdx % heroProjects.length;
+                  const activeProj = heroProjects[safeHeroIdx];
+                  return (
+                <>
                 <div 
                   className="relative aspect-[16/10] rounded-2xl overflow-hidden group cursor-pointer shadow-xl"
                   onClick={() => {
-                    const activeHero = heroProjects[activeHeroProjectIdx];
-                    const matched = featuredProjects.find(p => p.slug === activeHero.slug) || featuredProjects[activeHeroProjectIdx] || featuredProjects[0];
+                    const matched = featuredProjects.find(p => p.slug === activeProj.slug) || featuredProjects[safeHeroIdx] || featuredProjects[0];
                     setSelectedCaseStudy(matched);
                   }}
                 >
                   <AnimatePresence mode="wait">
                     <motion.img
-                      key={activeHeroProjectIdx}
-                      src={heroProjects[activeHeroProjectIdx].imageUrl}
-                      alt={heroProjects[activeHeroProjectIdx].title}
+                      key={safeHeroIdx}
+                      src={activeProj.imageUrl}
+                      alt={activeProj.title}
                       initial={{ opacity: 0, scale: 1.04 }}
                       animate={{ opacity: 1, scale: 1 }}
                       exit={{ opacity: 0, scale: 1 }}
@@ -514,19 +464,19 @@ export const Home = () => {
                   </AnimatePresence>
 
                   <div className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md text-[10px] font-mono text-white font-semibold flex items-center gap-1 opacity-90 group-hover:opacity-100 group-hover:scale-105 transition-all">
-                    <span>View Case Study</span>
+                    <span>{heroCms.viewStudyLabel || 'View Case Study'}</span>
                     <ArrowUpRight size={12} className="text-[#D3AE36]" />
                   </div>
 
                   <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent p-4 flex flex-col justify-end pointer-events-none">
                     <span className="text-[10px] font-mono text-[#D3AE36] uppercase font-bold tracking-wider mb-0.5">
-                      {heroProjects[activeHeroProjectIdx].category} · {heroProjects[activeHeroProjectIdx].location}
+                      {activeProj.category} · {activeProj.location}
                     </span>
                     <h4 className="text-sm sm:text-base font-extrabold text-white leading-snug drop-shadow-sm">
-                      {heroProjects[activeHeroProjectIdx].title}
+                      {activeProj.title}
                     </h4>
                     <span className="text-[11px] font-mono text-white/80 mt-1">
-                      {heroProjects[activeHeroProjectIdx].tag} · {heroProjects[activeHeroProjectIdx].metric}
+                      {activeProj.tag} · {activeProj.metric}
                     </span>
                   </div>
                 </div>
@@ -534,10 +484,10 @@ export const Home = () => {
                 {/* Project Switcher Tabs */}
                 <div className="grid grid-cols-3 gap-2.5 pt-1">
                   {heroProjects.map((proj, idx) => {
-                    const isSelected = activeHeroProjectIdx === idx;
+                    const isSelected = safeHeroIdx === idx;
                     return (
                       <button
-                        key={proj.id}
+                        key={proj.id || idx}
                         onClick={() => setActiveHeroProjectIdx(idx)}
                         className={`p-2 rounded-xl text-left transition-all duration-200 flex items-center gap-2 cursor-pointer ${
                           isSelected
@@ -557,6 +507,9 @@ export const Home = () => {
                     );
                   })}
                 </div>
+                </>
+                  );
+                })()}
               </motion.div>
               </ScrollParallax>
             </div>
@@ -644,10 +597,14 @@ export const Home = () => {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
               
               {/* Left Profile Preview */}
+              {brotherhoodMembers.length > 0 && (() => {
+                const safeBrotherIdx = activeBrotherIndex % brotherhoodMembers.length;
+                const activeBrother = brotherhoodMembers[safeBrotherIdx];
+                return (
               <div className="lg:col-span-5 flex items-center gap-5">
                 <AnimatePresence mode="wait">
                   <motion.div
-                    key={activeBrotherIndex}
+                    key={safeBrotherIdx}
                     initial={{ opacity: 0, x: -12 }}
                     animate={{ opacity: 1, x: 0 }}
                     exit={{ opacity: 0, x: 12 }}
@@ -656,30 +613,32 @@ export const Home = () => {
                   >
                     <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden shrink-0 shadow-md">
                       <img
-                        src={brotherhoodMembers[activeBrotherIndex].img}
-                        alt={brotherhoodMembers[activeBrotherIndex].name}
+                        src={activeBrother.img}
+                        alt={activeBrother.name}
                         className="w-full h-full object-cover"
                       />
                     </div>
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
                         <span className="text-xs font-mono text-[#D3AE36] font-bold uppercase tracking-wider">
-                          {brotherhoodMembers[activeBrotherIndex].badge}
+                          {activeBrother.badge}
                         </span>
                       </div>
                       <h4 className="font-extrabold text-lg text-[#1E2025] dark:text-[#F8F9FA] leading-tight">
-                        {brotherhoodMembers[activeBrotherIndex].name}
+                        {activeBrother.name}
                       </h4>
                       <p className="text-xs text-[#1E2025]/75 dark:text-[#F8F9FA]/75">
-                        {brotherhoodMembers[activeBrotherIndex].role}
+                        {activeBrother.role}
                       </p>
                       <p className="text-[10px] font-mono text-[#1E2025]/60 dark:text-[#F8F9FA]/60">
-                        {brotherhoodMembers[activeBrotherIndex].sub}
+                        {activeBrother.sub}
                       </p>
                     </div>
                   </motion.div>
                 </AnimatePresence>
               </div>
+                );
+              })()}
 
               {/* Right: Cohort Selector Strip & Bio */}
               <div className="lg:col-span-7 flex flex-col justify-between gap-4">
@@ -783,7 +742,7 @@ export const Home = () => {
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                     <div className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md text-[10px] font-mono text-white flex items-center gap-1">
-                      <span>View Study</span>
+                      <span>{featuredCms.cardBadgeLabel || 'View Study'}</span>
                       <ArrowUpRight size={11} className="text-[#D3AE36]" />
                     </div>
                   </div>
@@ -813,7 +772,7 @@ export const Home = () => {
                     {p.standard}
                   </span>
                   <span className="text-[#D3AE36] font-bold shrink-0">
-                    Case Study ↗
+                    {featuredCms.cardActionLabel || 'Case Study ↗'}
                   </span>
                 </div>
               </ScrollSpotlightCard>
@@ -889,7 +848,7 @@ export const Home = () => {
                     </div>
                     <div className="mt-4 pt-3 flex items-center justify-between text-[11px] font-mono">
                       <span className="text-[#1E2025]/60 dark:text-[#F8F9FA]/60">{post.readTime || '5 min read'}</span>
-                      <span className="text-[#D3AE36] font-bold">Read Post ↗</span>
+                      <span className="text-[#D3AE36] font-bold">{newsCms.readPostLabel || 'Read Post ↗'}</span>
                     </div>
                   </Link>
                 </ScrollSpotlightCard>
@@ -955,7 +914,7 @@ export const Home = () => {
               {/* Direct Buttons */}
               <div className="flex flex-wrap items-center gap-4 shrink-0">
                 <a
-                  href="tel:+251934830919"
+                  href={`tel:${ctaCms.phoneHref || '+251934830919'}`}
                   className="rounded-full bg-[#D3AE36] hover:bg-[#C29F2F] text-[#12151C] px-6 sm:px-7 py-3.5 font-bold text-xs font-mono uppercase tracking-wider transition-all flex items-center gap-2 shadow-sm active:scale-95 cursor-pointer"
                 >
                   <Phone size={14} />

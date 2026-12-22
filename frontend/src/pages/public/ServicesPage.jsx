@@ -160,13 +160,13 @@ export const ServicesPage = () => {
                     <ScrollListItem className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-black/[0.04] dark:bg-white/[0.05]">
                       <span className="text-[#D3AE36] font-bold">✦</span>
                       <span className="text-[#1E2025]/90 dark:text-[#F8F9FA]/90 text-[11px] truncate">
-                        <strong className="text-[#1E2025] dark:text-[#F8F9FA] font-bold">EBCS EN:</strong> RC &amp; Seismic FEA
+                        <strong className="text-[#1E2025] dark:text-[#F8F9FA] font-bold">{heroCms.bullet1Title || 'EBCS EN:'}</strong> {heroCms.bullet1Text || 'RC & Seismic FEA'}
                       </span>
                     </ScrollListItem>
                     <ScrollListItem className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-black/[0.04] dark:bg-white/[0.05]">
                       <span className="text-[#D3AE36] font-bold">✦</span>
                       <span className="text-[#1E2025]/90 dark:text-[#F8F9FA]/90 text-[11px] truncate">
-                        <strong className="text-[#1E2025] dark:text-[#F8F9FA] font-bold">ERA 2024:</strong> Geometry &amp; Mass-Haul
+                        <strong className="text-[#1E2025] dark:text-[#F8F9FA] font-bold">{heroCms.bullet2Title || 'ERA 2024:'}</strong> {heroCms.bullet2Text || 'Geometry & Mass-Haul'}
                       </span>
                     </ScrollListItem>
                   </ScrollListGroup>
@@ -207,16 +207,16 @@ export const ServicesPage = () => {
                 className="grid grid-cols-3 gap-2.5 pt-1 w-max"
               >
                 <ScrollListItem className="px-3.5 py-2 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] text-left">
-                  <span className="block text-base sm:text-lg font-black text-zinc-900 dark:text-white font-mono">4</span>
-                  <span className="block text-[9px] sm:text-[10px] uppercase font-mono tracking-wider text-zinc-500 font-medium">Core Disciplines</span>
+                  <span className="block text-base sm:text-lg font-black text-zinc-900 dark:text-white font-mono">{heroCms.kpi1Value || '4'}</span>
+                  <span className="block text-[9px] sm:text-[10px] uppercase font-mono tracking-wider text-zinc-500 font-medium">{heroCms.kpi1Label || 'Core Disciplines'}</span>
                 </ScrollListItem>
                 <ScrollListItem className="px-3.5 py-2 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] text-left">
-                  <span className="block text-base sm:text-lg font-black text-[#D3AE36] font-mono">5th</span>
-                  <span className="block text-[9px] sm:text-[10px] uppercase font-mono tracking-wider text-zinc-500 font-medium">Academic Year</span>
+                  <span className="block text-base sm:text-lg font-black text-[#D3AE36] font-mono">{heroCms.kpi2Value || '5th'}</span>
+                  <span className="block text-[9px] sm:text-[10px] uppercase font-mono tracking-wider text-zinc-500 font-medium">{heroCms.kpi2Label || 'Academic Year'}</span>
                 </ScrollListItem>
                 <ScrollListItem className="px-3.5 py-2 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] text-left">
-                  <span className="block text-base sm:text-lg font-black text-[#D3AE36] font-mono">100%</span>
-                  <span className="block text-[9px] sm:text-[10px] uppercase font-mono tracking-wider text-zinc-500 font-medium">Defense Readiness</span>
+                  <span className="block text-base sm:text-lg font-black text-[#D3AE36] font-mono">{heroCms.kpi3Value || '100%'}</span>
+                  <span className="block text-[9px] sm:text-[10px] uppercase font-mono tracking-wider text-zinc-500 font-medium">{heroCms.kpi3Label || 'Defense Readiness'}</span>
                 </ScrollListItem>
               </ScrollListGroup>
 
@@ -236,9 +236,9 @@ export const ServicesPage = () => {
                 <div className="flex items-center justify-between pb-3 mb-4 border-b border-zinc-200/80 dark:border-white/10 text-xs font-mono">
                   <div className="flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-[#D3AE36] animate-pulse"></span>
-                    <span className="font-bold text-zinc-900 dark:text-zinc-100 uppercase tracking-wider">Practice Pillars Matrix</span>
+                    <span className="font-bold text-zinc-900 dark:text-zinc-100 uppercase tracking-wider">{heroCms.matrixTitle || 'Practice Pillars Matrix'}</span>
                   </div>
-                  <span className="text-[10px] text-zinc-500 font-mono">Select Module</span>
+                  <span className="text-[10px] text-zinc-500 font-mono">{heroCms.matrixActionLabel || 'Select Module'}</span>
                 </div>
 
                 {/* Pillar Clickable Tiles */}
@@ -288,12 +288,12 @@ export const ServicesPage = () => {
 
                 {/* Quick Action below pillars */}
                 <div className="mt-4 pt-3.5 border-t border-zinc-200/80 dark:border-white/10 flex items-center justify-between text-xs font-mono">
-                  <span className="text-zinc-500 text-[11px]">EBCS EN 1992 · EBCS EN 1998 · ERA 2024</span>
+                  <span className="text-zinc-500 text-[11px]">{heroCms.matrixCodesTag || 'EBCS EN 1992 · EBCS EN 1998 · ERA 2024'}</span>
                   <a
                     href="#service-modules"
                     className="font-bold text-[#D3AE36] hover:underline flex items-center gap-1"
                   >
-                    View Full Specifications <ArrowRight size={12} />
+                    {heroCms.matrixLinkLabel || 'View Full Specifications'} <ArrowRight size={12} />
                   </a>
                 </div>
 
@@ -388,8 +388,8 @@ export const ServicesPage = () => {
                       </ScrollListGroup>
 
                       <div className="pt-2 flex items-center justify-between text-[11px] font-mono text-[#D3AE36]">
-                        <span className="font-bold">✦ EBCS &amp; ERA Manuals Compliant</span>
-                        <span className="text-[#1E2025]/60 dark:text-[#F8F9FA]/60">ASTU SoCEA Verified</span>
+                        <span className="font-bold">{modulesCms.footerComplianceTag || '✦ EBCS & ERA Manuals Compliant'}</span>
+                        <span className="text-[#1E2025]/60 dark:text-[#F8F9FA]/60">{modulesCms.footerVerifiedTag || 'ASTU SoCEA Verified'}</span>
                       </div>
                     </div>
 

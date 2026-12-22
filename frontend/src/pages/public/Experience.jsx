@@ -46,8 +46,17 @@ export const Experience = () => {
   const { section } = usePageContent('experience');
   const heroCms = section('hero');
   const milestonesCms = section('milestones');
+  const timelineCms = section('timeline');
   const competenciesCms = section('competencies');
   const shakeCms = section('shakeTable');
+
+  const careerTimelineItems = Array.isArray(timelineCms.items) && timelineCms.items.length > 0
+    ? timelineCms.items
+    : CAREER_TIMELINE;
+  const timelineBadges = String(timelineCms.badgesText || '✦ Direct Client Coordination|✦ Code Authority Submissions|✦ Multi-Disciplinary BIM')
+    .split('|')
+    .map((s) => s.trim())
+    .filter(Boolean);
 
   const engineeringMilestones = (milestonesCms.items || []).map((item) => ({
     ...item,
@@ -137,13 +146,13 @@ export const Experience = () => {
                     <ScrollListItem className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-black/[0.04] dark:bg-white/[0.05]">
                       <span className="text-[#D3AE36] font-bold">✦</span>
                       <span className="text-[#1E2025]/85 dark:text-[#F8F9FA]/85 text-[11px] truncate">
-                        <strong className="text-[#1E2025] dark:text-[#F8F9FA] font-semibold">ETABS / SAP:</strong> 3D Seismic Dynamic
+                        <strong className="text-[#1E2025] dark:text-[#F8F9FA] font-semibold">{heroCms.bullet1Title || 'ETABS / SAP:'}</strong> {heroCms.bullet1Text || '3D Seismic Dynamic'}
                       </span>
                     </ScrollListItem>
                     <ScrollListItem className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-black/[0.04] dark:bg-white/[0.05]">
                       <span className="text-[#D3AE36] font-bold">✦</span>
                       <span className="text-[#1E2025]/85 dark:text-[#F8F9FA]/85 text-[11px] truncate">
-                        <strong className="text-[#1E2025] dark:text-[#F8F9FA] font-semibold">OCC Site:</strong> Slump QC &amp; Surveying
+                        <strong className="text-[#1E2025] dark:text-[#F8F9FA] font-semibold">{heroCms.bullet2Title || 'OCC Site:'}</strong> {heroCms.bullet2Text || 'Slump QC & Surveying'}
                       </span>
                     </ScrollListItem>
                   </ScrollListGroup>
@@ -152,20 +161,20 @@ export const Experience = () => {
                 {/* 4 Quantified Metrics */}
                 <ScrollListGroup immediate stagger={0.08} delayChildren={0.28} className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2 font-mono">
                   <ScrollListItem className="px-3.5 py-2.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] text-left">
-                    <span className="block text-base sm:text-lg font-black text-[#D3AE36] font-mono">5th</span>
-                    <span className="block text-[9px] sm:text-[10px] uppercase font-mono tracking-wider text-[#1E2025]/60 dark:text-[#F8F9FA]/60 font-medium">Academic Year</span>
+                    <span className="block text-base sm:text-lg font-black text-[#D3AE36] font-mono">{heroCms.kpi1Value || '5th'}</span>
+                    <span className="block text-[9px] sm:text-[10px] uppercase font-mono tracking-wider text-[#1E2025]/60 dark:text-[#F8F9FA]/60 font-medium">{heroCms.kpi1Label || 'Academic Year'}</span>
                   </ScrollListItem>
                   <ScrollListItem className="px-3.5 py-2.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] text-left">
-                    <span className="block text-base sm:text-lg font-black text-[#1E2025] dark:text-[#F8F9FA] font-mono">25+</span>
-                    <span className="block text-[9px] sm:text-[10px] uppercase font-mono tracking-wider text-[#1E2025]/60 dark:text-[#F8F9FA]/60 font-medium">Capstones</span>
+                    <span className="block text-base sm:text-lg font-black text-[#1E2025] dark:text-[#F8F9FA] font-mono">{heroCms.kpi2Value || '25+'}</span>
+                    <span className="block text-[9px] sm:text-[10px] uppercase font-mono tracking-wider text-[#1E2025]/60 dark:text-[#F8F9FA]/60 font-medium">{heroCms.kpi2Label || 'Capstones'}</span>
                   </ScrollListItem>
                   <ScrollListItem className="px-3.5 py-2.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] text-left">
-                    <span className="block text-base sm:text-lg font-black text-[#1E2025] dark:text-[#F8F9FA] font-mono">5 Yrs</span>
-                    <span className="block text-[9px] sm:text-[10px] uppercase font-mono tracking-wider text-[#1E2025]/60 dark:text-[#F8F9FA]/60 font-medium">ASTU SoCEA</span>
+                    <span className="block text-base sm:text-lg font-black text-[#1E2025] dark:text-[#F8F9FA] font-mono">{heroCms.kpi3Value || '5 Yrs'}</span>
+                    <span className="block text-[9px] sm:text-[10px] uppercase font-mono tracking-wider text-[#1E2025]/60 dark:text-[#F8F9FA]/60 font-medium">{heroCms.kpi3Label || 'ASTU SoCEA'}</span>
                   </ScrollListItem>
                   <ScrollListItem className="px-3.5 py-2.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] text-left">
-                    <span className="block text-base sm:text-lg font-black text-[#D3AE36] font-mono">100%</span>
-                    <span className="block text-[9px] sm:text-[10px] uppercase font-mono tracking-wider text-[#1E2025]/60 dark:text-[#F8F9FA]/60 font-medium">Defense Ready</span>
+                    <span className="block text-base sm:text-lg font-black text-[#D3AE36] font-mono">{heroCms.kpi4Value || '100%'}</span>
+                    <span className="block text-[9px] sm:text-[10px] uppercase font-mono tracking-wider text-[#1E2025]/60 dark:text-[#F8F9FA]/60 font-medium">{heroCms.kpi4Label || 'Defense Ready'}</span>
                   </ScrollListItem>
                 </ScrollListGroup>
               </motion.div>
@@ -211,7 +220,7 @@ export const Experience = () => {
                 <div className="flex items-center justify-between pb-3 mb-3 text-xs font-mono">
                   <div className="flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-[#D3AE36] animate-pulse"></span>
-                    <span className="font-bold text-[#1E2025] dark:text-[#F8F9FA] uppercase tracking-wider">Milestone Spotlight</span>
+                    <span className="font-bold text-[#1E2025] dark:text-[#F8F9FA] uppercase tracking-wider">{heroCms.spotlightTitle || 'Milestone Spotlight'}</span>
                   </div>
                   <span className="text-[10px] font-mono text-[#D3AE36] font-bold">
                     {activeMilestone.year}
@@ -281,9 +290,9 @@ export const Experience = () => {
           <ScrollReveal variant="fade">
           <div className="flex flex-wrap gap-2.5 mb-10 pb-4">
             {[
-              { id: 'milestones', label: 'Major Project Milestones' },
-              { id: 'timeline', label: 'Career Timeline & Roles' },
-              { id: 'competencies', label: 'Core Competencies' }
+              { id: 'milestones', label: heroCms.tab1Label || 'Major Project Milestones' },
+              { id: 'timeline', label: heroCms.tab2Label || 'Career Timeline & Roles' },
+              { id: 'competencies', label: heroCms.tab3Label || 'Core Competencies' }
             ].map((tab) => (
               <SlidingFilterTab
                 key={tab.id}
@@ -383,7 +392,7 @@ export const Experience = () => {
           >
             <div ref={timelineRef} className="flex flex-col gap-8 relative pl-8 ml-4">
               <ScrollScrubBeam containerRef={timelineRef} className="left-0" />
-              {CAREER_TIMELINE.map((item, index) => (
+              {careerTimelineItems.map((item, index) => (
                 <ScrollReveal key={index} variant="slideRight" delay={index * 0.08} className="relative group">
                   <div className="absolute -left-[45px] top-6 w-5 h-5 rounded-full bg-[#DFE2EB] dark:bg-[#1E2025] border-2 border-[#D3AE36] group-hover:scale-125 transition-transform shadow-xs flex items-center justify-center">
                     <div className="w-2 h-2 rounded-full bg-[#D3AE36]" />
@@ -409,9 +418,9 @@ export const Experience = () => {
                     </div>
 
                     <div className="flex flex-wrap gap-2 text-[11px] font-mono font-bold">
-                      <span className="px-2.5 py-1 rounded-lg bg-black/[0.04] dark:bg-white/[0.05] text-zinc-700 dark:text-[#F8F9FA]/70">✦ Direct Client Coordination</span>
-                      <span className="px-2.5 py-1 rounded-lg bg-black/[0.04] dark:bg-white/[0.05] text-zinc-700 dark:text-[#F8F9FA]/70">✦ Code Authority Submissions</span>
-                      <span className="px-2.5 py-1 rounded-lg bg-black/[0.04] dark:bg-white/[0.05] text-zinc-700 dark:text-[#F8F9FA]/70">✦ Multi-Disciplinary BIM</span>
+                      {timelineBadges.map((badgeTxt, bIdx) => (
+                        <span key={bIdx} className="px-2.5 py-1 rounded-lg bg-black/[0.04] dark:bg-white/[0.05] text-zinc-700 dark:text-[#F8F9FA]/70">{badgeTxt}</span>
+                      ))}
                     </div>
                   </div>
                 </ScrollReveal>
@@ -451,7 +460,7 @@ export const Experience = () => {
                   </p>
                 </div>
                 <div className="mt-5 pt-3.5 flex items-center gap-2 text-[10px] uppercase font-mono text-[#D3AE36] font-bold">
-                  <ShieldCheck size={14} /> Rigorous Engineering Verified
+                  <ShieldCheck size={14} /> {competenciesCms.verifiedTag || 'Rigorous Engineering Verified'}
                 </div>
               </ScrollSpotlightCard>
             ))}

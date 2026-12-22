@@ -213,13 +213,13 @@ export const Portfolio = () => {
                     <ScrollListItem className="flex items-center gap-2 px-3 py-2 rounded-xl bg-black/[0.04] dark:bg-white/[0.05]">
                       <span className="text-[#D3AE36] font-bold">✦</span>
                       <span className="text-[#1E2025]/90 dark:text-[#F8F9FA]/90 text-[11px] truncate">
-                        <strong className="text-[#1E2025] dark:text-[#F8F9FA] font-bold">RC Towers:</strong> B+G+10 ETABS
+                        <strong className="text-[#1E2025] dark:text-[#F8F9FA] font-bold">{heroCms.bullet1Title || 'RC Towers:'}</strong> {heroCms.bullet1Text || 'B+G+10 ETABS'}
                       </span>
                     </ScrollListItem>
                     <ScrollListItem className="flex items-center gap-2 px-3 py-2 rounded-xl bg-black/[0.04] dark:bg-white/[0.05]">
                       <span className="text-[#D3AE36] font-bold">✦</span>
                       <span className="text-[#1E2025]/90 dark:text-[#F8F9FA]/90 text-[11px] truncate">
-                        <strong className="text-[#1E2025] dark:text-[#F8F9FA] font-bold">Highways:</strong> Civil 3D &amp; ERA
+                        <strong className="text-[#1E2025] dark:text-[#F8F9FA] font-bold">{heroCms.bullet2Title || 'Highways:'}</strong> {heroCms.bullet2Text || 'Civil 3D & ERA'}
                       </span>
                     </ScrollListItem>
                   </ScrollListGroup>
@@ -228,20 +228,20 @@ export const Portfolio = () => {
                 {/* Live Engineering KPI Badges */}
                 <ScrollListGroup immediate stagger={0.08} delayChildren={0.28} className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2 font-mono">
                   <ScrollListItem className="px-3.5 py-2.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] text-left">
-                    <span className="block text-base sm:text-lg font-black text-[#D3AE36] font-mono">5th</span>
-                    <span className="block text-[9px] sm:text-[10px] uppercase font-mono tracking-wider text-[#1E2025]/60 dark:text-[#F8F9FA]/60 font-medium">Academic Year</span>
+                    <span className="block text-base sm:text-lg font-black text-[#D3AE36] font-mono">{heroCms.kpi1Value || '5th'}</span>
+                    <span className="block text-[9px] sm:text-[10px] uppercase font-mono tracking-wider text-[#1E2025]/60 dark:text-[#F8F9FA]/60 font-medium">{heroCms.kpi1Label || 'Academic Year'}</span>
                   </ScrollListItem>
                   <ScrollListItem className="px-3.5 py-2.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] text-left">
-                    <span className="block text-base sm:text-lg font-black text-[#1E2025] dark:text-[#F8F9FA] font-mono">25+</span>
-                    <span className="block text-[9px] sm:text-[10px] uppercase font-mono tracking-wider text-[#1E2025]/60 dark:text-[#F8F9FA]/60 font-medium">Capstones</span>
+                    <span className="block text-base sm:text-lg font-black text-[#1E2025] dark:text-[#F8F9FA] font-mono">{heroCms.kpi2Value || '25+'}</span>
+                    <span className="block text-[9px] sm:text-[10px] uppercase font-mono tracking-wider text-[#1E2025]/60 dark:text-[#F8F9FA]/60 font-medium">{heroCms.kpi2Label || 'Capstones'}</span>
                   </ScrollListItem>
                   <ScrollListItem className="px-3.5 py-2.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] text-left">
-                    <span className="block text-base sm:text-lg font-black text-[#D3AE36] font-mono">100%</span>
-                    <span className="block text-[9px] sm:text-[10px] uppercase font-mono tracking-wider text-[#1E2025]/60 dark:text-[#F8F9FA]/60 font-medium">Defense Ready</span>
+                    <span className="block text-base sm:text-lg font-black text-[#D3AE36] font-mono">{heroCms.kpi3Value || '100%'}</span>
+                    <span className="block text-[9px] sm:text-[10px] uppercase font-mono tracking-wider text-[#1E2025]/60 dark:text-[#F8F9FA]/60 font-medium">{heroCms.kpi3Label || 'Defense Ready'}</span>
                   </ScrollListItem>
                   <ScrollListItem className="px-3.5 py-2.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] text-left">
-                    <span className="block text-base sm:text-lg font-black text-[#D3AE36] font-mono">ASTU</span>
-                    <span className="block text-[9px] sm:text-[10px] uppercase font-mono tracking-wider text-[#1E2025]/60 dark:text-[#F8F9FA]/60 font-medium">SoCEA Brotherhood</span>
+                    <span className="block text-base sm:text-lg font-black text-[#D3AE36] font-mono">{heroCms.kpi4Value || 'ASTU'}</span>
+                    <span className="block text-[9px] sm:text-[10px] uppercase font-mono tracking-wider text-[#1E2025]/60 dark:text-[#F8F9FA]/60 font-medium">{heroCms.kpi4Label || 'SoCEA Brotherhood'}</span>
                   </ScrollListItem>
                 </ScrollListGroup>
               </motion.div>
@@ -290,7 +290,7 @@ export const Portfolio = () => {
                 <div className="flex items-center justify-between pb-3 mb-3 border-b border-black/5 dark:border-white/5 text-xs font-mono">
                   <div className="flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-[#D3AE36] animate-pulse"></span>
-                    <span className="font-bold text-zinc-900 dark:text-zinc-100 uppercase tracking-wider">Landmark Spotlight</span>
+                    <span className="font-bold text-zinc-900 dark:text-zinc-100 uppercase tracking-wider">{heroCms.spotlightTitle || 'Landmark Spotlight'}</span>
                   </div>
                   <div className="flex items-center gap-1.5">
                     {allProjects.map((_, idx) => (
@@ -363,7 +363,7 @@ export const Portfolio = () => {
                       onClick={() => setSelectedProject(spotlightProject)}
                       className="flex-1 rounded-xl bg-[#D3AE36] hover:bg-[#C29F2F] text-[#12151C] px-4 py-2.5 text-xs font-mono font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-2 shadow-[0_4px_15px_rgba(211,174,54,0.3)] cursor-pointer"
                     >
-                      <span>Inspect Case Study</span>
+                      <span>{heroCms.inspectBtnLabel || 'Inspect Case Study'}</span>
                       <ArrowUpRight size={13} />
                     </button>
                     <button
@@ -429,7 +429,7 @@ export const Portfolio = () => {
               <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#D3AE36] w-4 h-4" />
               <input
                 type="text"
-                placeholder="Search capstone, RC frame, highway, soil..."
+                placeholder={heroCms.searchPlaceholder || 'Search capstone, RC frame, highway, soil...'}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full bg-black/[0.04] dark:bg-white/[0.05] rounded-full focus:ring-1 focus:ring-[#D3AE36] pl-10 pr-9 py-2.5 text-xs text-[#1E2025] dark:text-[#F8F9FA] placeholder:text-[#1E2025]/50 dark:placeholder:text-[#F8F9FA]/50 focus:outline-none transition-colors"

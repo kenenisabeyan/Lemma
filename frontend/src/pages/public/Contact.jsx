@@ -69,7 +69,16 @@ export const Contact = () => {
     const targetHash = location.hash || window.location.hash;
     if (targetHash === '#contact-form' || targetHash === '#contact-channels-and-form' || targetHash === '#inquiry-form' || targetHash === '#contact') {
       const timer = setTimeout(scrollToForm, 70);
-      return () => clearTimeout(timer);
+      const specOptions = String(formCms.specializationOptions || '')
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line) => {
+      const [val, label] = line.split('|').map((s) => s.trim());
+      return { value: val, label: label || val };
+    });
+
+  return () => clearTimeout(timer);
     }
   }, [location.hash]);
 
@@ -114,6 +123,15 @@ export const Contact = () => {
     setScopeAppliedMsg(scopeData.subject || scopeData.projectType);
     scrollToForm();
   };
+
+  const specOptions = String(formCms.specializationOptions || '')
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line) => {
+      const [val, label] = line.split('|').map((s) => s.trim());
+      return { value: val, label: label || val };
+    });
 
   return (
     <div className="min-h-screen bg-[#F8F9FA] dark:bg-[#12151C] text-[#1E2025] dark:text-[#F8F9FA] transition-colors duration-200">
@@ -171,16 +189,16 @@ export const Contact = () => {
             {/* Quick KPI Badges */}
             <ScrollListGroup immediate stagger={0.09} delayChildren={0.22} className="flex items-center gap-3 sm:gap-4 shrink-0 font-mono text-xs">
               <ScrollListItem className="px-4 py-2.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] text-center">
-                <span className="block text-base sm:text-lg font-black text-[#D3AE36]">5th Year</span>
-                <span className="text-[10px] text-zinc-500 uppercase">ASTU SoCEA</span>
+                <span className="block text-base sm:text-lg font-black text-[#D3AE36]">{heroCms.kpi1Value || '5th Year'}</span>
+                <span className="text-[10px] text-zinc-500 uppercase">{heroCms.kpi1Label || 'ASTU SoCEA'}</span>
               </ScrollListItem>
               <ScrollListItem className="px-4 py-2.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] text-center">
-                <span className="block text-base sm:text-lg font-black text-emerald-500">24h Direct</span>
-                <span className="text-[10px] text-zinc-500 uppercase">Response</span>
+                <span className="block text-base sm:text-lg font-black text-emerald-500">{heroCms.kpi2Value || '24h Direct'}</span>
+                <span className="text-[10px] text-zinc-500 uppercase">{heroCms.kpi2Label || 'Response'}</span>
               </ScrollListItem>
               <ScrollListItem className="px-4 py-2.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] text-center">
-                <span className="block text-base sm:text-lg font-black text-[#D3AE36]">EBCS EN</span>
-                <span className="text-[10px] text-zinc-500 uppercase">Codes</span>
+                <span className="block text-base sm:text-lg font-black text-[#D3AE36]">{heroCms.kpi3Value || 'EBCS EN'}</span>
+                <span className="text-[10px] text-zinc-500 uppercase">{heroCms.kpi3Label || 'Codes'}</span>
               </ScrollListItem>
             </ScrollListGroup>
 
@@ -233,8 +251,8 @@ export const Contact = () => {
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between gap-1 mb-0.5">
-                        <span className="text-[10px] font-mono uppercase font-bold text-zinc-500 dark:text-[#F8F9FA]/60">Direct Phone &amp; Telegram</span>
-                        <span className="text-[9px] font-mono font-bold text-[#D3AE36]">Direct Voice</span>
+                        <span className="text-[10px] font-mono uppercase font-bold text-zinc-500 dark:text-[#F8F9FA]/60">{channelsCms.phoneLabel || 'Direct Phone & Telegram'}</span>
+                        <span className="text-[9px] font-mono font-bold text-[#D3AE36]">{channelsCms.phoneSub || 'Direct Voice'}</span>
                       </div>
                       <p className="text-xs sm:text-sm font-bold text-[#1E2025] dark:text-[#F8F9FA] font-mono">
                         {channelsCms.phoneDisplay}
@@ -254,8 +272,8 @@ export const Contact = () => {
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between gap-1 mb-0.5">
-                        <span className="text-[10px] font-mono uppercase font-bold text-zinc-500 dark:text-[#F8F9FA]/60">Email Inquiries</span>
-                        <span className="text-[9px] font-mono font-bold text-[#D3AE36]">24h Response</span>
+                        <span className="text-[10px] font-mono uppercase font-bold text-zinc-500 dark:text-[#F8F9FA]/60">{channelsCms.emailLabel || 'Email Inquiries'}</span>
+                        <span className="text-[9px] font-mono font-bold text-[#D3AE36]">{channelsCms.emailSub || '24h Response'}</span>
                       </div>
                       <p className="text-xs sm:text-sm font-bold text-[#1E2025] dark:text-[#F8F9FA] font-mono truncate">
                         {channelsCms.emailDisplay}
@@ -272,7 +290,7 @@ export const Contact = () => {
                     </div>
                     <div className="flex-1 min-w-0">
                       <span className="text-[10px] font-mono uppercase font-bold text-zinc-500 dark:text-[#F8F9FA]/60 block mb-0.5">
-                        Academic Department
+                        {channelsCms.campusLabel || 'Academic Department'}
                       </span>
                       <p className="text-xs sm:text-sm font-bold text-[#1E2025] dark:text-[#F8F9FA]">
                         {channelsCms.campusTitle}
@@ -292,7 +310,7 @@ export const Contact = () => {
                     </div>
                     <div className="flex-1 min-w-0">
                       <span className="text-[10px] font-mono uppercase font-bold text-zinc-500 dark:text-[#F8F9FA]/60 block mb-0.5">
-                        Consultation Hours
+                        {channelsCms.hoursLabel || 'Consultation Hours'}
                       </span>
                       <p className="text-xs sm:text-sm font-bold text-[#1E2025] dark:text-[#F8F9FA] font-mono">
                         {channelsCms.hours}
@@ -307,7 +325,7 @@ export const Contact = () => {
 
                 {/* Professional Links */}
                 <div className="pt-2 flex items-center justify-between text-xs font-mono">
-                  <span className="text-zinc-500 dark:text-[#F8F9FA]/60 font-medium">Connect Online:</span>
+                  <span className="text-zinc-500 dark:text-[#F8F9FA]/60 font-medium">{channelsCms.connectLabel || 'Connect Online:'}</span>
                   <div className="flex items-center gap-3">
                     <a
                       href={channelsCms.linkedinUrl || 'https://linkedin.com'}
@@ -338,12 +356,12 @@ export const Contact = () => {
               {/* "Open in Maps" Link Overlay in Top-Left */}
               <div className="absolute top-3 left-3 z-10">
                 <a
-                  href="https://maps.google.com/?q=Adama+Science+and+Technology+University"
+                  href={channelsCms.mapExternalUrl || 'https://maps.google.com/?q=Adama+Science+and+Technology+University'}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-black/60 backdrop-blur-md text-white text-xs font-bold hover:text-[#D3AE36] shadow-sm transition-colors"
                 >
-                  <span>Open in Maps</span>
+                  <span>{channelsCms.mapButtonLabel || 'Open in Maps'}</span>
                   <ExternalLink size={12} />
                 </a>
               </div>
@@ -352,7 +370,7 @@ export const Contact = () => {
               <div className="w-full h-64 sm:h-72">
                 <iframe
                   title="ASTU Location Map"
-                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d15777.632483839818!2d39.2783852!3d8.5568582!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x164b1fe3c9e67cf5%3A0xe9f7cf918342b47f!2sAdama%20Science%20and%20Technology%20University!5e0!3m2!1sen!2set!4v1716382000000!5m2!1sen!2set"
+                  src={channelsCms.mapEmbedUrl || 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d15777.632483839818!2d39.2783852!3d8.5568582!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x164b1fe3c9e67cf5%3A0xe9f7cf918342b47f!2sAdama%20Science%20and%20Technology%20University!5e0!3m2!1sen!2set!4v1716382000000!5m2!1sen!2set'}
                   width="100%"
                   height="100%"
                   style={{ border: 0 }}
@@ -412,7 +430,7 @@ export const Contact = () => {
                 {/* Full Name */}
                 <div>
                   <label className="block text-[11px] uppercase tracking-wider text-zinc-700 dark:text-[#F8F9FA]/90 mb-1.5 font-bold">
-                    FULL NAME *
+                    {formCms.nameLabel || 'FULL NAME *'}
                   </label>
                   <input
                     type="text"
@@ -420,7 +438,7 @@ export const Contact = () => {
                     required
                     value={formData.name}
                     onChange={handleChange}
-                    placeholder="e.g. Abebe Kebede"
+                    placeholder={formCms.namePlaceholder || 'e.g. Abebe Kebede'}
                     className="w-full bg-black/[0.04] dark:bg-white/[0.05] rounded-xl text-[#1E2025] dark:text-[#F8F9FA] px-4 py-3 text-xs sm:text-sm focus:ring-1 focus:ring-[#D3AE36] focus:outline-none transition-all placeholder:text-zinc-400"
                   />
                 </div>
@@ -429,7 +447,7 @@ export const Contact = () => {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                   <div>
                     <label className="block text-[11px] uppercase tracking-wider text-zinc-700 dark:text-[#F8F9FA]/90 mb-1.5 font-bold">
-                      EMAIL *
+                      {formCms.emailLabel || 'EMAIL *'}
                     </label>
                     <input
                       type="email"
@@ -437,21 +455,21 @@ export const Contact = () => {
                       required
                       value={formData.email}
                       onChange={handleChange}
-                      placeholder="abebe@example.com"
+                      placeholder={formCms.emailPlaceholder || 'abebe@example.com'}
                       className="w-full bg-black/[0.04] dark:bg-white/[0.05] rounded-xl text-[#1E2025] dark:text-[#F8F9FA] px-4 py-3 text-xs sm:text-sm focus:ring-1 focus:ring-[#D3AE36] focus:outline-none transition-all placeholder:text-zinc-400"
                     />
                   </div>
 
                   <div>
                     <label className="block text-[11px] uppercase tracking-wider text-zinc-700 dark:text-[#F8F9FA]/90 mb-1.5 font-bold">
-                      PHONE *
+                      {formCms.phoneLabel || 'PHONE *'}
                     </label>
                     <input
                       type="tel"
                       name="phone"
                       value={formData.phone}
                       onChange={handleChange}
-                      placeholder="09XXXXXXXX"
+                      placeholder={formCms.phonePlaceholder || '09XXXXXXXX'}
                       className="w-full bg-black/[0.04] dark:bg-white/[0.05] rounded-xl text-[#1E2025] dark:text-[#F8F9FA] px-4 py-3 text-xs sm:text-sm focus:ring-1 focus:ring-[#D3AE36] focus:outline-none transition-all placeholder:text-zinc-400"
                     />
                   </div>
@@ -460,7 +478,7 @@ export const Contact = () => {
                 {/* Project Specialization Selector */}
                 <div>
                   <label className="block text-[11px] uppercase tracking-wider text-zinc-700 dark:text-[#F8F9FA]/90 mb-1.5 font-bold">
-                    ENGINEERING SPECIALIZATION *
+                    {formCms.specializationLabel || 'ENGINEERING SPECIALIZATION *'}
                   </label>
                   <select
                     name="projectType"
@@ -468,20 +486,26 @@ export const Contact = () => {
                     onChange={handleChange}
                     className="w-full bg-black/[0.04] dark:bg-white/[0.05] rounded-xl text-[#1E2025] dark:text-[#F8F9FA] px-4 py-3 text-xs sm:text-sm focus:ring-1 focus:ring-[#D3AE36] focus:outline-none transition-all"
                   >
-                    <option value="Reinforced Concrete Structure">Reinforced Concrete Structure (EBCS EN 1992)</option>
-                    <option value="Infrastructure & Bridges">Bridge &amp; River Crossing Infrastructure (ERA)</option>
-                    <option value="Highway & Transportation">Highway & Transportation Corridor (ERA 2024)</option>
-                    <option value="Geotechnical & Soil Mechanics">Geotechnical & Expansive Soil Mechanics</option>
-                    <option value="Hydraulic & Water Resources">Hydraulic & Water Resources Modeling</option>
-                    <option value="Graduate Recruitment">ASTU Graduate Recruitment & Interview</option>
-                    <option value="General Consultation">General Engineering Consultation</option>
+                    {specOptions.length > 0 ? specOptions.map((opt) => (
+                      <option key={opt.value} value={opt.value}>{opt.label}</option>
+                    )) : (
+                      <>
+                        <option value="Reinforced Concrete Structure">Reinforced Concrete Structure (EBCS EN 1992)</option>
+                        <option value="Infrastructure & Bridges">Bridge &amp; River Crossing Infrastructure (ERA)</option>
+                        <option value="Highway & Transportation">Highway &amp; Transportation Corridor (ERA 2024)</option>
+                        <option value="Geotechnical & Soil Mechanics">Geotechnical &amp; Expansive Soil Mechanics</option>
+                        <option value="Hydraulic & Water Resources">Hydraulic &amp; Water Resources Modeling</option>
+                        <option value="Graduate Recruitment">ASTU Graduate Recruitment &amp; Interview</option>
+                        <option value="General Consultation">General Engineering Consultation</option>
+                      </>
+                    )}
                   </select>
                 </div>
 
                 {/* Message Textarea */}
                 <div>
                   <label className="block text-[11px] uppercase tracking-wider text-zinc-700 dark:text-[#F8F9FA]/90 mb-1.5 font-bold">
-                    MESSAGE *
+                    {formCms.messageLabel || 'MESSAGE *'}
                   </label>
                   <textarea
                     name="message"
@@ -489,7 +513,7 @@ export const Contact = () => {
                     rows="5"
                     value={formData.message}
                     onChange={handleChange}
-                    placeholder="Tell us how we can help you with structural calculations, site supervision, or capstone collaboration..."
+                    placeholder={formCms.messagePlaceholder || 'Tell us how we can help you with structural calculations, site supervision, or capstone collaboration...'}
                     className="w-full bg-black/[0.04] dark:bg-white/[0.05] rounded-xl text-[#1E2025] dark:text-[#F8F9FA] p-4 text-xs sm:text-sm focus:ring-1 focus:ring-[#D3AE36] focus:outline-none transition-all placeholder:text-zinc-400 resize-none"
                   ></textarea>
                 </div>

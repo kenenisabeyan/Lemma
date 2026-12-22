@@ -239,13 +239,13 @@ Phone: +251 934 830 919
                     <ScrollListItem className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-black/[0.04] dark:bg-white/[0.05]">
                       <span className="text-[#D3AE36] font-bold">✦</span>
                       <span className="text-[#1E2025]/85 dark:text-[#F8F9FA]/85 text-[11px] truncate">
-                        <strong className="text-[#1E2025] dark:text-[#F8F9FA] font-semibold">EBCS EN &amp; ERA:</strong> Full Code Compliance
+                        <strong className="text-[#1E2025] dark:text-[#F8F9FA] font-semibold">{heroCms.bullet1Title || 'EBCS EN & ERA:'}</strong> {heroCms.bullet1Text || 'Full Code Compliance'}
                       </span>
                     </ScrollListItem>
                     <ScrollListItem className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-black/[0.04] dark:bg-white/[0.05]">
                       <span className="text-[#D3AE36] font-bold">✦</span>
                       <span className="text-[#1E2025]/85 dark:text-[#F8F9FA]/85 text-[11px] truncate">
-                        <strong className="text-[#1E2025] dark:text-[#F8F9FA] font-semibold">Live Solvers:</strong> Shear, Moment &amp; BBS
+                        <strong className="text-[#1E2025] dark:text-[#F8F9FA] font-semibold">{heroCms.bullet2Title || 'Live Solvers:'}</strong> {heroCms.bullet2Text || 'Shear, Moment & BBS'}
                       </span>
                     </ScrollListItem>
                   </ScrollListGroup>
@@ -263,14 +263,14 @@ Phone: +251 934 830 919
                   href="#resources-feed"
                   className="rounded-full bg-[#D3AE36] hover:bg-[#C29F2F] active:scale-95 text-[#12151C] px-8 sm:px-9 py-3.5 sm:py-4 font-bold text-xs sm:text-sm tracking-widest uppercase transition-all shadow-[0_10px_25px_rgba(211,174,54,0.35)] hover:shadow-[0_14px_32px_rgba(211,174,54,0.5)] flex items-center gap-2 cursor-pointer"
                 >
-                  <span>Download Resources</span>
+                  <span>{heroCms.primaryCta || 'Download Resources'}</span>
                   <FileText size={15} />
                 </a>
                 <a
                   href="#beam-solver"
                   className="rounded-full text-zinc-800 dark:text-zinc-200 hover:text-[#D3AE36] dark:hover:text-[#D3AE36] active:scale-95 px-6 py-3.5 font-bold text-xs sm:text-sm tracking-widest uppercase transition-all flex items-center gap-2 cursor-pointer"
                 >
-                  <span>Launch Beam Solver</span>
+                  <span>{heroCms.secondaryCta || 'Launch Beam Solver'}</span>
                   <Calculator size={14} className="text-[#D3AE36]" />
                 </a>
               </motion.div>
@@ -278,16 +278,16 @@ Phone: +251 934 830 919
               {/* Quick KPI Stats Row */}
               <ScrollListGroup immediate stagger={0.09} delayChildren={0.32} className="grid grid-cols-3 gap-2.5 pt-1 w-full max-w-lg">
                 <ScrollListItem className="py-2 text-left">
-                  <span className="block text-xl sm:text-2xl font-black text-zinc-900 dark:text-white font-mono">5th</span>
-                  <span className="block text-[9px] sm:text-[10px] uppercase font-mono tracking-wider text-zinc-500 font-medium">Academic Year</span>
+                  <span className="block text-xl sm:text-2xl font-black text-zinc-900 dark:text-white font-mono">{heroCms.kpi1Value || '5th'}</span>
+                  <span className="block text-[9px] sm:text-[10px] uppercase font-mono tracking-wider text-zinc-500 font-medium">{heroCms.kpi1Label || 'Academic Year'}</span>
                 </ScrollListItem>
                 <ScrollListItem className="py-2 text-left">
-                  <span className="block text-xl sm:text-2xl font-black text-[#D3AE36] font-mono">6</span>
-                  <span className="block text-[9px] sm:text-[10px] uppercase font-mono tracking-wider text-zinc-500 font-medium">Studio Modules</span>
+                  <span className="block text-xl sm:text-2xl font-black text-[#D3AE36] font-mono">{heroCms.kpi2Value || '6'}</span>
+                  <span className="block text-[9px] sm:text-[10px] uppercase font-mono tracking-wider text-zinc-500 font-medium">{heroCms.kpi2Label || 'Studio Modules'}</span>
                 </ScrollListItem>
                 <ScrollListItem className="py-2 text-left">
-                  <span className="block text-xl sm:text-2xl font-black text-[#D3AE36] font-mono">EBCS</span>
-                  <span className="block text-[9px] sm:text-[10px] uppercase font-mono tracking-wider text-zinc-500 font-medium">EN Code Verified</span>
+                  <span className="block text-xl sm:text-2xl font-black text-[#D3AE36] font-mono">{heroCms.kpi3Value || 'EBCS'}</span>
+                  <span className="block text-[9px] sm:text-[10px] uppercase font-mono tracking-wider text-zinc-500 font-medium">{heroCms.kpi3Label || 'EN Code Verified'}</span>
                 </ScrollListItem>
               </ScrollListGroup>
 
@@ -305,9 +305,9 @@ Phone: +251 934 830 919
                 <div className="flex items-center justify-between pb-3 mb-4 text-xs font-mono">
                   <div className="flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-[#D3AE36] animate-pulse"></span>
-                    <span className="font-bold text-zinc-900 dark:text-zinc-100 uppercase tracking-wider">Interactive Tools Launchpad</span>
+                    <span className="font-bold text-zinc-900 dark:text-zinc-100 uppercase tracking-wider">{heroCms.launchpadTitle || 'Interactive Tools Launchpad'}</span>
                   </div>
-                  <span className="text-[10px] text-zinc-500 font-mono">Live Solvers</span>
+                  <span className="text-[10px] text-zinc-500 font-mono">{heroCms.launchpadSub || 'Live Solvers'}</span>
                 </div>
 
                 <ScrollListGroup immediate stagger={0.09} delayChildren={0.25} className="flex flex-col gap-3">
@@ -322,11 +322,11 @@ Phone: +251 934 830 919
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between gap-1 mb-0.5">
-                        <span className="font-bold text-xs uppercase text-[#1E2025] dark:text-[#F8F9FA]">Beam Shear & Moment Solver</span>
-                        <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold">FEA Live</span>
+                        <span className="font-bold text-xs uppercase text-[#1E2025] dark:text-[#F8F9FA]">{heroCms.launchpadItems?.[0]?.title || 'Beam Shear & Moment Solver'}</span>
+                        <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold">{heroCms.launchpadItems?.[0]?.badge || 'FEA Live'}</span>
                       </div>
                       <p className="text-[11px] text-zinc-500 dark:text-[#F8F9FA]/70 line-clamp-1">
-                        Calculate shear force envelopes, moment diagrams & elastic deflections.
+                        {heroCms.launchpadItems?.[0]?.desc || 'Calculate shear force envelopes, moment diagrams & elastic deflections.'}
                       </p>
                     </div>
                   </a>
@@ -343,11 +343,11 @@ Phone: +251 934 830 919
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between gap-1 mb-0.5">
-                        <span className="font-bold text-xs uppercase text-[#1E2025] dark:text-[#F8F9FA]">RC Bar Bending Schedule (BBS)</span>
-                        <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#D3AE36]/20 text-[#D3AE36] font-bold">XLSX / BBS</span>
+                        <span className="font-bold text-xs uppercase text-[#1E2025] dark:text-[#F8F9FA]">{heroCms.launchpadItems?.[1]?.title || 'RC Bar Bending Schedule (BBS)'}</span>
+                        <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#D3AE36]/20 text-[#D3AE36] font-bold">{heroCms.launchpadItems?.[1]?.badge || 'XLSX / BBS'}</span>
                       </div>
                       <p className="text-[11px] text-zinc-500 dark:text-[#F8F9FA]/70 line-clamp-1">
-                        Practical on-site bar cutting lengths, lap lengths &amp; steel tonnage sheet.
+                        {heroCms.launchpadItems?.[1]?.desc || 'Practical on-site bar cutting lengths, lap lengths & steel tonnage sheet.'}
                       </p>
                     </div>
                   </button>
@@ -364,11 +364,11 @@ Phone: +251 934 830 919
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between gap-1 mb-0.5">
-                        <span className="font-bold text-xs uppercase text-[#1E2025] dark:text-[#F8F9FA]">EBCS EN Capstone Audit Checklist</span>
-                        <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-black/[0.04] dark:bg-white/[0.06] text-zinc-700 dark:text-[#F8F9FA]/80 font-bold">PDF / 2.4 MB</span>
+                        <span className="font-bold text-xs uppercase text-[#1E2025] dark:text-[#F8F9FA]">{heroCms.launchpadItems?.[2]?.title || 'EBCS EN Capstone Audit Checklist'}</span>
+                        <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-black/[0.04] dark:bg-white/[0.06] text-zinc-700 dark:text-[#F8F9FA]/80 font-bold">{heroCms.launchpadItems?.[2]?.badge || 'PDF / 2.4 MB'}</span>
                       </div>
                       <p className="text-[11px] text-zinc-500 dark:text-[#F8F9FA]/70 line-clamp-1">
-                        One-click direct download of the official ASTU 5th-year structural design checklist.
+                        {heroCms.launchpadItems?.[2]?.desc || 'One-click direct download of the official ASTU 5th-year structural design checklist.'}
                       </p>
                     </div>
                   </button>
@@ -427,7 +427,7 @@ Phone: +251 934 830 919
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400 dark:text-zinc-500 w-4 h-4" />
               <input
                 type="text"
-                placeholder="Search guides, specs, calculations..."
+                placeholder={heroCms.searchPlaceholder || 'Search guides, specs, calculations...'}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full bg-black/[0.04] dark:bg-white/[0.06] rounded-full pl-10 pr-9 py-2.5 text-xs text-[#1E2025] dark:text-[#F8F9FA] placeholder:text-zinc-400 dark:placeholder:text-[#F8F9FA]/40 focus:outline-none transition-all"
@@ -511,7 +511,7 @@ Phone: +251 934 830 919
                   onClick={() => handleDownload(item)}
                   className="rounded-full bg-[#D3AE36] hover:bg-[#C29F2F] text-[#12151C] active:scale-95 transition-all py-3.5 px-7 text-xs font-mono font-extrabold uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer w-full sm:w-max shadow-[0_8px_20px_rgba(211,174,54,0.3)]"
                 >
-                  <span>Download Document</span>
+                  <span>{heroCms.downloadBtnLabel || 'Download Document'}</span>
                   <Download size={14} className="text-[#12151C]" />
                 </button>
               </ScrollSpotlightCard>
@@ -552,12 +552,12 @@ Phone: +251 934 830 919
           <ScrollReveal variant="fade" delay={0.1}>
           <div className="flex flex-wrap justify-center gap-2 mb-10">
             {[
-              { id: 'beam', label: 'Beam V / M / Δ Solver', Icon: Calculator },
-              { id: 'compliance', label: 'EBCS & Code Matrix', Icon: ShieldCheck },
-              { id: 'principles', label: 'First-Principles Lab', Icon: Compass },
-              { id: 'value', label: 'Value Engineering & CO2', Icon: TrendingDown },
-              { id: 'wind', label: 'BLWT Wind Tunnel', Icon: Wind },
-              { id: 'verify', label: 'Capstone QA Seal', Icon: Award }
+              { id: 'beam', label: studioCms.tabBeam || 'Beam V / M / Δ Solver', Icon: Calculator },
+              { id: 'compliance', label: studioCms.tabCompliance || 'EBCS & Code Matrix', Icon: ShieldCheck },
+              { id: 'principles', label: studioCms.tabPrinciples || 'First-Principles Lab', Icon: Compass },
+              { id: 'value', label: studioCms.tabValue || 'Value Engineering & CO2', Icon: TrendingDown },
+              { id: 'wind', label: studioCms.tabWind || 'BLWT Wind Tunnel', Icon: Wind },
+              { id: 'verify', label: studioCms.tabVerify || 'Capstone QA Seal', Icon: Award }
             ].map(({ id, label, Icon }) => {
               const active = activeStudioLab === id;
               return (
@@ -611,7 +611,7 @@ Phone: +251 934 830 919
               onClick={() => navigate('/contact#contact-form')}
               className="rounded-full bg-[#D3AE36] hover:bg-[#C29F2F] active:scale-95 text-[#12151C] px-8 py-4 text-xs font-mono font-extrabold uppercase tracking-wider transition-all shadow-[0_10px_25px_rgba(211,174,54,0.35)] shrink-0 flex items-center gap-2 cursor-pointer"
             >
-              <span>Connect With Brothers</span>
+              <span>{studioCms.ctaButton || 'Connect With Brothers'}</span>
               <ArrowUpRight size={15} />
             </button>
           </div>
