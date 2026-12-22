@@ -3,7 +3,7 @@ import { Plus, Edit2, Trash2, FileText, Search, Clock, Sparkles, BookOpen } from
 import { AdminSidebar } from '../../components/layout/AdminSidebar';
 import { Modal } from '../../components/common/Modal';
 import { useFetch } from '../../hooks/useFetch';
-import api from '../../services/api';
+import api, { resolveMediaUrl } from '../../services/api';
 
 export const ManageInsights = () => {
   const { data, setData } = useFetch('/insights');
@@ -11,18 +11,29 @@ export const ManageInsights = () => {
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
+  const [imageFile, setImageFile] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
 
   const [formData, setFormData] = useState({
     title: '',
-    category: 'Technical Note',
+    category: 'Structural Mechanics',
     excerpt: '',
     content: '',
-    readTime: '5 min read'
+    readTime: '5 min read',
+    imageUrl: '',
+    isFeatured: false
   });
 
-  const categories = ['All', 'Technical Note', 'Code Compliance', 'Seismic Analysis', 'High-Rise Design'];
+  const baseCategories = [
+    'Structural Mechanics',
+    'Geotechnical Engineering',
+    'Hydraulic & Highway',
+    'Seismic & Structural',
+    'Technical Note',
+    'Code Compliance'
+  ];
+  const categories = ['All', ...new Set([...baseCategories, ...insights.map(i => i.category).filter(Boolean)])];
 
   const filteredInsights = insights.filter(item => {
     const matchesCat = selectedCategory === 'All' || item.category === selectedCategory;
@@ -34,24 +45,30 @@ export const ManageInsights = () => {
 
   const handleOpenAdd = () => {
     setEditingId(null);
+    setImageFile(null);
     setFormData({
       title: '',
-      category: 'Technical Note',
+      category: 'Structural Mechanics',
       excerpt: '',
       content: '',
-      readTime: '5 min read'
+      readTime: '5 min read',
+      imageUrl: '',
+      isFeatured: false
     });
     setIsModalOpen(true);
   };
 
   const handleOpenEdit = (article) => {
     setEditingId(article.id);
+    setImageFile(null);
     setFormData({
       title: article.title || '',
-      category: article.category || 'Technical Note',
+      category: article.category || 'Structural Mechanics',
       excerpt: article.excerpt || '',
       content: article.content || '',
-      readTime: article.readTime || '5 min read'
+      readTime: article.readTime || '5 min read',
+      imageUrl: article.imageUrl || '',
+      isFeatured: article.isFeatured || false
     });
     setIsModalOpen(true);
   };
@@ -59,12 +76,27 @@ export const ManageInsights = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
+      const payload = new FormData();
+      Object.entries(formData).forEach(([key, val]) => {
+        if (val !== undefined && val !== null) {
+          payload.append(key, val);
+        }
+      });
+      if (imageFile) {
+        payload.append('image', imageFile);
+      }
+
       if (editingId) {
-        await api.put(`/insights/${editingId}`, formData);
+        await api.put(`/insights/${editingId}`, payload, {
+          headers: { 'Content-Type': 'multipart/form-data' }
+        });
       } else {
-        await api.post('/insights', formData);
+        await api.post('/insights', payload, {
+          headers: { 'Content-Type': 'multipart/form-data' }
+        });
       }
       setIsModalOpen(false);
+      setImageFile(null);
       const res = await api.get('/insights');
       if (res.data.success) setData(res.data);
     } catch (err) {
@@ -182,6 +214,13 @@ export const ManageInsights = () => {
                 key={item.id} 
                 className="group rounded-2xl bg-[#232936] border border-[#333]/80 p-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 hover:border-[#D3AE36]/50 transition-all duration-300 shadow-xl"
               >
+                {item.imageUrl && (
+                  <img
+                    src={resolveMediaUrl(item.imageUrl)}
+                    alt=""
+                    className="w-full sm:w-28 h-24 rounded-xl object-cover border border-[#333] shrink-0"
+                  />
+                )}
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-2">
                     <span className="rounded-full bg-[#12151C] border border-[#D3AE36]/40 px-2.5 py-0.5 text-[10px] font-mono font-bold text-[#D3AE36] uppercase tracking-wider">
@@ -255,10 +294,9 @@ export const ManageInsights = () => {
                 onChange={(e) => setFormData({ ...formData, category: e.target.value })}
                 className="w-full bg-[#12151C] rounded-xl border border-[#333] p-3 text-[#F8F9FA] focus:border-[#D3AE36] focus:outline-none transition-colors"
               >
-                <option value="Technical Note">Technical Note</option>
-                <option value="Code Compliance">Code Compliance</option>
-                <option value="Seismic Analysis">Seismic Analysis</option>
-                <option value="High-Rise Design">High-Rise Design</option>
+                {[...new Set([...baseCategories, formData.category].filter(Boolean))].map((cat) => (
+                  <option key={cat} value={cat}>{cat}</option>
+                ))}
               </select>
             </div>
             <div>
@@ -273,6 +311,45 @@ export const ManageInsights = () => {
                 className="w-full bg-[#12151C] rounded-xl border border-[#333] p-3 text-[#F8F9FA] focus:border-[#D3AE36] focus:outline-none transition-colors"
               />
             </div>
+          </div>
+
+          <div className="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block uppercase text-[#9CA3AF] text-[10px] tracking-wider mb-1.5 font-bold">
+                Cover Image URL (Optional)
+              </label>
+              <input
+                type="text"
+                value={formData.imageUrl}
+                onChange={(e) => setFormData({ ...formData, imageUrl: e.target.value })}
+                placeholder="https://images.unsplash.com/..."
+                className="w-full bg-[#12151C] rounded-xl border border-[#333] p-3 text-[#F8F9FA] focus:border-[#D3AE36] focus:outline-none transition-colors"
+              />
+            </div>
+            <div>
+              <label className="block uppercase text-[#9CA3AF] text-[10px] tracking-wider mb-1.5 font-bold">
+                Or Upload Cover Image
+              </label>
+              <input
+                type="file"
+                accept="image/*"
+                onChange={(e) => setImageFile(e.target.files[0])}
+                className="w-full bg-[#12151C] rounded-xl border border-[#333] p-2.5 text-[#9CA3AF] text-xs file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-mono file:bg-[#232936] file:text-[#D3AE36]"
+              />
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3 p-3.5 rounded-xl bg-[#12151C] border border-[#2D3137]">
+            <input
+              type="checkbox"
+              id="insightFeatured"
+              checked={formData.isFeatured}
+              onChange={(e) => setFormData({ ...formData, isFeatured: e.target.checked })}
+              className="w-4 h-4 accent-[#D3AE36] rounded"
+            />
+            <label htmlFor="insightFeatured" className="text-xs uppercase font-bold text-[#F8F9FA] cursor-pointer">
+              Mark as Featured Research Paper
+            </label>
           </div>
 
           <div>

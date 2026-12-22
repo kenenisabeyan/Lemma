@@ -64,8 +64,9 @@ export const ManageFaqs = () => {
     }
   ];
 
-  const faqs = data?.faqs?.length ? data.faqs : defaultFaqs;
-  const categories = ['All', 'Capstone', 'Cohort', 'Codes & Standards', 'Career', 'Geotechnical'];
+  const faqs = data ? (data.faqs || []) : defaultFaqs;
+  const baseCategories = ['General', 'Technical', 'Process', 'Consultation', 'Opportunities', 'Cost & Value'];
+  const categories = ['All', ...new Set([...baseCategories, ...faqs.map(f => f.category).filter(Boolean)])];
 
   const filteredFaqs = faqs.filter(faq => {
     const matchesCat = selectedCategory === 'All' || faq.category === selectedCategory;
@@ -224,6 +225,13 @@ export const ManageFaqs = () => {
         </div>
 
         {/* FAQs List */}
+        {filteredFaqs.length === 0 ? (
+          <div className="rounded-2xl bg-[#232936] border border-[#333] p-12 text-center mb-12">
+            <HelpCircle className="mx-auto w-12 h-12 text-[#9CA3AF]/40 mb-3" />
+            <h4 className="text-sm font-mono font-bold uppercase text-[#F8F9FA]">No FAQ items found</h4>
+            <p className="text-xs text-[#9CA3AF] mt-1">Reset filters or add a new engineering FAQ entry.</p>
+          </div>
+        ) : (
         <div className="flex flex-col gap-4 mb-12">
           {filteredFaqs.map((faq, index) => (
             <div 
@@ -268,6 +276,7 @@ export const ManageFaqs = () => {
             </div>
           ))}
         </div>
+        )}
 
       </main>
 
@@ -303,11 +312,9 @@ export const ManageFaqs = () => {
                 onChange={(e) => setFormData({ ...formData, category: e.target.value })}
                 className="w-full bg-[#12151C] rounded-xl border border-[#333] p-3 text-[#F8F9FA] focus:border-[#D3AE36] focus:outline-none transition-colors"
               >
-                <option value="General">General</option>
-                <option value="Consultation">Consultation</option>
-                <option value="Technical">Technical</option>
-                <option value="Process">Process</option>
-                <option value="Cost & Value">Cost & Value</option>
+                {[...new Set([...baseCategories, formData.category].filter(Boolean))].map((cat) => (
+                  <option key={cat} value={cat}>{cat}</option>
+                ))}
               </select>
             </div>
           </div>

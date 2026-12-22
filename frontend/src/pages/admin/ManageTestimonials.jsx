@@ -3,7 +3,7 @@ import { Plus, Edit2, Trash2, Star, Quote, Search, Sparkles, MessageSquareQuote 
 import { AdminSidebar } from '../../components/layout/AdminSidebar';
 import { Modal } from '../../components/common/Modal';
 import { useFetch } from '../../hooks/useFetch';
-import api from '../../services/api';
+import api, { resolveMediaUrl } from '../../services/api';
 
 export const ManageTestimonials = () => {
   const { data, setData } = useFetch('/testimonials');
@@ -11,13 +11,16 @@ export const ManageTestimonials = () => {
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
+  const [avatarFile, setAvatarFile] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [formData, setFormData] = useState({
     clientName: '',
     clientRole: '',
     clientCompany: '',
+    avatarUrl: '',
     content: '',
-    rating: 5
+    rating: 5,
+    isFeatured: true
   });
 
   const filteredTestimonials = testimonials.filter(t => {
@@ -31,18 +34,22 @@ export const ManageTestimonials = () => {
 
   const handleOpenAdd = () => {
     setEditingId(null);
-    setFormData({ clientName: '', clientRole: '', clientCompany: '', content: '', rating: 5 });
+    setAvatarFile(null);
+    setFormData({ clientName: '', clientRole: '', clientCompany: '', avatarUrl: '', content: '', rating: 5, isFeatured: true });
     setIsModalOpen(true);
   };
 
   const handleOpenEdit = (t) => {
     setEditingId(t.id);
+    setAvatarFile(null);
     setFormData({
       clientName: t.clientName || '',
       clientRole: t.clientRole || '',
       clientCompany: t.clientCompany || '',
+      avatarUrl: t.avatarUrl || '',
       content: t.content || '',
-      rating: t.rating || 5
+      rating: t.rating || 5,
+      isFeatured: t.isFeatured !== false
     });
     setIsModalOpen(true);
   };
@@ -50,12 +57,27 @@ export const ManageTestimonials = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
+      const payload = new FormData();
+      Object.entries(formData).forEach(([key, val]) => {
+        if (val !== undefined && val !== null) {
+          payload.append(key, val);
+        }
+      });
+      if (avatarFile) {
+        payload.append('avatar', avatarFile);
+      }
+
       if (editingId) {
-        await api.put(`/testimonials/${editingId}`, formData);
+        await api.put(`/testimonials/${editingId}`, payload, {
+          headers: { 'Content-Type': 'multipart/form-data' }
+        });
       } else {
-        await api.post('/testimonials', formData);
+        await api.post('/testimonials', payload, {
+          headers: { 'Content-Type': 'multipart/form-data' }
+        });
       }
       setIsModalOpen(false);
+      setAvatarFile(null);
       const res = await api.get('/testimonials');
       if (res.data.success) setData(res.data);
     } catch (err) {
@@ -172,9 +194,13 @@ export const ManageTestimonials = () => {
 
                 <div className="flex items-center justify-between border-t border-[#26282D] pt-4 mt-2">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-[#12151C] border border-[#D3AE36]/50 flex items-center justify-center text-[#D3AE36] font-mono font-bold text-xs shadow-sm">
-                      {t.clientName ? t.clientName.substring(0, 2).toUpperCase() : 'CL'}
-                    </div>
+                    {t.avatarUrl ? (
+                      <img src={resolveMediaUrl(t.avatarUrl)} alt={t.clientName} className="w-10 h-10 rounded-full object-cover border border-[#D3AE36]/50" />
+                    ) : (
+                      <div className="w-10 h-10 rounded-full bg-[#12151C] border border-[#D3AE36]/50 flex items-center justify-center text-[#D3AE36] font-mono font-bold text-xs shadow-sm">
+                        {t.clientName ? t.clientName.substring(0, 2).toUpperCase() : 'CL'}
+                      </div>
+                    )}
                     <div>
                       <h4 className="text-xs font-bold text-[#F8F9FA] font-mono">{t.clientName}</h4>
                       <p className="text-[10px] text-[#9CA3AF] font-mono mt-0.5">
@@ -237,15 +263,26 @@ export const ManageTestimonials = () => {
             </div>
           </div>
 
-          <div>
-            <label className="block uppercase text-[#9CA3AF] text-[10px] tracking-wider mb-1.5 font-bold">Company / Architecture Firm</label>
-            <input
-              type="text"
-              placeholder="e.g. ArchiTech Global Design"
-              value={formData.clientCompany}
-              onChange={(e) => setFormData({ ...formData, clientCompany: e.target.value })}
-              className="w-full bg-[#12151C] rounded-xl border border-[#333] p-3 text-[#F8F9FA] focus:border-[#D3AE36] focus:outline-none transition-colors font-sans"
-            />
+          <div className="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block uppercase text-[#9CA3AF] text-[10px] tracking-wider mb-1.5 font-bold">Company / Architecture Firm</label>
+              <input
+                type="text"
+                placeholder="e.g. ArchiTech Global Design"
+                value={formData.clientCompany}
+                onChange={(e) => setFormData({ ...formData, clientCompany: e.target.value })}
+                className="w-full bg-[#12151C] rounded-xl border border-[#333] p-3 text-[#F8F9FA] focus:border-[#D3AE36] focus:outline-none transition-colors font-sans"
+              />
+            </div>
+            <div>
+              <label className="block uppercase text-[#9CA3AF] text-[10px] tracking-wider mb-1.5 font-bold">Upload Avatar Photo (Optional)</label>
+              <input
+                type="file"
+                accept="image/*"
+                onChange={(e) => setAvatarFile(e.target.files[0])}
+                className="w-full bg-[#12151C] rounded-xl border border-[#333] p-2.5 text-[#9CA3AF] text-xs file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-mono file:bg-[#232936] file:text-[#D3AE36]"
+              />
+            </div>
           </div>
 
           {/* Interactive Star Rating Selector */}

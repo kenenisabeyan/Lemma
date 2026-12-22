@@ -21,9 +21,10 @@ export const Dashboard = () => {
   const { data: inquiriesData } = useFetch('/contact');
   const { data: insightsData } = useFetch('/insights');
 
-  const projectsCount = projectsData?.projects?.length || 3;
+  const projectsCount = projectsData?.projects?.length ?? 0;
   const inquiries = inquiriesData?.inquiries || [];
   const newInquiriesCount = inquiries.filter(i => i.status === 'NEW').length;
+  const insightsCount = insightsData?.insights?.length ?? 0;
 
   return (
     <div className="flex min-h-screen bg-[#12151C] text-[#F8F9FA]">
@@ -61,7 +62,11 @@ export const Dashboard = () => {
         {/* Metrics Grid (Bento cards) */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
           
-          <div className="rounded-2xl bg-[#232936] border border-[#333]/80 p-6 shadow-xl hover:border-[#D3AE36]/50 transition-all">
+          <button
+            type="button"
+            onClick={() => navigate('/admin/projects')}
+            className="text-left rounded-2xl bg-[#232936] border border-[#333]/80 p-6 shadow-xl hover:border-[#D3AE36]/50 transition-all cursor-pointer"
+          >
             <div className="flex justify-between items-center mb-3">
               <span className="text-[10px] uppercase font-mono tracking-wider text-[#9CA3AF]">Total Projects</span>
               <div className="w-8 h-8 rounded-lg bg-[#12151C] border border-[#D3AE36]/30 flex items-center justify-center text-[#D3AE36]">
@@ -70,9 +75,13 @@ export const Dashboard = () => {
             </div>
             <h3 className="text-3xl font-extrabold text-[#F8F9FA] font-mono">{projectsCount}</h3>
             <p className="text-[11px] text-[#9CA3AF] mt-1">Published case studies</p>
-          </div>
+          </button>
 
-          <div className="rounded-2xl bg-[#232936] border border-[#333]/80 p-6 shadow-xl hover:border-emerald-500/50 transition-all">
+          <button
+            type="button"
+            onClick={() => navigate('/admin/inquiries')}
+            className="text-left rounded-2xl bg-[#232936] border border-[#333]/80 p-6 shadow-xl hover:border-emerald-500/50 transition-all cursor-pointer"
+          >
             <div className="flex justify-between items-center mb-3">
               <span className="text-[10px] uppercase font-mono tracking-wider text-[#9CA3AF]">New Inquiries</span>
               <div className="w-8 h-8 rounded-lg bg-[#12151C] border border-emerald-500/30 flex items-center justify-center text-emerald-400">
@@ -81,18 +90,22 @@ export const Dashboard = () => {
             </div>
             <h3 className="text-3xl font-extrabold text-emerald-400 font-mono">{newInquiriesCount}</h3>
             <p className="text-[11px] text-[#9CA3AF] mt-1">Pending consultation requests</p>
-          </div>
+          </button>
 
-          <div className="rounded-2xl bg-[#232936] border border-[#333]/80 p-6 shadow-xl hover:border-[#D3AE36]/50 transition-all">
+          <button
+            type="button"
+            onClick={() => navigate('/admin/insights')}
+            className="text-left rounded-2xl bg-[#232936] border border-[#333]/80 p-6 shadow-xl hover:border-[#D3AE36]/50 transition-all cursor-pointer"
+          >
             <div className="flex justify-between items-center mb-3">
               <span className="text-[10px] uppercase font-mono tracking-wider text-[#9CA3AF]">Articles & Notes</span>
               <div className="w-8 h-8 rounded-lg bg-[#12151C] border border-[#D3AE36]/30 flex items-center justify-center text-[#D3AE36]">
                 <FileText size={16} />
               </div>
             </div>
-            <h3 className="text-3xl font-extrabold text-[#F8F9FA] font-mono">{insightsData?.insights?.length || 3}</h3>
+            <h3 className="text-3xl font-extrabold text-[#F8F9FA] font-mono">{insightsCount}</h3>
             <p className="text-[11px] text-[#9CA3AF] mt-1">Technical publications</p>
-          </div>
+          </button>
 
           <div className="rounded-2xl bg-[#232936] border border-[#333]/80 p-6 shadow-xl hover:border-emerald-500/50 transition-all">
             <div className="flex justify-between items-center mb-3">
