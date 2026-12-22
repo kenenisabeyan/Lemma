@@ -17,6 +17,7 @@ import {
 import { useFetch } from '../../hooks/useFetch';
 import { resolveMediaUrl } from '../../services/api';
 import { usePageContent } from '../../context/PageContentContext';
+import { handleCmsAction } from '../../utils/navAction';
 import { formatDate } from '../../utils/formatDates';
 import { Hero3DCanvas } from '../../components/engineering/Hero3DCanvas';
 import { TechMarquee } from '../../components/common/TechMarquee';
@@ -208,15 +209,16 @@ export const InsightsPage = () => {
                 transition={{ duration: 0.6, delay: 0.3 }}
                 className="flex flex-wrap items-center gap-4 pt-2"
               >
-                <a
-                  href="#articles-feed"
+                <button
+                  type="button"
+                  onClick={() => handleCmsAction(navigate, heroCms.primaryCtaPath, '#articles-feed')}
                   className="rounded-full bg-[#D3AE36] hover:bg-[#C29F2F] active:scale-95 text-[#12151C] px-8 sm:px-9 py-3.5 sm:py-4 font-bold text-xs sm:text-sm tracking-widest uppercase transition-all shadow-[0_10px_25px_rgba(211,174,54,0.35)] hover:shadow-[0_14px_32px_rgba(211,174,54,0.5)] flex items-center gap-2 cursor-pointer font-mono"
                 >
                   <span>{heroCms.primaryCta}</span>
                   <ArrowRight size={15} />
-                </a>
+                </button>
                 <button
-                  onClick={() => navigate('/resources')}
+                  onClick={() => handleCmsAction(navigate, heroCms.secondaryCtaPath, '/resources')}
                   className="rounded-full text-[#1E2025] dark:text-[#F8F9FA] hover:text-[#D3AE36] dark:hover:text-[#D3AE36] active:scale-95 px-6 py-3.5 font-bold text-xs sm:text-sm tracking-widest uppercase transition-all flex items-center gap-2 cursor-pointer font-mono"
                 >
                   <span>{heroCms.secondaryCta}</span>
@@ -466,7 +468,7 @@ export const InsightsPage = () => {
               </p>
             </div>
             <button
-              onClick={() => navigate('/contact#contact-form')}
+              onClick={() => handleCmsAction(navigate, ctaCms.ctaPath, '/contact#contact-form')}
               className="rounded-full bg-[#D3AE36] hover:bg-[#C29F2F] text-[#12151C] px-8 py-4 text-xs font-mono font-extrabold uppercase tracking-wider transition-all shadow-md shrink-0 flex items-center gap-2 cursor-pointer active:scale-95"
             >
               <span>{ctaCms.ctaLabel}</span>

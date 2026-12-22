@@ -22,6 +22,7 @@ import {
 import { CAREER_TIMELINE, CERTIFICATIONS } from '../../utils/constants';
 import { downloadEngineeringDossier } from '../../utils/dossierExport';
 import { usePageContent } from '../../context/PageContentContext';
+import { handleCmsAction } from '../../utils/navAction';
 import { SeismicShakeTable } from '../../components/engineering/SeismicShakeTable';
 import { Hero3DCanvas } from '../../components/engineering/Hero3DCanvas';
 import { TechMarquee } from '../../components/common/TechMarquee';
@@ -44,6 +45,10 @@ export const Experience = () => {
   const [selectedMilestoneIdx, setSelectedMilestoneIdx] = useState(0);
   const timelineRef = useRef(null);
   const { section } = usePageContent('experience');
+  const { section: contactSection } = usePageContent('contact');
+  const { section: globalSection } = usePageContent('global');
+  const channelsCms = contactSection('channels');
+  const footerCms = globalSection('footer');
   const heroCms = section('hero');
   const milestonesCms = section('milestones');
   const timelineCms = section('timeline');
@@ -187,23 +192,25 @@ export const Experience = () => {
                 className="flex flex-wrap items-center justify-start gap-4 pt-1"
               >
                 {/* Primary Filled Pill Button */}
-                <a
-                  href="#experience-tabs"
+                <button
+                  type="button"
+                  onClick={() => handleCmsAction(navigate, heroCms.primaryCtaPath, '#experience-tabs')}
                   className="rounded-full bg-[#D3AE36] hover:bg-[#C29F2F] active:scale-95 text-[#12151C] px-8 sm:px-9 py-3.5 sm:py-4 font-bold text-xs sm:text-sm tracking-widest uppercase transition-all shadow-[0_10px_25px_rgba(211,174,54,0.35)] hover:shadow-[0_14px_32px_rgba(211,174,54,0.5)] flex items-center gap-2 group cursor-pointer"
                 >
                   <Briefcase size={15} />
                   <span>{heroCms.primaryCta}</span>
                   <ArrowRight size={15} className="group-hover:translate-x-1 transition-transform" />
-                </a>
+                </button>
 
                 {/* Secondary Pill Button */}
-                <a
-                  href="#shake-table"
+                <button
+                  type="button"
+                  onClick={() => handleCmsAction(navigate, heroCms.secondaryCtaPath, '#shake-table')}
                   className="rounded-full text-zinc-800 dark:text-zinc-200 hover:text-[#D3AE36] dark:hover:text-[#D3AE36] active:scale-95 px-6 py-3.5 font-bold text-xs sm:text-sm tracking-widest uppercase transition-all flex items-center gap-2 cursor-pointer"
                 >
                   <Activity size={15} className="text-[#D3AE36]" />
                   <span>{heroCms.secondaryCta}</span>
-                </a>
+                </button>
               </motion.div>
 
             </div>
@@ -514,14 +521,20 @@ export const Experience = () => {
             <div className="flex flex-col sm:flex-row gap-4 shrink-0">
               <button
                 type="button"
-                onClick={downloadEngineeringDossier}
+                onClick={() => downloadEngineeringDossier({
+                  name: footerCms.name,
+                  email: channelsCms.emailDisplay || footerCms.copyEmail,
+                  phone: channelsCms.phoneDisplay || footerCms.phoneHref,
+                  institution: channelsCms.campusTitle,
+                  location: channelsCms.campusSubtitle
+                })}
                 className="rounded-full text-[#1E2025] dark:text-[#F8F9FA] hover:text-[#D3AE36] dark:hover:text-[#D3AE36] px-6 py-3.5 text-xs font-mono font-semibold uppercase tracking-wider transition-all flex items-center justify-center gap-2 cursor-pointer bg-black/[0.04] dark:bg-white/[0.06]"
               >
                 <span>{shakeCms.dossierLabel}</span>
                 <Download size={14} className="text-[#D3AE36]" />
               </button>
               <button
-                onClick={() => navigate('/contact#contact-form')}
+                onClick={() => handleCmsAction(navigate, shakeCms.connectPath, '/contact#contact-form')}
                 className="rounded-full bg-[#D3AE36] hover:bg-[#C29F2F] active:scale-95 text-[#12151C] px-8 py-3.5 text-xs font-mono font-extrabold uppercase tracking-wider transition-all shadow-[0_10px_25px_rgba(211,174,54,0.35)] flex items-center justify-center gap-2 cursor-pointer"
               >
                 <span>{shakeCms.connectLabel}</span>

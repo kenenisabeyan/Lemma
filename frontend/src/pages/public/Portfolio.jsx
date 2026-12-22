@@ -20,6 +20,7 @@ import {
 import { useFetch } from '../../hooks/useFetch';
 import { resolveMediaUrl } from '../../services/api';
 import { usePageContent } from '../../context/PageContentContext';
+import { handleCmsAction } from '../../utils/navAction';
 import { ProjectCard } from '../../components/engineering/ProjectCard';
 import { BlueprintInspector } from '../../components/engineering/BlueprintInspector';
 import { CaseStudyModal } from './CaseStudy';
@@ -254,23 +255,25 @@ export const Portfolio = () => {
                 className="flex flex-wrap items-center justify-start gap-4 pt-1"
               >
                 {/* Primary Filled Pill Button */}
-                <a
-                  href="#project-grid"
+                <button
+                  type="button"
+                  onClick={() => handleCmsAction(navigate, heroCms.primaryCtaPath, '#project-grid')}
                   className="rounded-full bg-[#D3AE36] hover:bg-[#C29F2F] active:scale-95 text-[#12151C] px-8 sm:px-9 py-3.5 sm:py-4 font-bold text-xs sm:text-sm tracking-widest uppercase transition-all shadow-[0_10px_25px_rgba(211,174,54,0.35)] hover:shadow-[0_14px_32px_rgba(211,174,54,0.5)] flex items-center gap-2 group cursor-pointer"
                 >
                   <Filter size={15} />
                   <span>{heroCms.primaryCta}</span>
                   <ArrowRight size={15} className="group-hover:translate-x-1 transition-transform" />
-                </a>
+                </button>
 
                 {/* Secondary Pill Button */}
-                <a
-                  href="#cad-inspector"
+                <button
+                  type="button"
+                  onClick={() => handleCmsAction(navigate, heroCms.secondaryCtaPath, '#cad-inspector')}
                   className="rounded-full text-[#1E2025] dark:text-[#F8F9FA] hover:text-[#D3AE36] dark:hover:text-[#D3AE36] active:scale-95 px-6 py-3.5 font-bold text-xs sm:text-sm tracking-widest uppercase transition-all flex items-center gap-2 cursor-pointer"
                 >
                   <Compass size={15} className="text-[#D3AE36]" />
                   <span>{heroCms.secondaryCta}</span>
-                </a>
+                </button>
               </motion.div>
 
             </div>
@@ -524,7 +527,7 @@ export const Portfolio = () => {
               </p>
             </div>
             <button
-              onClick={() => navigate('/contact#contact-form')}
+              onClick={() => handleCmsAction(navigate, ctaCms.ctaPath, '/contact#contact-form')}
               className="rounded-full bg-[#D3AE36] hover:bg-[#C29F2F] active:scale-95 text-[#12151C] px-8 py-4 text-xs font-mono font-extrabold uppercase tracking-wider transition-all shadow-[0_10px_25px_rgba(211,174,54,0.35)] shrink-0 flex items-center gap-2 cursor-pointer"
             >
               <span>{ctaCms.ctaLabel}</span>

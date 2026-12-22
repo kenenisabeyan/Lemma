@@ -23,6 +23,7 @@ import { Modal } from '../../components/common/Modal';
 import { useFetch } from '../../hooks/useFetch';
 import { resolveMediaUrl } from '../../services/api';
 import { usePageContent } from '../../context/PageContentContext';
+import { handleCmsAction } from '../../utils/navAction';
 import { BlueprintInspector } from '../../components/engineering/BlueprintInspector';
 import { BlueprintReveal } from '../../components/engineering/BlueprintReveal';
 import { Hero3DCanvas } from '../../components/engineering/Hero3DCanvas';
@@ -620,7 +621,7 @@ export const CaseStudyPage = () => {
               </p>
             </div>
             <button
-              onClick={() => navigate('/contact#contact-form')}
+              onClick={() => handleCmsAction(navigate, ctaCms.ctaPath, '/contact#contact-form')}
               className="rounded-full bg-[#D3AE36] hover:bg-[#C29F2F] text-[#12151C] px-8 py-4 text-xs font-mono font-extrabold uppercase tracking-wider transition-all shadow-md shrink-0 flex items-center gap-2 cursor-pointer active:scale-95"
             >
               <span>{ctaCms.ctaLabel || 'Connect With Our Team'}</span>

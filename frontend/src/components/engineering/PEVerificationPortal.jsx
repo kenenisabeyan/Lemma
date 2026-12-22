@@ -16,7 +16,9 @@ import { usePageContent } from '../../context/PageContentContext';
 
 export const PEVerificationPortal = () => {
   const { section } = usePageContent('labs');
+  const { section: contactSection } = usePageContent('contact');
   const peCms = section('pePortal');
+  const channelsCms = contactSection('channels');
   const [projectName, setProjectName] = useState('B+G+10 Mixed-Use RC Capstone Tower (Adama CBD)');
   const [jurisdiction, setJurisdiction] = useState('Adama Science & Technology University (ASTU SoCEA)');
   const [systemType, setSystemType] = useState('Reinforced Concrete Dual Frame (Shear Walls + Moment Frames)');
@@ -50,7 +52,7 @@ export const PEVerificationPortal = () => {
 
   const handleCopy = () => {
     navigator.clipboard.writeText(
-      `ASTU SoCEA Academic & Capstone Verification\nCandidate: Lemma Amensisa & 5th Year Brothers\nInstitution: Adama Science and Technology University (ASTU)\nProject: ${projectName}\nAuthority: ${jurisdiction}\nToken: ${verificationHash}`
+      `ASTU SoCEA Academic & Capstone Verification\nCandidate: ${peCms.signerName || 'Lemma Amensisa & 5th Year Brothers'}\nInstitution: ${peCms.signerOrg || 'Adama Science and Technology University (ASTU)'}\nEmail: ${channelsCms.emailDisplay || 'lemmayezedlij21@gmail.com'}\nProject: ${projectName}\nAuthority: ${jurisdiction}\nToken: ${verificationHash}`
     );
     setCopiedToken(true);
     setTimeout(() => setCopiedToken(false), 3000);
@@ -241,16 +243,16 @@ export const PEVerificationPortal = () => {
                   {/* Curved Text Simulation */}
                   <path id="curve" d="M 18,50 A 32,32 0 1,1 82,50" fill="none" />
                   <text fontSize="5" fill="#D3AE36" fontFamily="monospace" letterSpacing="1">
-                    <textPath href="#curve" startOffset="3%">ASTU CIVIL ENG · 5TH YR</textPath>
+                    <textPath href="#curve" startOffset="3%">{peCms.sealLine1 || 'ASTU CIVIL ENG · 5TH YR'}</textPath>
                   </text>
                   <text x="50" y="50" textAnchor="middle" fill="#D3AE36" fontSize="5" fontFamily="monospace" fontWeight="bold">
-                    LEMMA AMENSISA
+                    {peCms.sealLine2 || 'LEMMA AMENSISA'}
                   </text>
                   <text x="50" y="58" textAnchor="middle" fill="#D3AE36" fontSize="4.2" fontFamily="monospace">
-                    ASTU / SoCEA
+                    {peCms.sealLine3 || 'ASTU / SoCEA'}
                   </text>
                   <text x="50" y="66" textAnchor="middle" fill="#D3AE36" fontSize="4.2" fontFamily="monospace">
-                    CLASS OF 2026
+                    {peCms.sealLine4 || 'CLASS OF 2026'}
                   </text>
                 </svg>
               </div>

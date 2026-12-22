@@ -24,6 +24,7 @@ import {
 import { useFetch } from '../../hooks/useFetch';
 import { getApiBaseUrl } from '../../services/api';
 import { usePageContent } from '../../context/PageContentContext';
+import { handleCmsAction } from '../../utils/navAction';
 import { BeamShearMomentSolver } from '../../components/engineering/BeamShearMomentSolver';
 import { CodeComplianceMatrix } from '../../components/engineering/CodeComplianceMatrix';
 import { EngineeringPrinciplesMatrix } from '../../components/engineering/EngineeringPrinciplesMatrix';
@@ -52,6 +53,10 @@ export const ResourcesPage = () => {
   const [downloadNotification, setDownloadNotification] = useState(null);
   const [activeStudioLab, setActiveStudioLab] = useState('beam');
   const { section } = usePageContent('resources');
+  const { section: contactSection } = usePageContent('contact');
+  const { section: globalSection } = usePageContent('global');
+  const channelsCms = contactSection('channels');
+  const footerCms = globalSection('footer');
   const heroCms = section('hero');
   const studioCms = section('studioHeader');
 
@@ -130,12 +135,17 @@ export const ResourcesPage = () => {
       }
     }
 
+    const authorLabel = footerCms.name || 'Lemma Amensisa & 5th Year Civil Engineering Brothers';
+    const campusLabel = `${channelsCms.campusTitle || 'ASTU'} · ${channelsCms.campusSubtitle || 'Adama, Ethiopia'}`;
+    const contactEmail = channelsCms.emailDisplay || footerCms.copyEmail || 'lemmayezedlij21@gmail.com';
+    const contactPhone = channelsCms.phoneDisplay || footerCms.phoneHref || '+251 934 830 919';
+
     const content = `=====================================================
 ASTU CIVIL ENGINEERING TECHNICAL RESOURCE
 Title: ${item.title}
 Category: ${item.category}
 Standard: EBCS EN 1990 / 1991 / 1992 / 1998 & ERA Standards 2024
-Authors: Lemma Amensisa & 5th Year Civil Engineering Brothers
+Authors: ${authorLabel}
 Institution: Adama Science and Technology University (ASTU) · SoCEA
 Academic Year: 5th Year Graduating Candidates · Class of 2026
 =====================================================
@@ -150,9 +160,9 @@ CORE TECHNICAL GUIDANCE (ETHIOPIAN PRACTICE):
 4. Highway horizontal and vertical curves must strictly satisfy ERA Geometric Design Manual 2024 specifications.
 
 For academic consultation or capstone collaboration:
-Email: lemmayezedlij21@gmail.com
-Campus: ASTU Main Campus, SoCEA Building, Adama, Ethiopia
-Phone: +251 934 830 919
+Email: ${contactEmail}
+Campus: ${campusLabel}
+Phone: ${contactPhone}
 =====================================================`;
 
     const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
@@ -259,20 +269,22 @@ Phone: +251 934 830 919
                 transition={{ duration: 0.6, delay: 0.3 }}
                 className="flex flex-wrap items-center gap-4 pt-2"
               >
-                <a
-                  href="#resources-feed"
+                <button
+                  type="button"
+                  onClick={() => handleCmsAction(navigate, heroCms.primaryCtaPath, '#resources-feed')}
                   className="rounded-full bg-[#D3AE36] hover:bg-[#C29F2F] active:scale-95 text-[#12151C] px-8 sm:px-9 py-3.5 sm:py-4 font-bold text-xs sm:text-sm tracking-widest uppercase transition-all shadow-[0_10px_25px_rgba(211,174,54,0.35)] hover:shadow-[0_14px_32px_rgba(211,174,54,0.5)] flex items-center gap-2 cursor-pointer"
                 >
                   <span>{heroCms.primaryCta || 'Download Resources'}</span>
                   <FileText size={15} />
-                </a>
-                <a
-                  href="#beam-solver"
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleCmsAction(navigate, heroCms.secondaryCtaPath, '#beam-solver')}
                   className="rounded-full text-zinc-800 dark:text-zinc-200 hover:text-[#D3AE36] dark:hover:text-[#D3AE36] active:scale-95 px-6 py-3.5 font-bold text-xs sm:text-sm tracking-widest uppercase transition-all flex items-center gap-2 cursor-pointer"
                 >
                   <span>{heroCms.secondaryCta || 'Launch Beam Solver'}</span>
                   <Calculator size={14} className="text-[#D3AE36]" />
-                </a>
+                </button>
               </motion.div>
 
               {/* Quick KPI Stats Row */}
@@ -608,7 +620,7 @@ Phone: +251 934 830 919
               </p>
             </div>
             <button
-              onClick={() => navigate('/contact#contact-form')}
+              onClick={() => handleCmsAction(navigate, studioCms.ctaPath, '/contact#contact-form')}
               className="rounded-full bg-[#D3AE36] hover:bg-[#C29F2F] active:scale-95 text-[#12151C] px-8 py-4 text-xs font-mono font-extrabold uppercase tracking-wider transition-all shadow-[0_10px_25px_rgba(211,174,54,0.35)] shrink-0 flex items-center gap-2 cursor-pointer"
             >
               <span>{studioCms.ctaButton || 'Connect With Brothers'}</span>

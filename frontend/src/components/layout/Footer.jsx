@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { 
   Mail, 
   Phone, 
@@ -15,6 +15,7 @@ import lemmaImg from '../../assets/lemma.JPG';
 import { ScrollReveal } from '../common/ScrollMotion';
 import { usePageContent } from '../../context/PageContentContext';
 import { resolveSectionMedia } from '../../utils/pageContentSchema';
+import { handleCmsAction } from '../../utils/navAction';
 
 const formatAdamaTime = () => {
   try {
@@ -30,6 +31,7 @@ const formatAdamaTime = () => {
 };
 
 export const Footer = () => {
+  const navigate = useNavigate();
   const [copied, setCopied] = useState(false);
   const [adamaTime, setAdamaTime] = useState(formatAdamaTime);
   const { section } = usePageContent('global');
@@ -116,22 +118,14 @@ export const Footer = () => {
 
           {/* Quick Personal Action Buttons */}
           <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
-            <Link
-              to="/contact#contact-form"
-              onClick={() => {
-                if (window.location.pathname === '/contact' || window.location.pathname.startsWith('/contact')) {
-                  const el = document.getElementById('contact-form') || document.getElementById('contact-channels-and-form');
-                  if (el) {
-                    const y = el.getBoundingClientRect().top + window.pageYOffset - 80;
-                    window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
-                  }
-                }
-              }}
+            <button
+              type="button"
+              onClick={() => handleCmsAction(navigate, footerCms.ctaPath, '/contact#contact-form')}
               className="flex-1 sm:flex-initial rounded-full bg-[#D3AE36] hover:bg-[#C29F2F] active:scale-95 text-[#12151C] px-6 py-3 font-mono font-bold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2 shadow-[0_4px_15px_rgba(211,174,54,0.3)] cursor-pointer"
             >
               <Mail size={14} />
               <span>{footerCms.ctaLabel}</span>
-            </Link>
+            </button>
 
             <button
               onClick={handleCopyEmail}
@@ -177,6 +171,13 @@ export const Footer = () => {
 
           {/* Personal Social & Communication Channels */}
           <div className="flex items-center gap-3">
+            <a
+              href={`mailto:${footerCms.emailHref || footerCms.copyEmail || 'lemmayezedlij21@gmail.com'}`}
+              aria-label="Email"
+              className="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center text-[#F8F9FA]/80 hover:bg-[#D3AE36] hover:text-[#12151C] transition-all"
+            >
+              <Mail size={14} />
+            </a>
             <a
               href={footerCms.linkedinUrl || 'https://linkedin.com'}
               target="_blank"

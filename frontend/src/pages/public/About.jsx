@@ -23,6 +23,7 @@ import { SOFTWARE_STACK, CAREER_TIMELINE, CERTIFICATIONS } from '../../utils/con
 import { downloadEngineeringDossier } from '../../utils/dossierExport';
 import { usePageContent } from '../../context/PageContentContext';
 import { resolveSectionMedia } from '../../utils/pageContentSchema';
+import { handleCmsAction } from '../../utils/navAction';
 import { Hero3DCanvas } from '../../components/engineering/Hero3DCanvas';
 import { TechMarquee } from '../../components/common/TechMarquee';
 import { BlueprintReveal } from '../../components/engineering/BlueprintReveal';
@@ -46,6 +47,10 @@ export const About = () => {
   const navigate = useNavigate();
   const { section } = usePageContent('about');
   const { section: expSection } = usePageContent('experience');
+  const { section: contactSection } = usePageContent('contact');
+  const { section: globalSection } = usePageContent('global');
+  const channelsCms = contactSection('channels');
+  const footerCms = globalSection('footer');
   const heroCms = section('hero');
   const siteCms = section('siteCapabilities');
   const feaCms = section('feaStack');
@@ -168,14 +173,14 @@ export const About = () => {
                 className="flex flex-wrap items-center gap-4 pt-2"
               >
                 <button
-                  onClick={() => navigate('/projects')}
+                  onClick={() => handleCmsAction(navigate, heroCms.primaryCtaPath, '/projects')}
                   className="rounded-full bg-[#D3AE36] hover:bg-[#C29F2F] active:scale-95 text-[#12151C] px-8 sm:px-9 py-3.5 sm:py-4 font-bold text-xs sm:text-sm tracking-widest uppercase transition-all shadow-[0_10px_25px_rgba(211,174,54,0.35)] flex items-center gap-2 cursor-pointer font-mono"
                 >
                   <span>{heroCms.primaryCta || 'Explore Capstone Projects'}</span>
                   <ArrowRight size={15} />
                 </button>
                 <button
-                  onClick={() => navigate('/contact#contact-form')}
+                  onClick={() => handleCmsAction(navigate, heroCms.secondaryCtaPath, '/contact#contact-form')}
                   className="rounded-full text-zinc-800 dark:text-zinc-200 hover:text-[#D3AE36] active:scale-95 px-6 py-3.5 font-bold text-xs sm:text-sm tracking-widest uppercase transition-all flex items-center gap-2 cursor-pointer font-mono"
                 >
                   <span>{heroCms.secondaryCta || 'Contact Our Team'}</span>
@@ -463,14 +468,20 @@ export const About = () => {
             <div className="flex flex-wrap items-center gap-3 shrink-0">
               <button
                 type="button"
-                onClick={downloadEngineeringDossier}
+                onClick={() => downloadEngineeringDossier({
+                  name: footerCms.name,
+                  email: channelsCms.emailDisplay || footerCms.copyEmail,
+                  phone: channelsCms.phoneDisplay || footerCms.phoneHref,
+                  institution: channelsCms.campusTitle,
+                  location: channelsCms.campusSubtitle
+                })}
                 className="rounded-full bg-black/[0.05] dark:bg-white/[0.07] hover:text-[#D3AE36] text-[#1E2025] dark:text-[#F8F9FA] px-6 py-4 text-xs font-mono font-bold uppercase tracking-wider transition-all flex items-center gap-2 cursor-pointer"
               >
                 <Download size={15} className="text-[#D3AE36]" />
                 <span>{ctaCms.dossierLabel}</span>
               </button>
               <button
-                onClick={() => navigate('/contact#contact-form')}
+                onClick={() => handleCmsAction(navigate, ctaCms.ctaPath, '/contact#contact-form')}
                 className="rounded-full bg-[#D3AE36] hover:bg-[#C29F2F] active:scale-95 text-[#12151C] px-8 py-4 text-xs font-mono font-extrabold uppercase tracking-wider transition-all shadow-[0_10px_25px_rgba(211,174,54,0.35)] shrink-0 flex items-center gap-2 cursor-pointer"
               >
                 <span>{ctaCms.ctaLabel}</span>

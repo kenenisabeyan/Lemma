@@ -20,6 +20,7 @@ import {
 import { useFetch } from '../../hooks/useFetch';
 import { resolveMediaUrl } from '../../services/api';
 import { usePageContent } from '../../context/PageContentContext';
+import { handleCmsAction } from '../../utils/navAction';
 import { formatDate } from '../../utils/formatDates';
 import { BlueprintReveal } from '../../components/engineering/BlueprintReveal';
 import {
@@ -186,14 +187,14 @@ Analyzing cumulative cut-fill volumes across chainages minimizes costly external
             {/* Author Bento Badge */}
             <div className="flex items-center gap-4 p-4 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04]">
               <div className="w-11 h-11 rounded-full text-[#D3AE36] bg-[#D3AE36]/10 border-2 border-[#D3AE36] flex items-center justify-center font-bold text-sm shrink-0">
-                LA
+                {ctaCms.authorInitials || 'LA'}
               </div>
               <div>
                 <h4 className="text-sm sm:text-base font-bold text-[#1E2025] dark:text-[#F8F9FA] flex items-center gap-1.5">
-                  Lemma Amensisa &amp; Brothers
-                  <span className="text-[10px] text-[#D3AE36] font-mono font-bold">· ASTU SoCEA 5th Year</span>
+                  {ctaCms.authorName || 'Lemma Amensisa & Brothers'}
+                  <span className="text-[10px] text-[#D3AE36] font-mono font-bold">{ctaCms.authorRoleBadge || '· ASTU SoCEA 5th Year'}</span>
                 </h4>
-                <p className="text-xs text-zinc-500 dark:text-[#F8F9FA]/60">5th Year Civil Engineering Candidates · Class of 2026 · ASTU</p>
+                <p className="text-xs text-zinc-500 dark:text-[#F8F9FA]/60">{ctaCms.authorSub || '5th Year Civil Engineering Candidates · Class of 2026 · ASTU'}</p>
               </div>
             </div>
           </MountReveal>
@@ -256,13 +257,13 @@ Analyzing cumulative cut-fill volumes across chainages minimizes costly external
             </div>
 
             <div className="p-4 rounded-2xl bg-black/[0.03] dark:bg-white/[0.05] font-mono text-xs text-[#1E2025]/90 dark:text-[#F8F9FA]/90 leading-relaxed mb-5">
-              Amensisa, L. &amp; Brothers (2026). "{article.title}". <em>School of Civil Engineering &amp; Architecture (SoCEA)</em>, Adama Science and Technology University (ASTU), Capstone Research Archive, Adama, Ethiopia.
+              {ctaCms.citationAuthorPrefix || 'Amensisa, L. & Brothers (2026)'}. "{article.title}". <em>School of Civil Engineering &amp; Architecture (SoCEA)</em>, Adama Science and Technology University (ASTU), Capstone Research Archive, Adama, Ethiopia.
             </div>
 
             <div className="flex flex-wrap gap-4">
               <button
                 onClick={() => {
-                  navigator.clipboard.writeText(`Amensisa, L. & Brothers (2026). "${article.title}". School of Civil Engineering & Architecture (SoCEA), Adama Science and Technology University (ASTU), Capstone Archive, Adama, Ethiopia.`);
+                  navigator.clipboard.writeText(`${ctaCms.citationAuthorPrefix || 'Amensisa, L. & Brothers (2026)'}. "${article.title}". School of Civil Engineering & Architecture (SoCEA), Adama Science and Technology University (ASTU), Capstone Archive, Adama, Ethiopia.`);
                   setCopiedCitation(true);
                   setTimeout(() => setCopiedCitation(false), 2500);
                 }}
@@ -272,7 +273,7 @@ Analyzing cumulative cut-fill volumes across chainages minimizes costly external
               </button>
               <button
                 onClick={() => {
-                  const text = `=====================================================\nASTU CIVIL ENGINEERING TECHNICAL NOTE\nTitle: ${article.title}\nAuthors: Lemma Amensisa & 5th Year Civil Engineering Brothers\nInstitution: Adama Science and Technology University (ASTU) - SoCEA\nDate: ${article.publishedAt}\nCategory: ${article.category}\n\nCONTENT:\n${article.content}\n=====================================================`;
+                  const text = `=====================================================\nASTU CIVIL ENGINEERING TECHNICAL NOTE\nTitle: ${article.title}\nAuthors: ${ctaCms.authorName || 'Lemma Amensisa & 5th Year Civil Engineering Brothers'}\nInstitution: Adama Science and Technology University (ASTU) - SoCEA\nDate: ${article.publishedAt}\nCategory: ${article.category}\n\nCONTENT:\n${article.content}\n=====================================================`;
                   const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
                   const url = URL.createObjectURL(blob);
                   const a = document.createElement('a');
@@ -311,7 +312,7 @@ Analyzing cumulative cut-fill volumes across chainages minimizes costly external
               <p className="text-xs sm:text-sm text-zinc-600 dark:text-[#F8F9FA]/70 leading-relaxed">{ctaCms.detailQuestionSub || 'Directly discuss EBCS compliance, structural modeling, or capstone collaboration with our ASTU student team.'}</p>
             </div>
             <button
-              onClick={() => navigate('/contact#contact-form')}
+              onClick={() => handleCmsAction(navigate, ctaCms.ctaPath, '/contact#contact-form')}
               className="rounded-full bg-[#D3AE36] hover:bg-[#C29F2F] text-[#12151C] px-7 py-3.5 text-xs font-mono font-extrabold uppercase tracking-wider transition-all shadow-[0_8px_20px_rgba(211,174,54,0.3)] shrink-0 flex items-center gap-2 cursor-pointer"
             >
               {ctaCms.ctaLabel || 'Connect With Brothers'} <ArrowUpRight size={14} />

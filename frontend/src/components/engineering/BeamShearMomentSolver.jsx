@@ -25,7 +25,9 @@ export const BeamShearMomentSolver = () => {
   const [pointLoadA, setPointLoadA] = useState(6); // meters from left
   const [sectionProfile, setSectionProfile] = useState('w30x116');
   const { section } = usePageContent('labs');
+  const { section: globalSection } = usePageContent('global');
   const beamCms = section('beamSolver');
+  const footerCms = globalSection('footer');
 
   // Structural Section Properties: E (GPa), I (10^6 mm^4 = cm^4 * 10^2)
   const sections = {
@@ -214,7 +216,7 @@ export const BeamShearMomentSolver = () => {
     const report = [
       '====================================================================',
       'STRUCTURAL BEAM MECHANICS CALCULATION BRIEF (EULER-BERNOULLI)',
-      'ASTU SoCEA Civil Engineering Studio · Lemma Amensisa',
+      `ASTU SoCEA Civil Engineering Studio · ${footerCms.name || 'Lemma Amensisa'}`,
       `Generated: ${timestamp}`,
       '====================================================================',
       '',

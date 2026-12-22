@@ -17,6 +17,7 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { useFetch } from '../../hooks/useFetch';
 import { usePageContent } from '../../context/PageContentContext';
+import { handleCmsAction } from '../../utils/navAction';
 import { EngineeringGlossary } from '../../components/engineering/EngineeringGlossary';
 import { Hero3DCanvas } from '../../components/engineering/Hero3DCanvas';
 import { TechMarquee } from '../../components/common/TechMarquee';
@@ -178,20 +179,22 @@ export const FaqPage = () => {
                 transition={{ duration: 0.6, delay: 0.3 }}
                 className="flex flex-wrap items-center gap-4 pt-2"
               >
-                <a
-                  href="#faq-accordion"
+                <button
+                  type="button"
+                  onClick={() => handleCmsAction(navigate, heroCms.primaryCtaPath, '#faq-accordion')}
                   className="rounded-full bg-[#D3AE36] hover:bg-[#C29F2F] active:scale-95 text-[#12151C] px-8 sm:px-9 py-3.5 sm:py-4 font-bold text-xs sm:text-sm tracking-widest uppercase transition-all shadow-[0_10px_25px_rgba(211,174,54,0.35)] hover:shadow-[0_14px_32px_rgba(211,174,54,0.5)] flex items-center gap-2 cursor-pointer"
                 >
                   <span>{heroCms.primaryCta || 'Explore Questions'}</span>
                   <HelpCircle size={15} />
-                </a>
-                <a
-                  href="#glossary"
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleCmsAction(navigate, heroCms.secondaryCtaPath, '#glossary')}
                   className="rounded-full text-zinc-800 dark:text-zinc-200 hover:text-[#D3AE36] dark:hover:text-[#D3AE36] active:scale-95 px-6 py-3.5 font-bold text-xs sm:text-sm tracking-widest uppercase transition-all flex items-center gap-2 cursor-pointer"
                 >
                   <span>{heroCms.secondaryCta || 'Engineering Glossary'}</span>
                   <BookOpen size={14} className="text-[#D3AE36]" />
-                </a>
+                </button>
               </motion.div>
 
               {/* Quick KPI Stats Row */}
@@ -430,7 +433,7 @@ export const FaqPage = () => {
               </p>
             </div>
             <button
-              onClick={() => navigate('/contact#contact-form')}
+              onClick={() => handleCmsAction(navigate, ctaCms.ctaPath, '/contact#contact-form')}
               className="rounded-full bg-[#D3AE36] hover:bg-[#C29F2F] text-[#12151C] px-8 py-4 text-xs font-mono font-extrabold uppercase tracking-wider transition-all shadow-[0_10px_25px_rgba(211,174,54,0.3)] shrink-0 flex items-center gap-2 hover:scale-[1.02] cursor-pointer"
             >
               <span>{ctaCms.ctaLabel || 'Connect With Brothers'}</span>

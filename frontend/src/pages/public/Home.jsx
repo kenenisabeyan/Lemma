@@ -26,6 +26,7 @@ import { useFetch } from '../../hooks/useFetch';
 import { resolveMediaUrl } from '../../services/api';
 import { usePageContent } from '../../context/PageContentContext';
 import { resolveSectionMedia } from '../../utils/pageContentSchema';
+import { handleCmsAction } from '../../utils/navAction';
 import { formatDate } from '../../utils/formatDates';
 import { TechMarquee } from '../../components/common/TechMarquee';
 import { Hero3DCanvas } from '../../components/engineering/Hero3DCanvas';
@@ -365,7 +366,7 @@ export const Home = () => {
                 className="flex flex-row items-center justify-start gap-3 sm:gap-4 pt-1 pointer-events-auto"
               >
                 <button
-                  onClick={() => navigate('/projects')}
+                  onClick={() => handleCmsAction(navigate, heroCms.primaryCtaPath, '/projects')}
                   className="relative overflow-hidden rounded-full bg-[#D3AE36] hover:bg-[#C29F2F] active:scale-95 text-[#12151C] px-6 sm:px-7 py-3 sm:py-3.5 font-bold text-xs tracking-widest uppercase transition-all flex items-center gap-2 group cursor-pointer shrink-0 shadow-md hover:shadow-lg border-none"
                 >
                   <span className="relative z-10">{heroCms.primaryCta}</span>
@@ -417,13 +418,13 @@ export const Home = () => {
                 <div className="flex items-center justify-between pb-1">
                   <div className="flex items-center gap-3">
                     <img 
-                      src={settings.avatarUrl || lemmaImg} 
-                      alt={settings.engineerName || 'Lemma Amensisa'} 
+                      src={resolveSectionMedia(heroCms.showcaseAvatar, settings.avatarUrl || lemmaImg)} 
+                      alt={heroCms.showcaseName || settings.engineerName || 'Lemma Amensisa'} 
                       className="w-11 h-11 rounded-full object-cover object-top shadow-md shrink-0" 
                     />
                     <div>
                       <span className="text-xs sm:text-sm font-bold text-[#1E2025] dark:text-[#F8F9FA] block leading-tight">
-                        {settings.engineerName || 'Lemma Amensisa'}
+                        {heroCms.showcaseName || settings.engineerName || 'Lemma Amensisa'}
                       </span>
                       <span className="text-[10px] font-mono text-[#D3AE36] font-semibold block mt-0.5">
                         {heroCms.showcaseSub || 'ASTU Civil Engineering · Class of 2026'}
@@ -647,7 +648,7 @@ export const Home = () => {
                     <Users size={14} />
                     <span>{brotherhoodBarCms.barLabel}</span>
                   </div>
-                  <Link to="/about" className="text-xs font-bold text-[#D3AE36] hover:underline flex items-center gap-1">
+                  <Link to={brotherhoodBarCms.linkPath || '/about'} className="text-xs font-bold text-[#D3AE36] hover:underline flex items-center gap-1">
                     <span>{brotherhoodBarCms.linkLabel}</span> <ChevronRight size={13} />
                   </Link>
                 </div>
@@ -717,7 +718,7 @@ export const Home = () => {
 
             <ScrollReveal variant="slideRight" delay={0.15}>
               <Link 
-                to="/projects" 
+                to={featuredCms.viewAllPath || '/projects'} 
                 className="rounded-full bg-black/[0.04] dark:bg-white/[0.06] px-6 py-3 text-xs font-mono font-bold uppercase tracking-wider text-[#1E2025] dark:text-[#F8F9FA] hover:text-[#D3AE36] transition-all flex items-center gap-2 shrink-0 self-start md:self-auto"
               >
                 <span>{featuredCms.viewAllLabel}</span>
@@ -813,7 +814,7 @@ export const Home = () => {
 
               <ScrollReveal variant="slideRight" delay={0.12}>
                 <Link
-                  to="/insights"
+                  to={newsCms.viewAllPath || '/insights'}
                   className="rounded-full bg-black/[0.04] dark:bg-white/[0.06] px-5 py-2.5 text-xs font-mono font-bold uppercase tracking-wider text-[#1E2025] dark:text-[#F8F9FA] hover:text-[#D3AE36] transition-all flex items-center gap-2 shrink-0 self-start md:self-auto"
                 >
                   <span>{newsCms.viewAllLabel}</span>
@@ -921,13 +922,14 @@ export const Home = () => {
                   <span>{ctaCms.phoneLabel}</span>
                 </a>
                 
-                <Link
-                  to="/contact#contact-form"
-                  className="rounded-full bg-black/[0.04] dark:bg-white/[0.06] text-[#1E2025] dark:text-[#F8F9FA] hover:text-[#D3AE36] px-6 py-3.5 font-bold text-xs font-mono uppercase tracking-wider transition-all flex items-center gap-2 active:scale-95"
+                <button
+                  type="button"
+                  onClick={() => handleCmsAction(navigate, ctaCms.inquiryPath, '/contact#contact-form')}
+                  className="rounded-full bg-black/[0.04] dark:bg-white/[0.06] text-[#1E2025] dark:text-[#F8F9FA] hover:text-[#D3AE36] px-6 py-3.5 font-bold text-xs font-mono uppercase tracking-wider transition-all flex items-center gap-2 active:scale-95 cursor-pointer"
                 >
                   <Mail size={14} className="text-[#D3AE36]" />
                   <span>{ctaCms.inquiryLabel}</span>
-                </Link>
+                </button>
               </div>
 
             </div>

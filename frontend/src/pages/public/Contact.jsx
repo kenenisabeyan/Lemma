@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import api from '../../services/api';
 import { usePageContent } from '../../context/PageContentContext';
+import { resolveSectionMedia } from '../../utils/pageContentSchema';
 import { StructuralScopeEstimator } from '../../components/engineering/StructuralScopeEstimator';
 import {
   ScrollReveal,
@@ -140,14 +141,14 @@ export const Contact = () => {
       {/* 1. CINEMATIC CONTACT HERO INTRO BANNER                                    */}
       {/* ========================================================================= */}
       <section id="contact-hero" className="relative pt-28 sm:pt-32 pb-8 sm:pb-10 px-4 sm:px-6 lg:px-8 overflow-hidden bg-[#F8F9FA] dark:bg-[#12151C] backdrop-blur-3xl bg-cad-grid transition-colors">
-        {/* Photographic Civil Engineering Site Background (lemma-four.jpg) */}
+        {/* Photographic Civil Engineering Site Background */}
         <div className="absolute inset-0 overflow-hidden select-none z-0 pointer-events-none">
           <motion.div
             initial={{ scale: 1.0 }}
             animate={{ scale: 1.05 }}
             transition={{ duration: 12, repeat: Infinity, repeatType: "reverse", ease: "easeInOut" }}
             className="absolute inset-0 bg-cover bg-center will-change-transform opacity-30 dark:opacity-20"
-            style={{ backgroundImage: `url(${lemmaFour})` }}
+            style={{ backgroundImage: `url(${resolveSectionMedia(heroCms.heroBgImage, lemmaFour)})` }}
           />
           <div className="absolute inset-0 bg-gradient-to-b from-[#F8F9FA]/85 via-[#F8F9FA]/95 to-[#F8F9FA] dark:from-[#12151C]/90 dark:via-[#12151C]/95 dark:to-[#12151C] pointer-events-none" />
           <div className="absolute inset-0 bg-cad-grid opacity-20 dark:opacity-10 pointer-events-none" />

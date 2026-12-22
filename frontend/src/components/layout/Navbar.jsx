@@ -20,6 +20,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { useFetch } from '../../hooks/useFetch';
 import { usePageContent } from '../../context/PageContentContext';
 import { resolveSectionMedia } from '../../utils/pageContentSchema';
+import { handleCmsAction } from '../../utils/navAction';
 import lemmaImg from '../../assets/lemma.JPG';
 
 export const Navbar = () => {
@@ -84,7 +85,7 @@ export const Navbar = () => {
           
           {/* Left Brand: Avatar + Online Dot + Name & Subtitle */}
           <Link 
-            to="/" 
+            to={navCms.brandPath || '/'} 
             className="flex items-center gap-3 group focus:outline-none"
             aria-label="Home"
           >
@@ -261,17 +262,9 @@ export const Navbar = () => {
                 <button
                   onClick={() => {
                     setMenuOpen(false);
-                    if (location.pathname === '/contact' || location.pathname.startsWith('/contact')) {
-                      const el = document.getElementById('contact-form') || document.getElementById('contact-channels-and-form');
-                      if (el) {
-                        const y = el.getBoundingClientRect().top + window.pageYOffset - 80;
-                        window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
-                      }
-                    } else {
-                      navigate('/contact#contact-form');
-                    }
+                    handleCmsAction(navigate, navCms.drawerCtaPath, '/contact#contact-form');
                   }}
-                  className="rounded-full bg-[#D3AE36] hover:bg-[#C29F2F] active:scale-95 text-[#12151C] py-3.5 px-6 font-bold text-xs uppercase tracking-widest transition-all shadow-lg shadow-[#D3AE36]/25 flex items-center justify-center gap-2"
+                  className="rounded-full bg-[#D3AE36] hover:bg-[#C29F2F] active:scale-95 text-[#12151C] py-3.5 px-6 font-bold text-xs uppercase tracking-widest transition-all shadow-lg shadow-[#D3AE36]/25 flex items-center justify-center gap-2 cursor-pointer"
                 >
                   {navCms.drawerCtaLabel} <ArrowUpRight size={14} />
                 </button>

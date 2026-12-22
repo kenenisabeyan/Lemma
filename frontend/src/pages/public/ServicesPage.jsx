@@ -18,6 +18,8 @@ import {
 } from 'lucide-react';
 import { useFetch } from '../../hooks/useFetch';
 import { usePageContent } from '../../context/PageContentContext';
+import { resolveSectionMedia } from '../../utils/pageContentSchema';
+import { handleCmsAction } from '../../utils/navAction';
 import { TechMarquee } from '../../components/common/TechMarquee';
 import { BlueprintReveal } from '../../components/engineering/BlueprintReveal';
 import {
@@ -93,14 +95,14 @@ export const ServicesPage = () => {
         <div className="absolute -top-1/4 left-1/4 h-[55vh] w-[55vh] rounded-full bg-[#D3AE36]/[0.02] dark:bg-[#D3AE36]/10 blur-[140px] pointer-events-none" />
         <div className="absolute bottom-0 right-1/4 h-[45vh] w-[45vh] rounded-full bg-[#D3AE36]/[0.02] dark:bg-[#D3AE36]/10 blur-[120px] pointer-events-none" />
 
-        {/* Photographic Civil Engineering Site Background (lemma-four.jpg) */}
+        {/* Photographic Civil Engineering Site Background */}
         <div className="absolute inset-0 overflow-hidden select-none z-10 pointer-events-none">
           <motion.div
             initial={{ scale: 1.0 }}
             animate={{ scale: 1.06 }}
             transition={{ duration: 12, repeat: Infinity, repeatType: "reverse", ease: "easeInOut" }}
             className="absolute inset-0 bg-cover bg-center will-change-transform opacity-80 dark:opacity-70"
-            style={{ backgroundImage: `url(${lemmaFour})` }}
+            style={{ backgroundImage: `url(${resolveSectionMedia(heroCms.heroBgImage, lemmaFour)})` }}
           />
 
           {/* Contrast Gradients for Perfect Readability */}
@@ -182,7 +184,7 @@ export const ServicesPage = () => {
               >
                 {/* Primary Filled Pill Button */}
                 <button
-                  onClick={() => navigate('/contact#contact-form')}
+                  onClick={() => handleCmsAction(navigate, heroCms.primaryCtaPath, '/contact#contact-form')}
                   className="rounded-full bg-[#D3AE36] hover:bg-[#C29F2F] active:scale-95 text-[#12151C] px-8 sm:px-9 py-3.5 sm:py-4 font-bold text-xs sm:text-sm tracking-widest uppercase transition-all shadow-[0_10px_25px_rgba(211,174,54,0.35)] hover:shadow-[0_14px_32px_rgba(211,174,54,0.5)] flex items-center gap-2 group cursor-pointer"
                 >
                   <span>{heroCms.primaryCta}</span>
@@ -190,13 +192,14 @@ export const ServicesPage = () => {
                 </button>
 
                 {/* Secondary Frosted Glass Pill Button */}
-                <a
-                  href="#service-modules"
+                <button
+                  type="button"
+                  onClick={() => handleCmsAction(navigate, heroCms.secondaryCtaPath, '#service-modules')}
                   className="rounded-full bg-black/[0.04] dark:bg-white/[0.06] text-zinc-900 dark:text-zinc-100 hover:text-[#D3AE36] dark:hover:text-[#D3AE36] active:scale-95 px-7 sm:px-8 py-3.5 sm:py-4 font-bold text-xs sm:text-sm tracking-widest uppercase transition-all flex items-center gap-2 cursor-pointer"
                 >
                   <Layers size={15} className="text-[#D3AE36]" />
                   <span>{heroCms.secondaryCta}</span>
-                </a>
+                </button>
               </motion.div>
 
               {/* Quick KPI Stats Row (Exact pattern from Home) */}
@@ -289,12 +292,13 @@ export const ServicesPage = () => {
                 {/* Quick Action below pillars */}
                 <div className="mt-4 pt-3.5 border-t border-zinc-200/80 dark:border-white/10 flex items-center justify-between text-xs font-mono">
                   <span className="text-zinc-500 text-[11px]">{heroCms.matrixCodesTag || 'EBCS EN 1992 · EBCS EN 1998 · ERA 2024'}</span>
-                  <a
-                    href="#service-modules"
-                    className="font-bold text-[#D3AE36] hover:underline flex items-center gap-1"
+                  <button
+                    type="button"
+                    onClick={() => handleCmsAction(navigate, heroCms.matrixLinkPath, '#service-modules')}
+                    className="font-bold text-[#D3AE36] hover:underline flex items-center gap-1 cursor-pointer"
                   >
                     {heroCms.matrixLinkLabel || 'View Full Specifications'} <ArrowRight size={12} />
-                  </a>
+                  </button>
                 </div>
 
               </div>
@@ -425,7 +429,7 @@ export const ServicesPage = () => {
               </p>
             </div>
             <button
-              onClick={() => navigate('/contact#contact-form')}
+              onClick={() => handleCmsAction(navigate, ctaCms.ctaPath, '/contact#contact-form')}
               className="rounded-full bg-[#D3AE36] hover:bg-[#C29F2F] active:scale-95 text-[#12151C] px-8 py-4 text-xs font-mono font-extrabold uppercase tracking-wider transition-all shadow-[0_10px_25px_rgba(211,174,54,0.35)] shrink-0 flex items-center gap-2 cursor-pointer"
             >
               <span>{ctaCms.ctaLabel}</span>
