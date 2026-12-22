@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { 
   FolderKanban, 
@@ -6,25 +6,56 @@ import {
   Wrench, 
   FileText, 
   Video, 
-  CheckCircle2, 
-  TrendingUp, 
-  Eye, 
   Plus,
-  ShieldCheck
+  ShieldCheck,
+  Download,
+  HelpCircle,
+  MessageSquareQuote,
+  Activity
 } from 'lucide-react';
 import { AdminSidebar } from '../../components/layout/AdminSidebar';
 import { useFetch } from '../../hooks/useFetch';
+import api from '../../services/api';
 
 export const Dashboard = () => {
   const navigate = useNavigate();
   const { data: projectsData } = useFetch('/projects');
   const { data: inquiriesData } = useFetch('/contact');
   const { data: insightsData } = useFetch('/insights');
+  const { data: servicesData } = useFetch('/services');
+  const { data: resourcesData } = useFetch('/resources');
+  const { data: faqsData } = useFetch('/faqs');
+  const { data: testimonialsData } = useFetch('/testimonials');
+
+  const [apiHealth, setApiHealth] = useState({ status: 'checking', latencyMs: null });
+
+  useEffect(() => {
+    let active = true;
+    const t0 = performance.now();
+    api.get('/health')
+      .then((res) => {
+        if (!active) return;
+        const latencyMs = Math.max(1, Math.round(performance.now() - t0));
+        setApiHealth({
+          status: res.data?.status === 'online' ? 'online' : 'degraded',
+          latencyMs
+        });
+      })
+      .catch(() => {
+        if (!active) return;
+        setApiHealth({ status: 'offline', latencyMs: null });
+      });
+    return () => { active = false; };
+  }, []);
 
   const projectsCount = projectsData?.projects?.length ?? 0;
   const inquiries = inquiriesData?.inquiries || [];
   const newInquiriesCount = inquiries.filter(i => i.status === 'NEW').length;
   const insightsCount = insightsData?.insights?.length ?? 0;
+  const servicesCount = servicesData?.services?.length ?? 0;
+  const resourcesCount = resourcesData?.resources?.length ?? 0;
+  const faqsCount = faqsData?.faqs?.length ?? 0;
+  const testimonialsCount = testimonialsData?.testimonials?.length ?? 0;
 
   return (
     <div className="flex min-h-screen bg-[#12151C] text-[#F8F9FA]">
@@ -109,15 +140,50 @@ export const Dashboard = () => {
 
           <div className="rounded-2xl bg-[#232936] border border-[#333]/80 p-6 shadow-xl hover:border-emerald-500/50 transition-all">
             <div className="flex justify-between items-center mb-3">
-              <span className="text-[10px] uppercase font-mono tracking-wider text-[#9CA3AF]">System Health</span>
+              <span className="text-[10px] uppercase font-mono tracking-wider text-[#9CA3AF]">API &amp; Database</span>
               <div className="w-8 h-8 rounded-lg bg-[#12151C] border border-emerald-500/30 flex items-center justify-center text-emerald-400">
-                <ShieldCheck size={16} />
+                <Activity size={16} />
               </div>
             </div>
-            <h3 className="text-2xl font-extrabold text-emerald-400 font-mono">100% ONLINE</h3>
-            <p className="text-[11px] text-[#9CA3AF] mt-1">Prisma ORM & SQLite Active</p>
+            <h3 className={`text-xl font-extrabold font-mono uppercase ${
+              apiHealth.status === 'online'
+                ? 'text-emerald-400'
+                : apiHealth.status === 'checking'
+                ? 'text-[#D3AE36]'
+                : 'text-rose-400'
+            }`}>
+              {apiHealth.status === 'online'
+                ? `ONLINE · ${apiHealth.latencyMs}ms`
+                : apiHealth.status === 'checking'
+                ? 'CHECKING...'
+                : 'OFFLINE / RETRY'}
+            </h3>
+            <p className="text-[11px] text-[#9CA3AF] mt-1">Live /api/health &amp; Prisma DB</p>
           </div>
 
+        </div>
+
+        {/* Secondary CMS Modules Row */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
+          {[
+            { label: 'Services', count: servicesCount, path: '/admin/services', Icon: Wrench },
+            { label: 'Resources', count: resourcesCount, path: '/admin/resources', Icon: Download },
+            { label: 'FAQs', count: faqsCount, path: '/admin/faqs', Icon: HelpCircle },
+            { label: 'Endorsements', count: testimonialsCount, path: '/admin/testimonials', Icon: MessageSquareQuote }
+          ].map(({ label, count, path, Icon }) => (
+            <button
+              key={label}
+              type="button"
+              onClick={() => navigate(path)}
+              className="text-left rounded-2xl bg-[#232936]/75 border border-[#333]/70 hover:border-[#D3AE36]/50 px-5 py-4 transition-all cursor-pointer flex items-center justify-between"
+            >
+              <div>
+                <span className="text-[10px] font-mono uppercase tracking-wider text-[#9CA3AF] block">{label}</span>
+                <span className="text-xl font-extrabold font-mono text-[#F8F9FA]">{count}</span>
+              </div>
+              <Icon size={17} className="text-[#D3AE36]" />
+            </button>
+          ))}
         </div>
 
         {/* Inquiries & Quick Management Table (Alazar Bento Containers) */}

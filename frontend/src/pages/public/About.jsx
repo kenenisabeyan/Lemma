@@ -20,6 +20,7 @@ import {
   MapPin
 } from 'lucide-react';
 import { SOFTWARE_STACK, CAREER_TIMELINE, CERTIFICATIONS } from '../../utils/constants';
+import { downloadEngineeringDossier } from '../../utils/dossierExport';
 import { Hero3DCanvas } from '../../components/engineering/Hero3DCanvas';
 import { TechMarquee } from '../../components/common/TechMarquee';
 import lemmaImg from '../../assets/lemma.JPG';
@@ -489,13 +490,23 @@ export const About = () => {
                 Connect directly with Lemma Amensisa &amp; ASTU SoCEA Civil Engineering Team. Let's discuss structural RC frames, ERA highway corridors, or expansive soil foundations.
               </p>
             </div>
-            <button
-              onClick={() => navigate('/contact#contact-form')}
-              className="rounded-full bg-[#D3AE36] hover:bg-[#C29F2F] active:scale-95 text-[#12151C] px-8 py-4 text-xs font-mono font-extrabold uppercase tracking-wider transition-all shadow-[0_10px_25px_rgba(211,174,54,0.35)] shrink-0 flex items-center gap-2 cursor-pointer"
-            >
-              <span>Connect With Us</span>
-              <ArrowUpRight size={15} />
-            </button>
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
+              <button
+                type="button"
+                onClick={downloadEngineeringDossier}
+                className="rounded-full bg-black/[0.05] dark:bg-white/[0.07] hover:text-[#D3AE36] text-[#1E2025] dark:text-[#F8F9FA] px-6 py-4 text-xs font-mono font-bold uppercase tracking-wider transition-all flex items-center gap-2 cursor-pointer"
+              >
+                <Download size={15} className="text-[#D3AE36]" />
+                <span>Candidate Dossier</span>
+              </button>
+              <button
+                onClick={() => navigate('/contact#contact-form')}
+                className="rounded-full bg-[#D3AE36] hover:bg-[#C29F2F] active:scale-95 text-[#12151C] px-8 py-4 text-xs font-mono font-extrabold uppercase tracking-wider transition-all shadow-[0_10px_25px_rgba(211,174,54,0.35)] shrink-0 flex items-center gap-2 cursor-pointer"
+              >
+                <span>Connect With Us</span>
+                <ArrowUpRight size={15} />
+              </button>
+            </div>
           </div>
 
         </div>

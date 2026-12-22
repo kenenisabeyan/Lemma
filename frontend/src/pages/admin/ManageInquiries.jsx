@@ -15,6 +15,7 @@ import {
 import { AdminSidebar } from '../../components/layout/AdminSidebar';
 import { useFetch } from '../../hooks/useFetch';
 import api from '../../services/api';
+import { formatDate } from '../../utils/formatDates';
 
 export const ManageInquiries = () => {
   const { data, setData } = useFetch('/contact');
@@ -194,11 +195,27 @@ export const ManageInquiries = () => {
                             <span>{inq.phone}</span>
                           </span>
                         )}
+                        {inq.createdAt && (
+                          <span className="flex items-center gap-1.5 text-[#9CA3AF]/80">
+                            <Clock size={12} className="text-[#D3AE36]" />
+                            <span>{formatDate(inq.createdAt)}</span>
+                          </span>
+                        )}
                       </div>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-3 self-end sm:self-auto">
+                  <div className="flex flex-wrap items-center gap-2.5 self-end sm:self-auto">
+                    <a
+                      href={`mailto:${inq.email}?subject=${encodeURIComponent(`Re: ${inq.subject || inq.projectType || 'Civil Engineering Consultation'}`)}`}
+                      className="rounded-xl px-3 py-2 bg-[#D3AE36]/15 hover:bg-[#D3AE36] text-[#D3AE36] hover:text-[#12151C] border border-[#D3AE36]/40 text-xs font-mono font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all"
+                      title={`Reply directly to ${inq.email}`}
+                    >
+                      <Mail size={13} />
+                      <span>Reply</span>
+                      <ExternalLink size={11} />
+                    </a>
+
                     {/* Status Dropdown Selector */}
                     <select
                       value={inq.status}

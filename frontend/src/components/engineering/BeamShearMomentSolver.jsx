@@ -10,7 +10,9 @@ import {
   ArrowDown, 
   ChevronRight,
   TrendingDown,
-  Info
+  Info,
+  Download,
+  Printer
 } from 'lucide-react';
 
 export const BeamShearMomentSolver = () => {
@@ -21,12 +23,14 @@ export const BeamShearMomentSolver = () => {
   const [pointLoadA, setPointLoadA] = useState(6); // meters from left
   const [sectionProfile, setSectionProfile] = useState('w30x116');
 
-  // Structural Section Properties: E (GPa), I (10^6 mm^4 = cm^4 * 10^-2)
+  // Structural Section Properties: E (GPa), I (10^6 mm^4 = cm^4 * 10^2)
   const sections = {
     'w24x68': { name: 'W24×68 Structural Steel', depth: '603 mm', weight: '101 kg/m', Ix: 762, E: 200, S: 2520 },
     'w30x116': { name: 'W30×116 High-Capacity Girder', depth: '762 mm', weight: '173 kg/m', Ix: 2050, E: 200, S: 5390 },
     'w36x150': { name: 'W36×150 Deep Heavy Truss Chord', depth: '912 mm', weight: '223 kg/m', Ix: 3760, E: 200, S: 8260 },
-    'rc_400x750': { name: '400×750mm C45 Post-Tensioned RC', depth: '750 mm', weight: '720 kg/m', Ix: 1406, E: 34, S: 3750 }
+    'rc_400x750': { name: '400×750mm C45 Post-Tensioned RC', depth: '750 mm', weight: '720 kg/m', Ix: 14062, E: 34, S: 37500 },
+    'ebcs_300x500': { name: '300×500mm EBCS C25/30 RC', depth: '500 mm', weight: '360 kg/m', Ix: 3125, E: 31, S: 12500 },
+    'ebcs_400x650': { name: '400×650mm EBCS C30/37 RC', depth: '650 mm', weight: '624 kg/m', Ix: 9154, E: 33, S: 28167 }
   };
 
   const currentSection = sections[sectionProfile];
@@ -75,6 +79,7 @@ export const BeamShearMomentSolver = () => {
 
     const shearPoints = [];
     const momentPoints = [];
+    const deflectionPoints = [];
     let maxAbsMoment = 0;
     let maxMomentSigned = 0;
     let maxShear = 0;
@@ -113,6 +118,7 @@ export const BeamShearMomentSolver = () => {
 
       shearPoints.push({ x, V });
       momentPoints.push({ x, M });
+      deflectionPoints.push({ x, deltaMm: deltaM * 1000 });
       if (Math.abs(M) > maxAbsMoment) {
         maxAbsMoment = Math.abs(M);
         maxMomentSigned = M;
@@ -142,7 +148,8 @@ export const BeamShearMomentSolver = () => {
       allowableL240: allowableDeflectionL240.toFixed(1),
       isPassL360,
       shearPoints,
-      momentPoints
+      momentPoints,
+      deflectionPoints
     };
   };
 
@@ -185,6 +192,62 @@ export const BeamShearMomentSolver = () => {
     }),
     `${rightX},${bmdZeroY}`
   ].join(' ');
+
+  const defZeroY = 10;
+  const defAmp = 32;
+  const maxAbsDef = Math.max(0.1, ...results.deflectionPoints.map((pt) => Math.abs(pt.deltaMm)));
+  const deflectionPolylinePoints = results.deflectionPoints
+    .map((pt) => {
+      const px = (leftX + (pt.x / spanL) * spanPixel).toFixed(1);
+      const py = (defZeroY + (Math.max(0, pt.deltaMm) / maxAbsDef) * defAmp).toFixed(1);
+      return `${px},${py}`;
+    })
+    .join(' ');
+  const allowableDefY = (defZeroY + Math.min(1, parseFloat(results.allowableL360) / maxAbsDef) * defAmp).toFixed(1);
+
+  const handleExportCalculationSheet = () => {
+    const timestamp = new Date().toISOString().split('T')[0];
+    const report = [
+      '====================================================================',
+      'STRUCTURAL BEAM MECHANICS CALCULATION BRIEF (EULER-BERNOULLI)',
+      'ASTU SoCEA Civil Engineering Studio · Lemma Amensisa',
+      `Generated: ${timestamp}`,
+      '====================================================================',
+      '',
+      '1. DESIGN INPUTS & BOUNDARY CONDITIONS',
+      `   - Support Condition      : ${supportType.toUpperCase()}`,
+      `   - Clear Span Length (L)  : ${spanL} m`,
+      `   - Uniform Dist. Load (w) : ${udlW} kN/m`,
+      `   - Concentrated Load (P)  : ${pointLoadP} kN at x = ${Math.min(pointLoadA, spanL)} m`,
+      `   - Section Profile        : ${currentSection.name}`,
+      `   - Depth / Unit Weight    : ${currentSection.depth} | ${currentSection.weight}`,
+      `   - Flexural Stiffness     : E = ${currentSection.E} GPa, Ix = ${currentSection.Ix} x 10^6 mm^4`,
+      '',
+      '2. STRUCTURAL ANALYSIS RESULTS',
+      `   - Left Support Reaction (RA)  : ${results.RA} kN`,
+      `   - Right Support Reaction (RB) : ${results.RB} kN`,
+      `   - Support Fixed Moment (MA)   : ${results.MA} kN.m`,
+      `   - Peak Shear Force (Vu)       : ${results.maxShear} kN`,
+      `   - Peak Bending Moment (|Mu|)  : ${results.maxMoment} kN.m (signed: ${results.maxMomentSigned} kN.m)`,
+      `   - Max Elastic Deflection      : ${results.deflection} mm`,
+      '',
+      '3. SERVICEABILITY LIMIT STATE CHECK (L/360 & L/240)',
+      `   - Allowable L/360 Limit       : ${results.allowableL360} mm`,
+      `   - Allowable L/240 Limit       : ${results.allowableL240} mm`,
+      `   - Deflection Verification     : ${results.isPassL360 ? 'PASS (COMPLIANT WITH L/360)' : 'FAIL (EXCEEDS L/360 LIMIT)'}`,
+      '===================================================================='
+    ].join('\n');
+
+    const blob = new Blob([report], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `beam-calculation-${sectionProfile}-L${spanL}m.txt`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
 
   return (
     <div className="rounded-3xl bg-transparent p-6 sm:p-8 relative overflow-hidden">
@@ -448,6 +511,33 @@ export const BeamShearMomentSolver = () => {
               </svg>
             </div>
 
+            {/* 4. Elastic Deflection Curve */}
+            <div>
+              <div className="flex justify-between items-center text-xs font-mono mb-1">
+                <span className="text-[#1E2025] flex items-center gap-1.5 font-bold dark:text-[#F8F9FA]">
+                  <span className={`w-2 h-2 rounded-full ${results.isPassL360 ? 'bg-emerald-500' : 'bg-rose-500'}`}></span> Elastic Deflection Curve (Δ)
+                </span>
+                <span className={`font-bold ${results.isPassL360 ? 'text-emerald-500' : 'text-rose-500'}`}>
+                  Δ<sub>max</sub> = {results.deflection} mm (Limit: {results.allowableL360} mm)
+                </span>
+              </div>
+              <svg viewBox={`0 0 ${svgWidth} 48`} className="w-full h-14 bg-transparent">
+                <line x1={leftX} y1={defZeroY} x2={rightX} y2={defZeroY} stroke="#CBD5E1" strokeWidth="1" strokeDasharray="2 2" />
+                <line x1={leftX} y1={allowableDefY} x2={rightX} y2={allowableDefY} stroke="#10B981" strokeWidth="0.9" strokeDasharray="4 3" opacity="0.7" />
+                <polyline
+                  points={deflectionPolylinePoints}
+                  fill="none"
+                  stroke={results.isPassL360 ? '#10B981' : '#EF4444'}
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <text x={rightX - 66} y={Math.max(16, parseFloat(allowableDefY) - 2)} fill="#10B981" fontSize="6" fontFamily="monospace">
+                  L/360 = {results.allowableL360}mm
+                </text>
+              </svg>
+            </div>
+
           </div>
 
           {/* Telemetry Evaluation Box */}
@@ -472,6 +562,30 @@ export const BeamShearMomentSolver = () => {
                 {results.isPassL360 ? <CheckCircle2 size={13} /> : <AlertTriangle size={13} />}
                 {results.isPassL360 ? 'PASS (≤ L/360)' : 'EXCEEDS L/360'}
               </span>
+            </div>
+          </div>
+
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+            <span className="text-[11px] font-mono text-zinc-500 dark:text-[#F8F9FA]/60">
+              {currentSection.name} · E = {currentSection.E} GPa · Depth {currentSection.depth}
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handleExportCalculationSheet}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-black/[0.04] dark:bg-white/[0.06] hover:text-[#D3AE36] text-xs font-mono font-bold text-[#1E2025] dark:text-[#F8F9FA] transition-colors cursor-pointer"
+              >
+                <Download size={13} className="text-[#D3AE36]" />
+                <span>Export Calculation Sheet</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#D3AE36]/15 hover:bg-[#D3AE36] hover:text-[#12151C] text-xs font-mono font-bold text-[#D3AE36] transition-colors cursor-pointer"
+              >
+                <Printer size={13} />
+                <span>Print Report</span>
+              </button>
             </div>
           </div>
 

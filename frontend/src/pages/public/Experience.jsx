@@ -20,6 +20,7 @@ import {
   Sparkles
 } from 'lucide-react';
 import { CAREER_TIMELINE, CERTIFICATIONS } from '../../utils/constants';
+import { downloadEngineeringDossier } from '../../utils/dossierExport';
 import { SeismicShakeTable } from '../../components/engineering/SeismicShakeTable';
 import { Hero3DCanvas } from '../../components/engineering/Hero3DCanvas';
 import { TechMarquee } from '../../components/common/TechMarquee';
@@ -528,10 +529,11 @@ export const Experience = () => {
 
             <div className="flex flex-col sm:flex-row gap-4 shrink-0">
               <button
-                onClick={() => navigate('/resources')}
+                type="button"
+                onClick={downloadEngineeringDossier}
                 className="rounded-full text-[#1E2025] dark:text-[#F8F9FA] hover:text-[#D3AE36] dark:hover:text-[#D3AE36] px-6 py-3.5 text-xs font-mono font-semibold uppercase tracking-wider transition-all flex items-center justify-center gap-2 cursor-pointer bg-black/[0.04] dark:bg-white/[0.06]"
               >
-                <span>Download Student Dossier (PDF)</span>
+                <span>Download Student Dossier (.txt)</span>
                 <Download size={14} className="text-[#D3AE36]" />
               </button>
               <button

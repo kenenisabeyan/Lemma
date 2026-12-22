@@ -24,6 +24,15 @@ export const SeismicShakeTable = () => {
   const animFrameRef = useRef(null);
 
   const earthquakes = {
+    riftvalley: {
+      name: 'Adama Rift Valley (EBCS-8)',
+      magnitude: 'Mw 6.5',
+      basePGA: 0.25,
+      dominantFreq: 1.9, // Hz
+      duration: 22, // sec
+      type: 'Continental Rift Fault · Zone 4',
+      description: 'Ethiopian Great Rift Valley Zone 4 design ground motion along Adama-Wonji fault segments per EBCS EN 1998.'
+    },
     northridge: {
       name: '1994 Northridge, CA',
       magnitude: 'M 6.7',
@@ -75,7 +84,7 @@ export const SeismicShakeTable = () => {
           shearReduction: 0,
           dampingRatio: '3.5% (Elastic Concrete)',
           damageLevel: activePGA > 0.8 ? 'Severe / Plastic Hinging' : activePGA > 0.5 ? 'Moderate Cracking' : 'Minimal',
-          damageBadgeColor: activePGA > 0.8 ? 'text-rose-600 bg-rose-50 border-rose-200' : 'text-amber-600 bg-amber-50 border-amber-200',
+          damageBadgeColor: activePGA > 0.8 ? 'text-rose-600 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-500/40' : 'text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-500/40',
           driftVal: (activePGA * 1.85).toFixed(2), // %
           baseShear: Math.round(activePGA * 4800), // kN
           swayAmplitude: 34 * pgaMultiplier
@@ -87,7 +96,7 @@ export const SeismicShakeTable = () => {
           shearReduction: 42,
           dampingRatio: '28% (Viscous Fluid Dissipation)',
           damageLevel: 'Immediate Occupancy (Elastic)',
-          damageBadgeColor: 'text-emerald-700 bg-emerald-50 border-emerald-200',
+          damageBadgeColor: 'text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-500/40',
           driftVal: (activePGA * 0.96).toFixed(2), // %
           baseShear: Math.round(activePGA * 2800), // kN
           swayAmplitude: 16 * pgaMultiplier
@@ -99,7 +108,7 @@ export const SeismicShakeTable = () => {
           shearReduction: 68,
           dampingRatio: '32% (Hysteretic Isolation)',
           damageLevel: 'Operational (Zero Structural Damage)',
-          damageBadgeColor: 'text-emerald-700 bg-emerald-50 border-emerald-200',
+          damageBadgeColor: 'text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-500/40',
           driftVal: (activePGA * 0.48).toFixed(2), // %
           baseShear: Math.round(activePGA * 1550), // kN
           swayAmplitude: 8 * pgaMultiplier
@@ -111,7 +120,7 @@ export const SeismicShakeTable = () => {
           shearReduction: 35,
           dampingRatio: '18% (Inertial Counterweight)',
           damageLevel: 'Minor Reversible Micro-Cracking',
-          damageBadgeColor: 'text-emerald-700 bg-emerald-50 border-emerald-200',
+          damageBadgeColor: 'text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-500/40',
           driftVal: (activePGA * 1.15).toFixed(2), // %
           baseShear: Math.round(activePGA * 3120), // kN
           swayAmplitude: 20 * pgaMultiplier
