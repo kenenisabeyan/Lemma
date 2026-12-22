@@ -6,19 +6,30 @@ const prisma = new PrismaClient();
 async function main() {
   console.log('Seeding ASTU 5th Year Civil Engineering portfolio database...');
 
-  // 1. Seed Admin User
-  const hashedPassword = await bcrypt.hash('AdminPassword123!', 10);
+  // 1. Seed Active Admin User & Remove Legacy Demo Account
+  const adminEmail = (process.env.ADMIN_EMAIL || 'lemmayezedlij21@gmail.com').trim().toLowerCase();
+  const adminPassword = process.env.ADMIN_PASSWORD || 'Lemma@2116';
+  const hashedPassword = await bcrypt.hash(adminPassword, 10);
+
+  if (adminEmail !== 'admin@engineering.com') {
+    await prisma.user.deleteMany({ where: { email: 'admin@engineering.com' } });
+  }
+
   const admin = await prisma.user.upsert({
-    where: { email: 'admin@engineering.com' },
-    update: {},
+    where: { email: adminEmail },
+    update: {
+      name: 'Lemma Amensisa',
+      password: hashedPassword,
+      role: 'ADMIN'
+    },
     create: {
-      email: 'admin@engineering.com',
+      email: adminEmail,
       name: 'Lemma Amensisa',
       password: hashedPassword,
       role: 'ADMIN'
     }
   });
-  console.log('Admin user created:', admin.email);
+  console.log('Admin user synced:', admin.email);
 
   // 2. Seed Default Site Settings
   await prisma.siteSettings.upsert({
