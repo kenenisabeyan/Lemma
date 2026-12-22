@@ -1,0 +1,624 @@
+import React, { useEffect, useState } from 'react';
+import { useNavigate, useParams, Link } from 'react-router-dom';
+import {
+  Layers,
+  Save,
+  RotateCcw,
+  Plus,
+  Trash2,
+  ExternalLink,
+  CheckCircle2,
+  AlertCircle,
+  Upload,
+  ChevronDown,
+  ChevronUp,
+  ArrowUp,
+  ArrowDown,
+  FileText,
+  Sparkles,
+  LayoutGrid
+} from 'lucide-react';
+import { AdminSidebar } from '../../components/layout/AdminSidebar';
+import { PAGE_CMS_CONFIG, resolveSectionMedia } from '../../utils/pageContentSchema';
+import { usePageContent } from '../../context/PageContentContext';
+import api from '../../services/api';
+
+export const ManagePageContents = () => {
+  const { pageKey: routePageKey } = useParams();
+  const navigate = useNavigate();
+  const { contents, setSectionOverride, clearSectionOverride, refreshPageContents } = usePageContent();
+
+  const activePage = PAGE_CMS_CONFIG.find((p) => p.pageKey === routePageKey) || PAGE_CMS_CONFIG[0];
+  const [activeSectionKey, setActiveSectionKey] = useState(activePage.sections[0].sectionKey);
+  const [formState, setFormState] = useState({});
+  const [expandedArrayIndex, setExpandedArrayIndex] = useState(0);
+  const [saving, setSaving] = useState(false);
+  const [uploadingField, setUploadingField] = useState(null);
+  const [statusBanner, setStatusBanner] = useState(null);
+
+  const activeSection =
+    activePage.sections.find((s) => s.sectionKey === activeSectionKey) || activePage.sections[0];
+
+  // Ensure valid section is selected when page changes
+  useEffect(() => {
+    if (!activePage.sections.some((s) => s.sectionKey === activeSectionKey)) {
+      setActiveSectionKey(activePage.sections[0].sectionKey);
+    }
+  }, [activePage, activeSectionKey]);
+
+  // Load merged defaults + persisted DB overrides into editor form
+  useEffect(() => {
+    const dbOverride = contents?.[activePage.pageKey]?.[activeSection.sectionKey];
+    const merged = {
+      ...activeSection.defaults,
+      ...(dbOverride && typeof dbOverride === 'object' ? dbOverride : {})
+    };
+    setFormState(JSON.parse(JSON.stringify(merged)));
+    setExpandedArrayIndex(0);
+    setStatusBanner(null);
+  }, [activePage.pageKey, activeSection.sectionKey, contents]);
+
+  const handleSelectPage = (key) => {
+    navigate(`/admin/pages/${key}`);
+    setStatusBanner(null);
+  };
+
+  const handleFieldChange = (fieldName, value) => {
+    setFormState((prev) => ({
+      ...prev,
+      [fieldName]: value
+    }));
+  };
+
+  const handleArrayItemChange = (arrayField, index, subfieldName, value) => {
+    setFormState((prev) => {
+      const list = Array.isArray(prev[arrayField]) ? [...prev[arrayField]] : [];
+      list[index] = { ...(list[index] || {}), [subfieldName]: value };
+      return { ...prev, [arrayField]: list };
+    });
+  };
+
+  const handleAddArrayItem = (field) => {
+    setFormState((prev) => {
+      const list = Array.isArray(prev[field.name]) ? [...prev[field.name]] : [];
+      const nextIdx = list.length;
+      list.push({ ...(field.newItem || {}), id: `item-${Date.now()}` });
+      setExpandedArrayIndex(nextIdx);
+      return { ...prev, [field.name]: list };
+    });
+  };
+
+  const handleRemoveArrayItem = (fieldName, index) => {
+    setFormState((prev) => {
+      const list = Array.isArray(prev[fieldName]) ? [...prev[fieldName]] : [];
+      list.splice(index, 1);
+      return { ...prev, [fieldName]: list };
+    });
+  };
+
+  const handleMoveArrayItem = (fieldName, index, direction) => {
+    const targetIdx = index + direction;
+    setFormState((prev) => {
+      const list = Array.isArray(prev[fieldName]) ? [...prev[fieldName]] : [];
+      if (targetIdx < 0 || targetIdx >= list.length) return prev;
+      const temp = list[index];
+      list[index] = list[targetIdx];
+      list[targetIdx] = temp;
+      setExpandedArrayIndex(targetIdx);
+      return { ...prev, [fieldName]: list };
+    });
+  };
+
+  const handleImageUpload = async (file, onSuccess) => {
+    if (!file) return;
+    try {
+      const payload = new FormData();
+      payload.append('image', file);
+      const res = await api.post('/page-contents/upload-image', payload, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      });
+      if (res.data?.imageUrl) {
+        onSuccess(res.data.imageUrl);
+        setStatusBanner({ type: 'success', text: 'Image uploaded. Click Save Section Changes to publish it.' });
+      }
+    } catch (err) {
+      setStatusBanner({
+        type: 'error',
+        text: err.response?.data?.message || 'Image upload failed.'
+      });
+    } finally {
+      setUploadingField(null);
+    }
+  };
+
+  const handleSaveSection = async (e) => {
+    e.preventDefault();
+    setSaving(true);
+    setStatusBanner(null);
+    try {
+      const res = await api.put(
+        `/page-contents/${activePage.pageKey}/${activeSection.sectionKey}`,
+        { data: formState }
+      );
+      if (res.data?.success) {
+        setSectionOverride(activePage.pageKey, activeSection.sectionKey, res.data.data);
+        await refreshPageContents();
+        setStatusBanner({
+          type: 'success',
+          text: `"${activeSection.title}" updated successfully and synced live on ${activePage.title}!`
+        });
+      }
+    } catch (err) {
+      setStatusBanner({
+        type: 'error',
+        text: err.response?.data?.message || 'Failed to save section changes.'
+      });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleResetSection = async () => {
+    if (!window.confirm(`Reset "${activeSection.title}" back to its default ASTU copy?`)) return;
+    setSaving(true);
+    setStatusBanner(null);
+    try {
+      await api.delete(`/page-contents/${activePage.pageKey}/${activeSection.sectionKey}`);
+      clearSectionOverride(activePage.pageKey, activeSection.sectionKey);
+      setFormState(JSON.parse(JSON.stringify(activeSection.defaults)));
+      await refreshPageContents();
+      setStatusBanner({
+        type: 'success',
+        text: `"${activeSection.title}" restored to factory ASTU defaults.`
+      });
+    } catch (err) {
+      setStatusBanner({
+        type: 'error',
+        text: err.response?.data?.message || 'Failed to reset section.'
+      });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const isSectionCustomized = (pKey, sKey) => Boolean(contents?.[pKey]?.[sKey]);
+
+  return (
+    <div className="flex min-h-screen bg-[#12151C] text-[#F8F9FA]">
+      <AdminSidebar />
+
+      <main className="flex-1 pt-16 lg:pt-8 p-4 sm:p-8 overflow-y-auto">
+        {/* Header */}
+        <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-6 pb-6 border-b border-[#26282D]">
+          <div>
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#D3AE36]/40 bg-[#232936] px-3.5 py-1 text-xs font-mono text-[#D3AE36] mb-2">
+              <LayoutGrid size={13} /> Page-by-Page Content Studio
+            </div>
+            <h1 className="text-2xl font-extrabold text-[#F8F9FA] uppercase tracking-wider">
+              Website Pages &amp; Section Editor
+            </h1>
+            <p className="text-xs font-mono text-[#9CA3AF] mt-1">
+              Select any website page below, choose a section underneath it, and update live headlines, descriptions, badges, buttons &amp; cards.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap gap-2.5">
+            {activePage.relatedAdminPath && (
+              <Link
+                to={activePage.relatedAdminPath}
+                className="rounded-full bg-[#D3AE36]/15 border border-[#D3AE36]/40 hover:bg-[#D3AE36] text-[#D3AE36] hover:text-[#12151C] px-4 py-2.5 text-xs font-mono font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all"
+              >
+                <FileText size={14} /> {activePage.relatedAdminLabel}
+              </Link>
+            )}
+            <a
+              href={activePage.route}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-full bg-[#232936] border border-[#333] hover:border-[#D3AE36] text-[#F8F9FA] hover:text-[#D3AE36] px-4 py-2.5 text-xs font-mono font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all"
+            >
+              <span>Preview Live {activePage.title}</span>
+              <ExternalLink size={13} />
+            </a>
+          </div>
+        </div>
+
+        {/* Page Selector Strip Divided by Site Pages */}
+        <div className="mb-8">
+          <span className="block text-[10px] font-mono uppercase tracking-widest text-[#9CA3AF] mb-2.5 font-bold">
+            Step 1 · Select Site Page (01–10)
+          </span>
+          <div className="flex flex-wrap gap-2">
+            {PAGE_CMS_CONFIG.map((pg) => {
+              const selected = pg.pageKey === activePage.pageKey;
+              const customizedCount = pg.sections.filter((s) => isSectionCustomized(pg.pageKey, s.sectionKey)).length;
+              return (
+                <button
+                  key={pg.pageKey}
+                  type="button"
+                  onClick={() => handleSelectPage(pg.pageKey)}
+                  className={`px-3.5 py-2.5 rounded-xl text-xs font-mono font-bold uppercase tracking-wider transition-all flex items-center gap-2 cursor-pointer border ${
+                    selected
+                      ? 'bg-[#D3AE36] text-[#12151C] border-[#D3AE36] shadow-[0_4px_16px_rgba(211,174,54,0.28)] font-extrabold'
+                      : 'bg-[#232936] text-[#9CA3AF] border-[#333] hover:border-[#D3AE36]/50 hover:text-[#F8F9FA]'
+                  }`}
+                >
+                  <span className="opacity-70">{pg.num}</span>
+                  <span>{pg.title}</span>
+                  <span
+                    className={`text-[9px] px-1.5 py-0.5 rounded-full ${
+                      selected
+                        ? 'bg-[#12151C] text-[#D3AE36]'
+                        : customizedCount > 0
+                        ? 'bg-emerald-500/20 text-emerald-400'
+                        : 'bg-[#12151C] text-[#9CA3AF]'
+                    }`}
+                  >
+                    {pg.sections.length}s
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          <p className="text-xs text-[#9CA3AF] mt-2.5 font-mono">
+            Active Page <strong className="text-[#D3AE36]">{activePage.num} {activePage.title}</strong> ({activePage.route}) — {activePage.summary}
+          </p>
+        </div>
+
+        {/* Main 12-Col Workspace: Sections List Under Active Page (Left) + Section Form Editor (Right) */}
+        <div className="grid lg:grid-cols-12 gap-6 items-start">
+          {/* Left Column: Sections Under Selected Page */}
+          <div className="lg:col-span-4 space-y-3">
+            <span className="block text-[10px] font-mono uppercase tracking-widest text-[#9CA3AF] font-bold">
+              Step 2 · Sections Under {activePage.title}
+            </span>
+
+            {activePage.sections.map((sec, idx) => {
+              const isSelected = sec.sectionKey === activeSection.sectionKey;
+              const customized = isSectionCustomized(activePage.pageKey, sec.sectionKey);
+              return (
+                <button
+                  key={sec.sectionKey}
+                  type="button"
+                  onClick={() => setActiveSectionKey(sec.sectionKey)}
+                  className={`w-full text-left p-4 rounded-2xl border transition-all cursor-pointer ${
+                    isSelected
+                      ? 'bg-[#232936] border-[#D3AE36] shadow-lg'
+                      : 'bg-[#181C26] border-[#26282D] hover:border-[#D3AE36]/40'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2 mb-1">
+                    <span className="text-[10px] font-mono text-[#D3AE36] uppercase font-bold">
+                      Section 0{idx + 1}
+                    </span>
+                    <span
+                      className={`text-[9px] font-mono px-2 py-0.5 rounded-full uppercase font-bold ${
+                        customized
+                          ? 'bg-emerald-950/60 text-emerald-400 border border-emerald-500/40'
+                          : 'bg-[#12151C] text-[#9CA3AF] border border-[#333]'
+                      }`}
+                    >
+                      {customized ? 'Custom Live' : 'Default'}
+                    </span>
+                  </div>
+                  <h3 className={`text-sm font-bold leading-snug ${isSelected ? 'text-[#F8F9FA]' : 'text-[#D6DBE4]'}`}>
+                    {sec.title}
+                  </h3>
+                  <p className="text-[11px] text-[#9CA3AF] mt-1 line-clamp-2 leading-relaxed">
+                    {sec.description}
+                  </p>
+                </button>
+              );
+            })}
+
+            {activePage.relatedAdminPath && (
+              <div className="mt-4 p-4 rounded-2xl bg-[#232936]/70 border border-[#D3AE36]/30 space-y-2">
+                <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase font-bold text-[#D3AE36]">
+                  <Sparkles size={12} /> Dynamic Item Database
+                </div>
+                <p className="text-[11px] text-[#9CA3AF] leading-relaxed">
+                  Add, edit, or delete individual entries stored in Prisma for this page:
+                </p>
+                <Link
+                  to={activePage.relatedAdminPath}
+                  className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-[#D3AE36] hover:underline"
+                >
+                  {activePage.relatedAdminLabel} →
+                </Link>
+              </div>
+            )}
+          </div>
+
+          {/* Right Column: Live Field Editor for Selected Section */}
+          <div className="lg:col-span-8 rounded-2xl bg-[#232936] border border-[#333] p-6 sm:p-8 shadow-xl">
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-5 mb-6 border-b border-[#2D3137]">
+              <div>
+                <span className="text-[10px] font-mono uppercase tracking-widest text-[#D3AE36] font-bold">
+                  Step 3 · Edit Content Inside "{activeSection.title}"
+                </span>
+                <h2 className="text-xl font-extrabold text-[#F8F9FA] mt-0.5">
+                  {activePage.num} {activePage.title} → {activeSection.title}
+                </h2>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleResetSection}
+                disabled={saving}
+                className="rounded-xl bg-[#12151C] border border-[#333] hover:border-amber-500/60 text-[#9CA3AF] hover:text-amber-300 px-3.5 py-2 text-[11px] font-mono font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all cursor-pointer shrink-0"
+              >
+                <RotateCcw size={13} /> Reset to Default
+              </button>
+            </div>
+
+            {statusBanner && (
+              <div
+                className={`mb-6 p-4 rounded-xl text-xs font-mono flex items-center gap-2 border ${
+                  statusBanner.type === 'success'
+                    ? 'bg-emerald-950/50 border-emerald-500/40 text-emerald-300'
+                    : 'bg-red-950/50 border-red-500/40 text-red-300'
+                }`}
+              >
+                {statusBanner.type === 'success' ? <CheckCircle2 size={16} /> : <AlertCircle size={16} />}
+                <span>{statusBanner.text}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleSaveSection} className="space-y-5">
+              {activeSection.fields.map((field) => {
+                if (field.type === 'array') {
+                  const list = Array.isArray(formState[field.name]) ? formState[field.name] : [];
+                  return (
+                    <div key={field.name} className="pt-4 border-t border-[#2D3137] space-y-3">
+                      <div className="flex items-center justify-between">
+                        <label className="text-xs font-mono font-bold uppercase tracking-wider text-[#D3AE36]">
+                          {field.label} ({list.length})
+                        </label>
+                        <button
+                          type="button"
+                          onClick={() => handleAddArrayItem(field)}
+                          className="rounded-full bg-[#D3AE36]/15 hover:bg-[#D3AE36] text-[#D3AE36] hover:text-[#12151C] px-3.5 py-1.5 text-[11px] font-mono font-bold uppercase flex items-center gap-1 transition-all cursor-pointer"
+                        >
+                          <Plus size={13} /> Add {field.itemLabel}
+                        </button>
+                      </div>
+
+                      <div className="space-y-3">
+                        {list.map((item, idx) => {
+                          const isExpanded = expandedArrayIndex === idx;
+                          const itemHeading =
+                            item.title || item.name || item.role || `${field.itemLabel} #${idx + 1}`;
+                          return (
+                            <div
+                              key={item.id || idx}
+                              className="rounded-2xl bg-[#12151C] border border-[#2D3137] overflow-hidden"
+                            >
+                              <div
+                                onClick={() => setExpandedArrayIndex(isExpanded ? -1 : idx)}
+                                className="px-4 py-3 flex items-center justify-between gap-3 cursor-pointer hover:bg-[#1A1F29] transition-colors"
+                              >
+                                <div className="flex items-center gap-2.5 min-w-0">
+                                  <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-[#232936] text-[#D3AE36]">
+                                    0{idx + 1}
+                                  </span>
+                                  <span className="text-xs font-bold text-[#F8F9FA] truncate">
+                                    {itemHeading}
+                                  </span>
+                                </div>
+
+                                <div
+                                  className="flex items-center gap-1.5 shrink-0"
+                                  onClick={(e) => e.stopPropagation()}
+                                >
+                                  <button
+                                    type="button"
+                                    onClick={() => handleMoveArrayItem(field.name, idx, -1)}
+                                    disabled={idx === 0}
+                                    className="p-1.5 rounded-lg bg-[#232936] text-[#9CA3AF] hover:text-[#D3AE36] disabled:opacity-30 cursor-pointer"
+                                    title="Move up"
+                                  >
+                                    <ArrowUp size={12} />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleMoveArrayItem(field.name, idx, 1)}
+                                    disabled={idx === list.length - 1}
+                                    className="p-1.5 rounded-lg bg-[#232936] text-[#9CA3AF] hover:text-[#D3AE36] disabled:opacity-30 cursor-pointer"
+                                    title="Move down"
+                                  >
+                                    <ArrowDown size={12} />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleRemoveArrayItem(field.name, idx)}
+                                    className="p-1.5 rounded-lg bg-red-950/30 text-red-400 hover:bg-red-600 hover:text-white cursor-pointer"
+                                    title={`Delete ${field.itemLabel}`}
+                                  >
+                                    <Trash2 size={12} />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => setExpandedArrayIndex(isExpanded ? -1 : idx)}
+                                    className="p-1.5 text-[#D3AE36] cursor-pointer"
+                                  >
+                                    {isExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+                                  </button>
+                                </div>
+                              </div>
+
+                              {isExpanded && (
+                                <div className="p-4 pt-2 border-t border-[#26282D] grid sm:grid-cols-2 gap-3.5">
+                                  {field.subfields.map((sub) => {
+                                    const subVal = item[sub.name] ?? '';
+                                    const isWide = sub.type === 'textarea' || sub.type === 'image';
+                                    return (
+                                      <div key={sub.name} className={isWide ? 'sm:col-span-2' : ''}>
+                                        <label className="block text-[10px] font-mono uppercase tracking-wider text-[#9CA3AF] mb-1 font-bold">
+                                          {sub.label}
+                                        </label>
+
+                                        {sub.type === 'textarea' ? (
+                                          <textarea
+                                            rows={3}
+                                            value={subVal}
+                                            onChange={(e) =>
+                                              handleArrayItemChange(field.name, idx, sub.name, e.target.value)
+                                            }
+                                            className="w-full bg-[#181C26] border border-[#333] focus:border-[#D3AE36] rounded-xl px-3.5 py-2.5 text-xs text-[#F8F9FA] focus:outline-none"
+                                          />
+                                        ) : sub.type === 'image' ? (
+                                          <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center">
+                                            {subVal && (
+                                              <img
+                                                src={resolveSectionMedia(subVal, '')}
+                                                alt={itemHeading}
+                                                className="w-12 h-12 rounded-xl object-cover border border-[#333] shrink-0"
+                                              />
+                                            )}
+                                            <input
+                                              type="text"
+                                              value={subVal}
+                                              onChange={(e) =>
+                                                handleArrayItemChange(field.name, idx, sub.name, e.target.value)
+                                              }
+                                              placeholder="/uploads/... or https://... or asset:lemma"
+                                              className="flex-1 w-full bg-[#181C26] border border-[#333] focus:border-[#D3AE36] rounded-xl px-3.5 py-2 text-xs font-mono text-[#F8F9FA] focus:outline-none"
+                                            />
+                                            <label className="px-3 py-2 rounded-xl bg-[#232936] border border-[#D3AE36]/40 hover:bg-[#D3AE36] hover:text-[#12151C] text-[#D3AE36] text-[11px] font-mono font-bold uppercase cursor-pointer inline-flex items-center gap-1.5 shrink-0">
+                                              <Upload size={12} />
+                                              <span>
+                                                {uploadingField === `${field.name}-${idx}-${sub.name}`
+                                                  ? 'Uploading...'
+                                                  : 'Upload'}
+                                              </span>
+                                              <input
+                                                type="file"
+                                                accept="image/*"
+                                                className="hidden"
+                                                onChange={(e) => {
+                                                  const f = e.target.files?.[0];
+                                                  if (!f) return;
+                                                  setUploadingField(`${field.name}-${idx}-${sub.name}`);
+                                                  handleImageUpload(f, (url) =>
+                                                    handleArrayItemChange(field.name, idx, sub.name, url)
+                                                  );
+                                                }}
+                                              />
+                                            </label>
+                                          </div>
+                                        ) : (
+                                          <input
+                                            type="text"
+                                            value={subVal}
+                                            onChange={(e) =>
+                                              handleArrayItemChange(field.name, idx, sub.name, e.target.value)
+                                            }
+                                            className="w-full bg-[#181C26] border border-[#333] focus:border-[#D3AE36] rounded-xl px-3.5 py-2 text-xs text-[#F8F9FA] focus:outline-none"
+                                          />
+                                        )}
+                                      </div>
+                                    );
+                                  })}
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                }
+
+                if (field.type === 'image') {
+                  const val = formState[field.name] ?? '';
+                  return (
+                    <div key={field.name}>
+                      <label className="block text-[10px] font-mono uppercase tracking-wider text-[#9CA3AF] mb-1.5 font-bold">
+                        {field.label}
+                      </label>
+                      <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 p-3 rounded-xl bg-[#12151C] border border-[#333]">
+                        {val && (
+                          <img
+                            src={resolveSectionMedia(val, '')}
+                            alt={field.label}
+                            className="w-14 h-14 rounded-xl object-cover border border-[#333] shrink-0"
+                          />
+                        )}
+                        <input
+                          type="text"
+                          value={val}
+                          onChange={(e) => handleFieldChange(field.name, e.target.value)}
+                          placeholder="/uploads/... or https://... or asset:lemma"
+                          className="flex-1 w-full bg-[#181C26] border border-[#333] focus:border-[#D3AE36] rounded-xl px-3.5 py-2.5 text-xs font-mono text-[#F8F9FA] focus:outline-none"
+                        />
+                        <label className="px-4 py-2.5 rounded-xl bg-[#D3AE36]/15 border border-[#D3AE36]/40 hover:bg-[#D3AE36] text-[#D3AE36] hover:text-[#12151C] text-xs font-mono font-bold uppercase cursor-pointer inline-flex items-center gap-1.5 shrink-0">
+                          <Upload size={13} />
+                          <span>{uploadingField === field.name ? 'Uploading...' : 'Upload Image'}</span>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            onChange={(e) => {
+                              const f = e.target.files?.[0];
+                              if (!f) return;
+                              setUploadingField(field.name);
+                              handleImageUpload(f, (url) => handleFieldChange(field.name, url));
+                            }}
+                          />
+                        </label>
+                      </div>
+                    </div>
+                  );
+                }
+
+                if (field.type === 'textarea') {
+                  return (
+                    <div key={field.name}>
+                      <label className="block text-[10px] font-mono uppercase tracking-wider text-[#9CA3AF] mb-1.5 font-bold">
+                        {field.label}
+                      </label>
+                      <textarea
+                        rows={3}
+                        value={formState[field.name] ?? ''}
+                        onChange={(e) => handleFieldChange(field.name, e.target.value)}
+                        className="w-full bg-[#12151C] border border-[#333] focus:border-[#D3AE36] rounded-xl px-4 py-3 text-xs sm:text-sm text-[#F8F9FA] focus:outline-none transition-colors"
+                      />
+                    </div>
+                  );
+                }
+
+                return (
+                  <div key={field.name}>
+                    <label className="block text-[10px] font-mono uppercase tracking-wider text-[#9CA3AF] mb-1.5 font-bold">
+                      {field.label}
+                    </label>
+                    <input
+                      type="text"
+                      value={formState[field.name] ?? ''}
+                      onChange={(e) => handleFieldChange(field.name, e.target.value)}
+                      className="w-full bg-[#12151C] border border-[#333] focus:border-[#D3AE36] rounded-xl px-4 py-2.5 text-xs sm:text-sm text-[#F8F9FA] focus:outline-none transition-colors"
+                    />
+                  </div>
+                );
+              })}
+
+              <div className="pt-4 border-t border-[#2D3137] flex flex-wrap items-center justify-between gap-4">
+                <span className="text-[11px] font-mono text-[#9CA3AF]">
+                  Changes save immediately to SQLite via <code className="text-[#D3AE36]">/api/page-contents/{activePage.pageKey}/{activeSection.sectionKey}</code>
+                </span>
+                <button
+                  type="submit"
+                  disabled={saving}
+                  className="rounded-full bg-[#D3AE36] hover:bg-white text-[#12151C] px-7 py-3 text-xs font-mono font-extrabold uppercase tracking-wider transition-all shadow-[0_0_20px_rgba(211,174,54,0.28)] flex items-center gap-2 cursor-pointer active:scale-95 disabled:opacity-50"
+                >
+                  <Save size={15} />
+                  <span>{saving ? 'Saving Section...' : 'Save Section Changes'}</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+};
