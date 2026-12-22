@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { useFetch } from '../../hooks/useFetch';
 import { resolveMediaUrl } from '../../services/api';
+import { usePageContent } from '../../context/PageContentContext';
 import { formatDate } from '../../utils/formatDates';
 import { Hero3DCanvas } from '../../components/engineering/Hero3DCanvas';
 import { TechMarquee } from '../../components/common/TechMarquee';
@@ -33,6 +34,9 @@ import {
 export const InsightsPage = () => {
   const navigate = useNavigate();
   const { data } = useFetch('/insights');
+  const { section } = usePageContent('insights');
+  const heroCms = section('hero');
+  const ctaCms = section('ctaBanner');
 
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
@@ -118,7 +122,7 @@ export const InsightsPage = () => {
               >
                 <span className="w-2 h-2 rounded-full bg-[#D3AE36] animate-pulse" />
                 <span className="font-mono text-[11px] sm:text-xs font-bold uppercase tracking-wider text-zinc-800 dark:text-zinc-200">
-                  ASTU Civil Engineering · 5th Year Technical Research Papers
+                  {heroCms.badge}
                 </span>
               </motion.div>
 
@@ -130,13 +134,13 @@ export const InsightsPage = () => {
                 className="space-y-1.5"
               >
                 <h1 className="font-extrabold text-2xl sm:text-3xl md:text-[2.2rem] xl:text-[2.45rem] tracking-tight leading-tight text-zinc-900 dark:text-zinc-100">
-                  Applied Research.{' '}
+                  {heroCms.headlineStart}{' '}
                   <span className="text-[#D3AE36] drop-shadow-[0_4px_20px_rgba(211,174,54,0.3)]">
-                    Rigorous
+                    {heroCms.headlineAccent}
                   </span>
                   <br />
                   <span className="text-[#D3AE36] opacity-95 inline-block">
-                    Civil & Structural Analysis.
+                    {heroCms.headlineEnd}
                   </span>
                 </h1>
               </motion.div>
@@ -152,15 +156,15 @@ export const InsightsPage = () => {
                   <div className="flex items-center justify-between pb-2.5">
                     <span className="text-[10px] font-mono uppercase tracking-wider text-[#1E2025]/70 dark:text-[#F8F9FA]/70 font-bold flex items-center gap-1.5">
                       <span className="w-1.5 h-1.5 rounded-full bg-[#D3AE36]"></span>
-                      ASTU SoCEA Student Technical Archive
+                      {heroCms.cardTitle}
                     </span>
                     <span className="text-[10px] font-mono text-[#D3AE36] font-bold bg-[#D3AE36]/10 px-2.5 py-0.5 rounded-full">
-                      Open Access
+                      {heroCms.cardBadge}
                     </span>
                   </div>
 
                   <p className="text-[#1E2025]/90 dark:text-[#F8F9FA]/90 text-xs sm:text-sm leading-relaxed text-left font-medium">
-                    Applied engineering research, laboratory soil testing notes, and code evaluations authored by <strong className="text-[#D3AE36] font-bold">ASTU 5th-Year Civil Engineering Brothers</strong>.
+                    {heroCms.description}
                   </p>
 
                   {/* Micro-Bullet Highlights */}
@@ -208,14 +212,14 @@ export const InsightsPage = () => {
                   href="#articles-feed"
                   className="rounded-full bg-[#D3AE36] hover:bg-[#C29F2F] active:scale-95 text-[#12151C] px-8 sm:px-9 py-3.5 sm:py-4 font-bold text-xs sm:text-sm tracking-widest uppercase transition-all shadow-[0_10px_25px_rgba(211,174,54,0.35)] hover:shadow-[0_14px_32px_rgba(211,174,54,0.5)] flex items-center gap-2 cursor-pointer font-mono"
                 >
-                  <span>Explore Research</span>
+                  <span>{heroCms.primaryCta}</span>
                   <ArrowRight size={15} />
                 </a>
                 <button
                   onClick={() => navigate('/resources')}
                   className="rounded-full text-[#1E2025] dark:text-[#F8F9FA] hover:text-[#D3AE36] dark:hover:text-[#D3AE36] active:scale-95 px-6 py-3.5 font-bold text-xs sm:text-sm tracking-widest uppercase transition-all flex items-center gap-2 cursor-pointer font-mono"
                 >
-                  <span>Engineering Tools</span>
+                  <span>{heroCms.secondaryCta}</span>
                   <Sparkles size={14} className="text-[#D3AE36]" />
                 </button>
               </motion.div>
@@ -452,20 +456,20 @@ export const InsightsPage = () => {
             <div className="text-left max-w-2xl space-y-2">
               <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-[#D3AE36] font-bold">
                 <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                <span>Available for Technical Research &amp; Advisory</span>
+                <span>{ctaCms.badge}</span>
               </div>
               <h3 className="text-2xl sm:text-3xl font-black text-[#1E2025] dark:text-[#F8F9FA] tracking-tight leading-snug">
-                Applying <span className="text-[#D3AE36]">Advanced Engineering Research</span> to Real Infrastructure
+                {ctaCms.headline}
               </h3>
               <p className="text-xs sm:text-sm text-[#1E2025]/80 dark:text-[#F8F9FA]/80 leading-relaxed">
-                Need finite element analysis, EBCS seismic checks, ERA road alignments, or soil stabilization advice from our ASTU 5th-year student cohort?
+                {ctaCms.description}
               </p>
             </div>
             <button
               onClick={() => navigate('/contact#contact-form')}
               className="rounded-full bg-[#D3AE36] hover:bg-[#C29F2F] text-[#12151C] px-8 py-4 text-xs font-mono font-extrabold uppercase tracking-wider transition-all shadow-md shrink-0 flex items-center gap-2 cursor-pointer active:scale-95"
             >
-              <span>Connect With Our Team</span>
+              <span>{ctaCms.ctaLabel}</span>
               <ArrowUpRight size={15} />
             </button>
           </div>

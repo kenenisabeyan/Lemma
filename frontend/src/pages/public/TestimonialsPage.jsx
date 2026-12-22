@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { useFetch } from '../../hooks/useFetch';
 import { resolveMediaUrl } from '../../services/api';
+import { usePageContent } from '../../context/PageContentContext';
 import { Hero3DCanvas } from '../../components/engineering/Hero3DCanvas';
 import { TechMarquee } from '../../components/common/TechMarquee';
 import { BlueprintReveal } from '../../components/engineering/BlueprintReveal';
@@ -32,6 +33,9 @@ import {
 export const TestimonialsPage = () => {
   const navigate = useNavigate();
   const { data } = useFetch('/testimonials');
+  const { section } = usePageContent('testimonials');
+  const heroCms = section('hero');
+  const ctaCms = section('ctaBanner');
 
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
@@ -141,7 +145,7 @@ export const TestimonialsPage = () => {
                   ))}
                 </div>
                 <span className="font-mono text-[11px] sm:text-xs font-bold uppercase tracking-wider text-zinc-800 dark:text-zinc-200">
-                  5.0 ★ Rating · ASTU Faculty &amp; Industry Endorsements
+                  {heroCms.badge}
                 </span>
               </motion.div>
 
@@ -153,13 +157,13 @@ export const TestimonialsPage = () => {
                 className="space-y-1.5"
               >
                 <h1 className="font-extrabold text-2xl sm:text-3xl md:text-[2.2rem] xl:text-[2.45rem] tracking-tight leading-tight text-zinc-900 dark:text-zinc-100">
-                  Validated by{' '}
+                  {heroCms.headlineStart}{' '}
                   <span className="text-[#D3AE36] drop-shadow-[0_4px_20px_rgba(211,174,54,0.3)]">
-                    ASTU Faculty
+                    {heroCms.headlineAccent1}
                   </span>
                   <br />
-                  &amp; <span className="text-[#D3AE36] opacity-95 inline-block">
-                    Infrastructure Leaders.
+                  <span className="text-[#D3AE36] opacity-95 inline-block">
+                    {heroCms.headlineEnd}
                   </span>
                 </h1>
               </motion.div>
@@ -173,7 +177,7 @@ export const TestimonialsPage = () => {
               >
                 <div className="space-y-2 max-w-xl">
                   <p className="text-[#1E2025]/90 dark:text-[#F8F9FA]/90 text-sm sm:text-base leading-relaxed text-left">
-                    Verified industry &amp; academic endorsements for <strong className="text-[#D3AE36] font-bold">Lemma Amensisa &amp; ASTU SoCEA Civil Engineering Cohort</strong>. Evaluations by university professors, structural consultants, and highway contractors.
+                    {heroCms.description}
                   </p>
 
                   {/* Micro-Bullet Highlights */}
@@ -427,12 +431,12 @@ export const TestimonialsPage = () => {
           <BlueprintReveal>
           <div className="rounded-3xl bg-transparent sm:bg-black/[0.02] sm:dark:bg-white/[0.03] p-8 sm:p-10 flex flex-col sm:flex-row justify-between items-center gap-8">
             <div className="text-left max-w-2xl">
-              <span className="text-[10px] font-mono uppercase text-[#D3AE36] tracking-wider block mb-1 font-bold">Academic Collaboration &amp; Careers</span>
+              <span className="text-[10px] font-mono uppercase text-[#D3AE36] tracking-wider block mb-1 font-bold">{ctaCms.eyebrow}</span>
               <h3 className="text-2xl sm:text-3xl font-black text-[#1E2025] dark:text-[#F8F9FA] mb-2">
-                Collaborate with Our <span className="text-[#D3AE36]">ASTU Civil Engineering Cohort</span>
+                {ctaCms.headline}
               </h3>
               <p className="text-xs sm:text-sm text-zinc-600 dark:text-[#F8F9FA]/70 leading-relaxed">
-                Whether you represent an engineering consultancy seeking top graduating talent or a project team needing capstone modeling, Lemma and the brothers are ready to contribute.
+                {ctaCms.description}
               </p>
             </div>
             <button

@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useFetch } from '../../hooks/useFetch';
+import { usePageContent } from '../../context/PageContentContext';
 import { EngineeringGlossary } from '../../components/engineering/EngineeringGlossary';
 import {
   ScrollReveal,
@@ -32,6 +33,9 @@ export const FaqPage = () => {
   const [openIndex, setOpenIndex] = useState(0);
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
+  const { section } = usePageContent('faq');
+  const heroCms = section('hero');
+  const ctaCms = section('ctaBanner');
 
   const { data } = useFetch('/faqs');
 
@@ -113,7 +117,7 @@ export const FaqPage = () => {
               >
                 <span className="w-2 h-2 rounded-full bg-[#D3AE36] animate-pulse" />
                 <span className="font-mono text-[11px] sm:text-xs font-bold uppercase tracking-wider text-zinc-800 dark:text-zinc-200">
-                  ASTU Civil Engineering · 5th Year Capstone &amp; Academic Inquiry FAQ
+                  {heroCms.badge}
                 </span>
               </motion.div>
 
@@ -125,12 +129,12 @@ export const FaqPage = () => {
                 className="space-y-1.5"
               >
                 <h1 className="font-extrabold text-2xl sm:text-3xl md:text-[2.2rem] xl:text-[2.45rem] tracking-tight leading-tight text-zinc-900 dark:text-zinc-100">
-                  Demystifying Physics.{' '}
+                  {heroCms.headlineStart}{' '}
                   <span className="text-[#D3AE36] drop-shadow-[0_4px_20px_rgba(211,174,54,0.3)]">
-                    Clarity
+                    {heroCms.headlineAccent}
                   </span>
                   <br />
-                  on Codes &amp; <span className="text-[#D3AE36] opacity-95 inline-block">ASTU Civil.</span>
+                  <span className="text-[#D3AE36] opacity-95 inline-block">{heroCms.headlineEnd}</span>
                 </h1>
               </motion.div>
 
@@ -143,7 +147,7 @@ export const FaqPage = () => {
               >
                 <div className="space-y-2 max-w-xl">
                   <p className="text-[#1E2025]/90 dark:text-[#F8F9FA]/90 text-sm sm:text-base leading-relaxed text-left">
-                    Comprehensive technical advisory and academic inquiry guide by <strong className="text-[#D3AE36] font-bold">Lemma Amensisa &amp; ASTU SoCEA Civil Engineering Cohort</strong>. Unpacking Ethiopian building code standards, finite element methodologies, and post-graduation recruitment.
+                    {heroCms.description}
                   </p>
 
                   {/* Micro-Bullet Highlights */}
@@ -414,12 +418,12 @@ export const FaqPage = () => {
           <BlueprintReveal className="mt-16">
           <div className="rounded-3xl bg-transparent sm:bg-black/[0.02] sm:dark:bg-white/[0.03] p-8 sm:p-10 flex flex-col sm:flex-row justify-between items-center gap-8">
             <div className="text-left max-w-2xl">
-              <span className="text-[10px] font-mono uppercase text-[#D3AE36] tracking-wider block mb-1 font-bold">Academic Collaboration &amp; Careers</span>
+              <span className="text-[10px] font-mono uppercase text-[#D3AE36] tracking-wider block mb-1 font-bold">{ctaCms.eyebrow}</span>
               <h3 className="text-2xl sm:text-3xl font-black text-[#1E2025] dark:text-[#F8F9FA] mb-2">
-                Have a Question for Our ASTU Civil Engineering Cohort?
+                {ctaCms.headline}
               </h3>
               <p className="text-xs sm:text-sm text-zinc-600 dark:text-[#F8F9FA]/70 leading-relaxed">
-                Whether inquiring about our capstone structural calculation models, highway route designs, or career recruitment opportunities, reach out directly to Lemma and the brothers.
+                {ctaCms.description}
               </p>
             </div>
             <button

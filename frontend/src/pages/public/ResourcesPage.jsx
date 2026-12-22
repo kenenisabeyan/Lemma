@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { useFetch } from '../../hooks/useFetch';
 import { getApiBaseUrl } from '../../services/api';
+import { usePageContent } from '../../context/PageContentContext';
 import { BeamShearMomentSolver } from '../../components/engineering/BeamShearMomentSolver';
 import { CodeComplianceMatrix } from '../../components/engineering/CodeComplianceMatrix';
 import { EngineeringPrinciplesMatrix } from '../../components/engineering/EngineeringPrinciplesMatrix';
@@ -50,6 +51,9 @@ export const ResourcesPage = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [downloadNotification, setDownloadNotification] = useState(null);
   const [activeStudioLab, setActiveStudioLab] = useState('beam');
+  const { section } = usePageContent('resources');
+  const heroCms = section('hero');
+  const studioCms = section('studioHeader');
 
   const { data } = useFetch('/resources');
 
@@ -199,7 +203,7 @@ Phone: +251 934 830 919
               >
                 <span className="w-2 h-2 rounded-full bg-[#D3AE36] animate-pulse" />
                 <span className="font-mono text-[11px] sm:text-xs font-bold uppercase tracking-wider text-zinc-800 dark:text-zinc-200">
-                  ASTU Civil Engineering · 5th Year Capstone Toolkit &amp; Calculation Sheets
+                  {heroCms.badge}
                 </span>
               </motion.div>
 
@@ -211,9 +215,9 @@ Phone: +251 934 830 919
                 className="space-y-1.5"
               >
                 <h1 className="font-extrabold text-2xl sm:text-3xl md:text-[2.2rem] xl:text-[2.45rem] tracking-tight leading-tight text-zinc-900 dark:text-zinc-100">
-                  ASTU{' '}
+                  {heroCms.headlineStart}{' '}
                   <span className="text-[#D3AE36]">
-                    Engineering Toolkit.
+                    {heroCms.headlineAccent}
                   </span>
                 </h1>
               </motion.div>
@@ -227,7 +231,7 @@ Phone: +251 934 830 919
               >
                 <div className="space-y-2 max-w-xl">
                   <p className="text-[#1E2025]/90 dark:text-[#F8F9FA]/90 text-sm sm:text-base leading-relaxed text-left">
-                    Verified open engineering repository by <strong className="text-[#D3AE36] font-bold">Lemma Amensisa &amp; ASTU SoCEA Civil Engineering Cohort</strong>. Capstone audit checklists, EBCS code calculation templates, and real-time interactive structural mechanics solvers.
+                    {heroCms.description}
                   </p>
 
                   {/* Micro-Bullet Highlights */}
@@ -529,17 +533,17 @@ Phone: +251 934 830 919
             <ScrollReveal variant="fade">
               <div className="inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-mono text-[#D3AE36] mb-4 font-bold bg-black/[0.04] dark:bg-white/[0.06]">
                 <span className="w-2 h-2 rounded-full bg-[#D3AE36] animate-pulse"></span>
-                Computational Engineering Studio · 6 Live Modules
+                {studioCms.badge}
               </div>
             </ScrollReveal>
             <ScrollTextMask showRule ruleAlign="center">
               <h2 className="text-3xl md:text-5xl font-black text-[#1E2025] dark:text-[#F8F9FA] tracking-tight mb-4">
-                <span className="text-[#D3AE36]">Interactive Structural</span> &amp; Code Compliance Studio.
+                <span className="text-[#D3AE36]">{studioCms.titleAccent}</span> {studioCms.titleEnd}
               </h2>
             </ScrollTextMask>
             <ScrollReveal variant="rise" delay={0.12}>
               <p className="text-zinc-600 dark:text-[#F8F9FA]/70 text-sm md:text-base leading-relaxed mt-3">
-                <KineticWords text="Explore beam mechanics, EBCS EN & ERA compliance audits, first-principles dynamic formulas, boundary-layer wind tunnel telemetry, and value engineering optimization in one unified workspace." />
+                <KineticWords text={studioCms.subtitle} />
               </p>
             </ScrollReveal>
           </div>
@@ -595,12 +599,12 @@ Phone: +251 934 830 919
           <BlueprintReveal className="mt-16">
           <div className="rounded-3xl bg-transparent sm:bg-black/[0.02] sm:dark:bg-white/[0.03] p-8 sm:p-10 flex flex-col sm:flex-row justify-between items-center gap-8">
             <div className="text-left max-w-2xl">
-              <span className="text-[10px] font-mono uppercase text-[#D3AE36] tracking-wider block mb-1 font-bold">Academic Collaboration &amp; Capstones</span>
+              <span className="text-[10px] font-mono uppercase text-[#D3AE36] tracking-wider block mb-1 font-bold">{studioCms.ctaEyebrow}</span>
               <h4 className="text-2xl sm:text-3xl font-black text-[#1E2025] dark:text-[#F8F9FA] mb-2">
-                Need Capstone Calculations, Soil Test Reviews, or Civil 3D Corridors?
+                {studioCms.ctaHeadline}
               </h4>
               <p className="text-xs sm:text-sm text-zinc-600 dark:text-[#F8F9FA]/70 leading-relaxed">
-                Our ASTU 5th-year graduating civil engineering team provides finite element analysis models, EBCS compliant calculation sheets, and AutoCAD Civil 3D highway drawings.
+                {studioCms.ctaDescription}
               </p>
             </div>
             <button

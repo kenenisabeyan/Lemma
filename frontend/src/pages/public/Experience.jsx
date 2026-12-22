@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { CAREER_TIMELINE, CERTIFICATIONS } from '../../utils/constants';
 import { downloadEngineeringDossier } from '../../utils/dossierExport';
+import { usePageContent } from '../../context/PageContentContext';
 import { SeismicShakeTable } from '../../components/engineering/SeismicShakeTable';
 import { Hero3DCanvas } from '../../components/engineering/Hero3DCanvas';
 import { TechMarquee } from '../../components/common/TechMarquee';
@@ -42,94 +43,22 @@ export const Experience = () => {
   const [activeTab, setActiveTab] = useState('milestones');
   const [selectedMilestoneIdx, setSelectedMilestoneIdx] = useState(0);
   const timelineRef = useRef(null);
+  const { section } = usePageContent('experience');
+  const heroCms = section('hero');
+  const milestonesCms = section('milestones');
+  const competenciesCms = section('competencies');
+  const shakeCms = section('shakeTable');
 
-  const engineeringMilestones = [
-    {
-      year: '2025 - 2026',
-      title: 'B+G+10 Mixed-Use RC Capstone Tower (Adama CBD)',
-      category: 'Structural RC & Tall Buildings',
-      value: 'ASTU Capstone Defense',
-      role: 'Lead Capstone Engineer',
-      location: 'Adama CBD, Oromia, Ethiopia',
-      achievement: 'Pioneered 3D non-linear dynamic response spectrum modeling in ETABS to design a 10-story dual shear wall-moment frame resisting Great Rift Valley Zone 4 seismic ground accelerations.',
-      highlights: [
-        'EBCS EN 1998:2014 & EBCS EN 1992:2014 compliant reinforced concrete detailing',
-        'Engineered 1.2m mat raft foundation with perimeter retaining walls for expansive Adama clay',
-        'Achieved 98% defense readiness rating from ASTU SoCEA senior academic review board'
-      ]
-    },
-    {
-      year: '2025',
-      title: 'Awash River Highway Bridge Capstone Project',
-      category: 'Bridge & Hydraulic Engineering',
-      value: 'ERA & ASTU Joint Study',
-      role: 'Bridge Design Candidate',
-      location: 'Awash River Corridor, Ethiopia',
-      achievement: 'Engineered a 120-meter three-span continuous post-tensioned concrete box girder bridge traversing seasonal high-velocity river discharges.',
-      highlights: [
-        'Conducted HEC-RAS hydrological flood discharge modeling and scouring calculations',
-        'Analyzed longitudinal girder prestressing profiles and tendon losses per ERA Bridge Manual',
-        'Designed reinforced concrete pier shafts with cast-in-place drilled pile groups'
-      ]
-    },
-    {
-      year: '2024',
-      title: 'Oromia Construction Corporation (OCC) Internship',
-      category: 'Professional Site Internship',
-      value: '4-Month Field Internship',
-      role: 'Assistant Site Engineer',
-      location: 'Adama & Regional Sites, Ethiopia',
-      achievement: 'Assisted senior resident engineers in reinforcing bar inspections, slump testing, concrete cube crushing, and Total Station column axial alignment checks on commercial building sites.',
-      highlights: [
-        'Managed daily batching plant quality control records and slump cone testing',
-        'Monitored contractor bar bending schedules against approved structural drawing sets',
-        'Coordinated site safety and concrete curing protocols under hot arid climate conditions'
-      ]
-    },
-    {
-      year: '2023 - 2024',
-      title: 'Geotechnical & Soil Mechanics Laboratory Campaign',
-      category: 'Geotechnical Soil Testing',
-      value: 'ASTU Central Geotechnical Lab',
-      role: 'Lab Lead & Researcher',
-      location: 'ASTU Main Campus, Adama',
-      achievement: 'Led laboratory testing of expansive black cotton clays across East Shoa zone, determining Atterberg limits, consolidation coefficients, and optimal lime stabilization ratios.',
-      highlights: [
-        'Executed Proctor compaction, California Bearing Ratio (CBR), and unconfined compression tests',
-        'Formulated 4% to 6% hydrated lime chemical stabilization mixes to mitigate soil swelling',
-        'Co-authored technical laboratory reports published in ASTU departmental archive'
-      ]
-    }
-  ];
+  const engineeringMilestones = (milestonesCms.items || []).map((item) => ({
+    ...item,
+    highlights: Array.isArray(item.highlights)
+      ? item.highlights
+      : String(item.highlightsText || '').split('|').map((s) => s.trim()).filter(Boolean)
+  }));
 
-  const structuralCompetencies = [
-    {
-      title: 'Reinforced Concrete Structural Analysis (ETABS & SAP2000)',
-      desc: 'Expertise in 3D finite element frame modeling, shear wall core design, and response spectrum analysis compliant with EBCS EN 1992 and EBCS EN 1998.'
-    },
-    {
-      title: 'Highway Alignment & Route Geometry (Civil 3D)',
-      desc: 'Digital terrain modeling, horizontal/vertical curve design, super-elevation calculations, and earthwork cut/fill balancing per ERA Geometric Design Manual.'
-    },
-    {
-      title: 'Geotechnical Soil Mechanics & Foundation Engineering',
-      desc: 'Laboratory classification, Atterberg limits, CBR testing, bearing capacity evaluation, and lime stabilization for expansive black cotton soils per EBCS EN 1997.'
-    },
-    {
-      title: 'Hydraulic Structures & Drainage Networks',
-      desc: 'Hydrological runoff calculations using Rational and SCS methods, storm drainage sewer sizing, and reinforced concrete box/pipe culvert structural engineering.'
-    },
-    {
-      title: 'Field Surveying & Geodetic Layout Camps',
-      desc: 'Topographical surveying with Total Station, GPS/GNSS boundary traversing, leveling networks, and structural grid pegging conducted during ASTU surveying camps.'
-    },
-    {
-      title: 'Ethiopian Standards & Engineering Specifications',
-      desc: 'Systematic application of Ethiopian Building Code Standards (EBCS EN), ERA manuals, and Ministry of Urban Development & Infrastructure guidelines.'
-    }
-  ];
+  const structuralCompetencies = competenciesCms.items || [];
 
-  const activeMilestone = engineeringMilestones[selectedMilestoneIdx];
+  const activeMilestone = engineeringMilestones[selectedMilestoneIdx] || engineeringMilestones[0] || {};
 
   return (
     <div className="min-h-screen bg-transparent text-inherit relative selection:bg-[#D3AE36] selection:text-[#12151C] transition-colors duration-200">
@@ -165,7 +94,7 @@ export const Experience = () => {
               >
                 <span className="w-2 h-2 rounded-full bg-[#D3AE36] animate-pulse" />
                 <span className="font-mono text-[11px] sm:text-xs font-bold uppercase tracking-wider text-zinc-800 dark:text-zinc-200">
-                  ASTU Civil Engineering · 5-Year Academic Trajectory (2021 – 2026)
+                  {heroCms.badge}
                 </span>
               </motion.div>
 
@@ -177,13 +106,16 @@ export const Experience = () => {
                 className="space-y-1 sm:space-y-2"
               >
                 <h1 className="font-extrabold text-2xl sm:text-3xl md:text-[2.2rem] xl:text-[2.45rem] tracking-tight leading-tight text-zinc-900 dark:text-zinc-100 select-text">
-                  A Dedicated Journey of{' '}
+                  {heroCms.headlineStart}{' '}
                   <span className="text-[#D3AE36] drop-shadow-[0_4px_20px_rgba(211,174,54,0.3)] select-text">
-                    Academic
+                    {heroCms.headlineAccent1}
+                  </span>{' '}
+                  <span className="select-text">
+                    {heroCms.headlineMid}
                   </span>
                   <br />
                   <span className="text-[#D3AE36] opacity-95 inline-block select-text">
-                    & Field Engineering.
+                    {heroCms.headlineAccent2}
                   </span>
                 </h1>
               </motion.div>
@@ -197,7 +129,7 @@ export const Experience = () => {
               >
                 <div className="space-y-2 max-w-xl">
                   <p className="text-[#1E2025]/90 dark:text-[#F8F9FA]/90 text-sm sm:text-base leading-relaxed text-left">
-                    Five-year academic &amp; field trajectory of <strong className="text-[#D3AE36] font-bold">Lemma Amensisa &amp; ASTU SoCEA Civil Engineering Cohort</strong>. Fusing numerical structural mechanics with certified construction site practice.
+                    {heroCms.description}
                   </p>
 
                   {/* Micro-Bullet Highlights */}
@@ -251,7 +183,7 @@ export const Experience = () => {
                   className="rounded-full bg-[#D3AE36] hover:bg-[#C29F2F] active:scale-95 text-[#12151C] px-8 sm:px-9 py-3.5 sm:py-4 font-bold text-xs sm:text-sm tracking-widest uppercase transition-all shadow-[0_10px_25px_rgba(211,174,54,0.35)] hover:shadow-[0_14px_32px_rgba(211,174,54,0.5)] flex items-center gap-2 group cursor-pointer"
                 >
                   <Briefcase size={15} />
-                  <span>INSPECT MILESTONES</span>
+                  <span>{heroCms.primaryCta}</span>
                   <ArrowRight size={15} className="group-hover:translate-x-1 transition-transform" />
                 </a>
 
@@ -261,7 +193,7 @@ export const Experience = () => {
                   className="rounded-full text-zinc-800 dark:text-zinc-200 hover:text-[#D3AE36] dark:hover:text-[#D3AE36] active:scale-95 px-6 py-3.5 font-bold text-xs sm:text-sm tracking-widest uppercase transition-all flex items-center gap-2 cursor-pointer"
                 >
                   <Activity size={15} className="text-[#D3AE36]" />
-                  <span>SEISMIC SHAKE TABLE</span>
+                  <span>{heroCms.secondaryCta}</span>
                 </a>
               </motion.div>
 
@@ -540,17 +472,17 @@ export const Experience = () => {
             <ScrollReveal variant="fade">
               <div className="inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-mono text-[#D3AE36] mb-4 font-bold bg-black/[0.04] dark:bg-white/[0.06]">
                 <span className="w-2 h-2 rounded-full bg-[#D3AE36] animate-pulse"></span>
-                Live Physics &amp; Non-Linear Dynamics
+                {shakeCms.badge}
               </div>
             </ScrollReveal>
             <ScrollTextMask showRule ruleAlign="center">
               <h2 className="text-3xl md:text-5xl font-black text-zinc-900 dark:text-zinc-100 tracking-tight mb-4">
-                Dynamic Seismic <span className="text-[#D3AE36]">Shake Table Laboratory.</span>
+                {shakeCms.titlePrefix} <span className="text-[#D3AE36]">{shakeCms.titleAccent}</span>
               </h2>
             </ScrollTextMask>
             <ScrollReveal variant="rise" delay={0.12}>
               <p className="text-zinc-600 dark:text-zinc-400 text-sm md:text-base leading-relaxed mt-3">
-                <KineticWords text="Experience how high-performance structural systems withstand historical earthquake accelerograms through advanced base isolation, viscous fluid dampers, and tuned mass dampers." />
+                <KineticWords text={shakeCms.subtitle} />
               </p>
             </ScrollReveal>
           </div>
@@ -563,10 +495,10 @@ export const Experience = () => {
           <BlueprintReveal className="mt-16">
           <div className="rounded-3xl bg-transparent sm:bg-black/[0.02] sm:dark:bg-white/[0.03] p-8 sm:p-10 flex flex-col lg:flex-row justify-between items-center gap-8">
             <div className="text-left max-w-2xl">
-              <span className="text-[10px] font-mono uppercase text-[#D3AE36] tracking-widest block mb-2 font-bold">Ready to Collaborate &amp; Recruit</span>
-              <h3 className="text-2xl lg:text-3xl font-black text-[#1E2025] dark:text-[#F8F9FA] mb-2">Need Civil Engineering Talent or <span className="text-[#D3AE36]">Capstone Collaborations</span>?</h3>
+              <span className="text-[10px] font-mono uppercase text-[#D3AE36] tracking-widest block mb-2 font-bold">{shakeCms.ctaEyebrow}</span>
+              <h3 className="text-2xl lg:text-3xl font-black text-[#1E2025] dark:text-[#F8F9FA] mb-2">{shakeCms.ctaHeadline}</h3>
               <p className="text-sm text-zinc-600 dark:text-[#F8F9FA]/80 leading-relaxed">
-                Available for graduate civil engineering positions, structural modeling projects, ERA highway alignment tasks, and technical consultations with our ASTU 5th-year student cohort.
+                {shakeCms.ctaDescription}
               </p>
             </div>
 
@@ -576,14 +508,14 @@ export const Experience = () => {
                 onClick={downloadEngineeringDossier}
                 className="rounded-full text-[#1E2025] dark:text-[#F8F9FA] hover:text-[#D3AE36] dark:hover:text-[#D3AE36] px-6 py-3.5 text-xs font-mono font-semibold uppercase tracking-wider transition-all flex items-center justify-center gap-2 cursor-pointer bg-black/[0.04] dark:bg-white/[0.06]"
               >
-                <span>Download Student Dossier (.txt)</span>
+                <span>{shakeCms.dossierLabel}</span>
                 <Download size={14} className="text-[#D3AE36]" />
               </button>
               <button
                 onClick={() => navigate('/contact#contact-form')}
                 className="rounded-full bg-[#D3AE36] hover:bg-[#C29F2F] active:scale-95 text-[#12151C] px-8 py-3.5 text-xs font-mono font-extrabold uppercase tracking-wider transition-all shadow-[0_10px_25px_rgba(211,174,54,0.35)] flex items-center justify-center gap-2 cursor-pointer"
               >
-                <span>Connect With Us</span>
+                <span>{shakeCms.connectLabel}</span>
                 <ArrowUpRight size={14} />
               </button>
             </div>

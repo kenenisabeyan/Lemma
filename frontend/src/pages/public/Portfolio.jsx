@@ -153,7 +153,19 @@ export const Portfolio = () => {
             
             {/* Left Hero Column: Headline, Mission, Badges */}
             <div className="lg:col-span-7 flex flex-col items-start text-left gap-4 sm:gap-5">
-              
+              {heroCms.badge && (
+                <motion.div
+                  initial={{ opacity: 0, y: 15 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.5 }}
+                  className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/60 dark:bg-white/10 backdrop-blur-xl shadow-xs"
+                >
+                  <span className="w-2 h-2 rounded-full bg-[#D3AE36] animate-pulse" />
+                  <span className="font-mono text-[11px] sm:text-xs font-bold uppercase tracking-wider text-zinc-800 dark:text-zinc-200">
+                    {heroCms.badge}
+                  </span>
+                </motion.div>
+              )}
 
               {/* Main Headline */}
               <motion.div

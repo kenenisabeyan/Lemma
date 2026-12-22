@@ -22,6 +22,7 @@ import {
   ArrowDown
 } from 'lucide-react';
 import api from '../../services/api';
+import { usePageContent } from '../../context/PageContentContext';
 import { StructuralScopeEstimator } from '../../components/engineering/StructuralScopeEstimator';
 import {
   ScrollReveal,
@@ -51,6 +52,10 @@ export const Contact = () => {
   const [scopeAppliedMsg, setScopeAppliedMsg] = useState('');
   const location = useLocation();
   const [showEstimator, setShowEstimator] = useState(false);
+  const { section } = usePageContent('contact');
+  const heroCms = section('hero');
+  const channelsCms = section('channels');
+  const formCms = section('formHeader');
 
   const scrollToForm = () => {
     const el = document.getElementById('contact-form') || formRef.current;
@@ -139,26 +144,26 @@ export const Contact = () => {
                 <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-black/[0.04] dark:bg-white/[0.06] backdrop-blur-xl">
                   <span className="w-2 h-2 rounded-full bg-[#D3AE36] animate-pulse" />
                   <span className="font-mono text-[11px] sm:text-xs font-bold uppercase tracking-wider text-zinc-800 dark:text-zinc-200">
-                    ASTU Civil Engineering · Direct Consultation &amp; Inquiries
+                    {heroCms.badge}
                   </span>
                 </div>
               </MountReveal>
 
               <MountReveal delay={0.12}>
                 <h1 className="font-extrabold text-3xl sm:text-4xl md:text-5xl tracking-tight leading-tight text-zinc-900 dark:text-zinc-100">
-                  Contact Lemma.{' '}
+                  {heroCms.headlineStart}{' '}
                   <span className="text-[#D3AE36] drop-shadow-[0_4px_20px_rgba(211,174,54,0.3)]">
-                    ASTU
+                    {heroCms.headlineAccent1}
                   </span>{' '}
                   <span className="text-[#D3AE36] opacity-95">
-                    Civil Engineering
+                    {heroCms.headlineEnd}
                   </span>
                 </h1>
               </MountReveal>
 
               <MountReveal delay={0.2}>
                 <p className="text-zinc-600 dark:text-[#F8F9FA]/75 font-medium text-xs sm:text-sm leading-relaxed max-w-xl">
-                  Connect directly with <strong className="text-[#D3AE36] font-bold">Lemma Amensisa &amp; ASTU SoCEA Civil Engineering Team</strong>. Available for graduate roles, B.Sc. capstone collaborations, and structural site consultations across Ethiopia.
+                  {heroCms.subtitle}
                 </p>
               </MountReveal>
             </div>
@@ -204,15 +209,15 @@ export const Contact = () => {
                 <div className="flex items-center justify-between pb-4">
                   <div>
                     <span className="text-[10px] font-mono text-[#D3AE36] uppercase tracking-wider font-bold block mb-0.5">
-                      Direct Communication Hub
+                      {channelsCms.hubLabel}
                     </span>
                     <h3 className="text-xl font-black text-[#1E2025] dark:text-[#F8F9FA] tracking-tight">
-                      Lemma Amensisa
+                      {channelsCms.engineerName}
                     </h3>
                   </div>
                   <span className="text-[10px] font-mono font-bold px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                    Available 2026
+                    {channelsCms.statusLabel}
                   </span>
                 </div>
 
@@ -220,7 +225,7 @@ export const Contact = () => {
                   {/* Phone & Telegram */}
                   <ScrollListItem direction="left">
                   <a
-                    href="tel:+251934830919"
+                    href={`tel:${channelsCms.phoneHref || '+251934830919'}`}
                     className="flex items-start gap-3.5 p-3.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] transition-all group cursor-pointer"
                   >
                     <div className="p-2.5 rounded-xl bg-black/[0.04] dark:bg-white/[0.06] text-[#D3AE36] group-hover:scale-105 transition-transform shrink-0">
@@ -232,7 +237,7 @@ export const Contact = () => {
                         <span className="text-[9px] font-mono font-bold text-[#D3AE36]">Direct Voice</span>
                       </div>
                       <p className="text-xs sm:text-sm font-bold text-[#1E2025] dark:text-[#F8F9FA] font-mono">
-                        +251 934 830 919 · 0934 830 919
+                        {channelsCms.phoneDisplay}
                       </p>
                     </div>
                   </a>
@@ -241,7 +246,7 @@ export const Contact = () => {
                   {/* Email */}
                   <ScrollListItem direction="left">
                   <a
-                    href="mailto:lemmayezedlij21@gmail.com"
+                    href={`mailto:${channelsCms.emailDisplay || 'lemmayezedlij21@gmail.com'}`}
                     className="flex items-start gap-3.5 p-3.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] transition-all group cursor-pointer"
                   >
                     <div className="p-2.5 rounded-xl bg-black/[0.04] dark:bg-white/[0.06] text-[#D3AE36] group-hover:scale-105 transition-transform shrink-0">
@@ -253,7 +258,7 @@ export const Contact = () => {
                         <span className="text-[9px] font-mono font-bold text-[#D3AE36]">24h Response</span>
                       </div>
                       <p className="text-xs sm:text-sm font-bold text-[#1E2025] dark:text-[#F8F9FA] font-mono truncate">
-                        lemmayezedlij21@gmail.com
+                        {channelsCms.emailDisplay}
                       </p>
                     </div>
                   </a>
@@ -270,10 +275,10 @@ export const Contact = () => {
                         Academic Department
                       </span>
                       <p className="text-xs sm:text-sm font-bold text-[#1E2025] dark:text-[#F8F9FA]">
-                        ASTU SoCEA Main Campus
+                        {channelsCms.campusTitle}
                       </p>
                       <p className="text-[11px] text-zinc-500 dark:text-[#F8F9FA]/70 mt-0.5">
-                        School of Civil Engineering &amp; Architecture · Adama, Ethiopia
+                        {channelsCms.campusSubtitle}
                       </p>
                     </div>
                   </div>
@@ -290,10 +295,10 @@ export const Contact = () => {
                         Consultation Hours
                       </span>
                       <p className="text-xs sm:text-sm font-bold text-[#1E2025] dark:text-[#F8F9FA] font-mono">
-                        Mon – Sat: 8:30 AM – 6:00 PM (EAT)
+                        {channelsCms.hours}
                       </p>
                       <p className="text-[11px] text-zinc-500 dark:text-[#F8F9FA]/70 mt-0.5">
-                        B.Sc. Thesis Defense &amp; Project Collaborations
+                        {channelsCms.hoursNote}
                       </p>
                     </div>
                   </div>
@@ -305,7 +310,7 @@ export const Contact = () => {
                   <span className="text-zinc-500 dark:text-[#F8F9FA]/60 font-medium">Connect Online:</span>
                   <div className="flex items-center gap-3">
                     <a
-                      href="https://linkedin.com"
+                      href={channelsCms.linkedinUrl || 'https://linkedin.com'}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1.5 text-zinc-700 dark:text-[#F8F9FA] hover:text-[#D3AE36] dark:hover:text-[#D3AE36] transition-colors font-bold"
@@ -314,7 +319,7 @@ export const Contact = () => {
                     </a>
                     <span className="text-zinc-300 dark:text-zinc-700">·</span>
                     <a
-                      href="https://t.me/lemmaamensisa"
+                      href={channelsCms.telegramUrl || 'https://t.me/lemmaamensisa'}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1.5 text-zinc-700 dark:text-[#F8F9FA] hover:text-[#D3AE36] dark:hover:text-[#D3AE36] transition-colors font-bold"
@@ -372,11 +377,11 @@ export const Contact = () => {
               {/* Form Heading & Subtitle */}
               <ScrollTextMask showRule ruleAlign="left">
               <h2 className="text-2xl sm:text-3xl font-black text-[#1E2025] dark:text-[#F8F9FA] tracking-tight">
-                We'd Love to Hear From You
+                {formCms.heading}
               </h2>
               </ScrollTextMask>
               <p className="text-xs sm:text-sm text-zinc-500 dark:text-[#F8F9FA]/70 mt-2 mb-8">
-                Fill in the form below and our team will respond within 24 hours.
+                {formCms.subtitle}
               </p>
 
               {/* Status Alert Feedback */}
@@ -495,7 +500,7 @@ export const Contact = () => {
                   disabled={loading}
                   className="w-full bg-[#D3AE36] hover:bg-[#C29F2F] active:scale-[0.99] text-[#12151C] py-3.5 px-6 rounded-xl font-black text-sm tracking-wide transition-all shadow-lg shadow-[#D3AE36]/20 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 mt-2"
                 >
-                  <span>{loading ? 'Sending Message...' : 'Send Message'}</span>
+                  <span>{loading ? 'Sending Message...' : formCms.submitLabel}</span>
                   <Send size={15} className="text-[#12151C]" />
                 </button>
 
@@ -521,7 +526,7 @@ export const Contact = () => {
               className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-black/[0.04] dark:bg-white/[0.06] text-xs font-mono font-bold text-[#1E2025] dark:text-[#F8F9FA] hover:text-[#D3AE36] dark:hover:text-[#D3AE36] transition-all cursor-pointer"
             >
               <Compass size={14} className="text-[#D3AE36]" />
-              <span>{showEstimator ? 'Hide Interactive Scope Estimator' : 'Need Instant Calculations? Open Interactive Scope Estimator'}</span>
+              <span>{showEstimator ? formCms.estimatorOpenLabel : formCms.estimatorClosedLabel}</span>
             </button>
 
             <AnimatePresence>
