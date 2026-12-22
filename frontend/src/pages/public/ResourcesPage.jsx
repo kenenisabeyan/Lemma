@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { 
   FileText, 
@@ -32,6 +32,14 @@ import { WindTunnelSimulator } from '../../components/engineering/WindTunnelSimu
 import { ErrorBoundary } from '../../components/common/ErrorBoundary';
 import { Hero3DCanvas } from '../../components/engineering/Hero3DCanvas';
 import { TechMarquee } from '../../components/common/TechMarquee';
+import { BlueprintReveal } from '../../components/engineering/BlueprintReveal';
+import {
+  ScrollReveal,
+  ScrollTextMask,
+  KineticWords,
+  ScrollSpotlightCard,
+  ScrollDatumDivider
+} from '../../components/common/ScrollMotion';
 
 export const ResourcesPage = () => {
   const navigate = useNavigate();
@@ -455,9 +463,10 @@ Phone: +251 934 830 919
             </div>
           ) : (
             <div className="grid sm:grid-cols-2 gap-8">
-              {filteredResources.map((item) => (
-              <div 
-                key={item.id} 
+              {filteredResources.map((item, idx) => (
+              <ScrollSpotlightCard 
+                key={item.id}
+                delay={Math.min(idx * 0.08, 0.32)}
                 className="group rounded-3xl bg-black/[0.03] dark:bg-white/[0.04] p-6 sm:p-8 transition-all duration-300 flex flex-col justify-between"
               >
                 <div>
@@ -498,7 +507,7 @@ Phone: +251 934 830 919
                   <span>Download Document</span>
                   <Download size={14} className="text-[#12151C]" />
                 </button>
-              </div>
+              </ScrollSpotlightCard>
               ))}
             </div>
           )}
@@ -507,27 +516,33 @@ Phone: +251 934 830 919
       </section>
 
       {/* ========================================================================= */}
-      {/* 3. INTERACTIVE BEAM MECHANICS LABORATORY & BANNER SECTION                 */}
-      {/* ========================================================================= */}
       {/* 3. COMPUTATIONAL ENGINEERING STUDIO (6 INTERACTIVE LABS)                  */}
       {/* ========================================================================= */}
       <section id="beam-solver" className="py-20 sm:py-24 bg-[#F8F9FA] dark:bg-[#12151C] transition-colors scroll-mt-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <ScrollDatumDivider label="Interactive Computational Studio" className="mb-10" />
           
           <div className="mb-8 text-center max-w-3xl mx-auto">
-            <div className="inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-mono text-[#D3AE36] mb-4 font-bold bg-black/[0.04] dark:bg-white/[0.06]">
-              <span className="w-2 h-2 rounded-full bg-[#D3AE36] animate-pulse"></span>
-              Computational Engineering Studio · 6 Live Modules
-            </div>
-            <h2 className="text-3xl md:text-5xl font-black text-[#1E2025] dark:text-[#F8F9FA] tracking-tight mb-4">
-              <span className="text-[#D3AE36]">Interactive Structural</span> &amp; Code Compliance Studio.
-            </h2>
-            <p className="text-zinc-600 dark:text-[#F8F9FA]/70 text-sm md:text-base leading-relaxed">
-              Explore beam mechanics, EBCS EN &amp; ERA compliance audits, first-principles dynamic formulas, boundary-layer wind tunnel telemetry, and value engineering optimization in one unified workspace.
-            </p>
+            <ScrollReveal variant="fade">
+              <div className="inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-mono text-[#D3AE36] mb-4 font-bold bg-black/[0.04] dark:bg-white/[0.06]">
+                <span className="w-2 h-2 rounded-full bg-[#D3AE36] animate-pulse"></span>
+                Computational Engineering Studio · 6 Live Modules
+              </div>
+            </ScrollReveal>
+            <ScrollTextMask showRule ruleAlign="center">
+              <h2 className="text-3xl md:text-5xl font-black text-[#1E2025] dark:text-[#F8F9FA] tracking-tight mb-4">
+                <span className="text-[#D3AE36]">Interactive Structural</span> &amp; Code Compliance Studio.
+              </h2>
+            </ScrollTextMask>
+            <ScrollReveal variant="rise" delay={0.12}>
+              <p className="text-zinc-600 dark:text-[#F8F9FA]/70 text-sm md:text-base leading-relaxed mt-3">
+                <KineticWords text="Explore beam mechanics, EBCS EN & ERA compliance audits, first-principles dynamic formulas, boundary-layer wind tunnel telemetry, and value engineering optimization in one unified workspace." />
+              </p>
+            </ScrollReveal>
           </div>
 
           {/* Interactive Lab Switcher */}
+          <ScrollReveal variant="fade" delay={0.1}>
           <div className="flex flex-wrap justify-center gap-2 mb-10">
             {[
               { id: 'beam', label: 'Beam V / M / Δ Solver', Icon: Calculator },
@@ -555,18 +570,30 @@ Phone: +251 934 830 919
               );
             })}
           </div>
+          </ScrollReveal>
 
-          <ErrorBoundary key={activeStudioLab} label="Computational Studio Module">
-            {activeStudioLab === 'beam' && <BeamShearMomentSolver />}
-            {activeStudioLab === 'compliance' && <CodeComplianceMatrix />}
-            {activeStudioLab === 'principles' && <EngineeringPrinciplesMatrix />}
-            {activeStudioLab === 'value' && <ValueEngineeringCalculator />}
-            {activeStudioLab === 'wind' && <WindTunnelSimulator />}
-            {activeStudioLab === 'verify' && <PEVerificationPortal />}
-          </ErrorBoundary>
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activeStudioLab}
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.28 }}
+            >
+              <ErrorBoundary key={activeStudioLab} label="Computational Studio Module">
+                {activeStudioLab === 'beam' && <BeamShearMomentSolver />}
+                {activeStudioLab === 'compliance' && <CodeComplianceMatrix />}
+                {activeStudioLab === 'principles' && <EngineeringPrinciplesMatrix />}
+                {activeStudioLab === 'value' && <ValueEngineeringCalculator />}
+                {activeStudioLab === 'wind' && <WindTunnelSimulator />}
+                {activeStudioLab === 'verify' && <PEVerificationPortal />}
+              </ErrorBoundary>
+            </motion.div>
+          </AnimatePresence>
 
           {/* Bottom Custom Specifications Banner */}
-          <div className="mt-16 rounded-3xl bg-transparent sm:bg-black/[0.02] sm:dark:bg-white/[0.03] p-8 sm:p-10 flex flex-col sm:flex-row justify-between items-center gap-8">
+          <BlueprintReveal className="mt-16">
+          <div className="rounded-3xl bg-transparent sm:bg-black/[0.02] sm:dark:bg-white/[0.03] p-8 sm:p-10 flex flex-col sm:flex-row justify-between items-center gap-8">
             <div className="text-left max-w-2xl">
               <span className="text-[10px] font-mono uppercase text-[#D3AE36] tracking-wider block mb-1 font-bold">Academic Collaboration &amp; Capstones</span>
               <h4 className="text-2xl sm:text-3xl font-black text-[#1E2025] dark:text-[#F8F9FA] mb-2">
@@ -584,6 +611,7 @@ Phone: +251 934 830 919
               <ArrowUpRight size={15} />
             </button>
           </div>
+          </BlueprintReveal>
 
         </div>
       </section>
