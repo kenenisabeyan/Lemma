@@ -14,12 +14,15 @@ import {
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { ScrollListGroup, ScrollListItem } from '../common/ScrollMotion';
+import { usePageContent } from '../../context/PageContentContext';
 
 export const ValueEngineeringCalculator = () => {
   const navigate = useNavigate();
   const [stories, setStories] = useState(38);
   const [floorArea, setFloorArea] = useState(18000); // sq ft
   const [structuralSystem, setStructuralSystem] = useState('post-tensioned'); // 'post-tensioned', 'outrigger', 'steel-composite', 'base-isolation'
+  const { section } = usePageContent('labs');
+  const valCms = section('valueCalculator');
 
   // Coefficients based on selected system
   const getSystemMultiplier = () => {
@@ -51,13 +54,13 @@ export const ValueEngineeringCalculator = () => {
         <div>
           <div className="inline-flex items-center gap-2 px-3 py-1 text-xs font-mono text-[#D3AE36] mb-2 font-semibold">
             <Calculator size={13} className="text-[#D3AE36]" />
-            Value Engineering & Carbon Optimization Matrix
+            {valCms.badge || 'Value Engineering & Carbon Optimization Matrix'}
           </div>
           <h3 className="text-2xl sm:text-3xl font-extrabold text-[#1E2025] tracking-tight dark:text-[#F8F9FA]">
-            Structural Capital & Carbon Estimator
+            {valCms.title || 'Structural Capital & Carbon Estimator'}
           </h3>
-          <p className="text-xs sm:text-sm text-[#1E2025] font-mono mt-1">
-            Calculate estimated material reduction, cost savings, and embodied carbon offsets through advanced FEA optimization
+          <p className="text-xs sm:text-sm text-[#1E2025] dark:text-[#F8F9FA]/75 font-mono mt-1">
+            {valCms.subtitle || 'Calculate estimated material reduction, cost savings, and embodied carbon offsets through advanced FEA optimization'}
           </p>
         </div>
       </div>
@@ -191,7 +194,7 @@ export const ValueEngineeringCalculator = () => {
               ${(estimatedSavingsUSD / 1000000).toFixed(2)}M <span className="text-sm text-emerald-500 font-normal">USD</span>
             </motion.div>
             <p className="text-xs text-[#1E2025]/80 dark:text-[#F8F9FA]/75 font-mono leading-relaxed mb-6">
-              Achieved through member slenderness optimization, post-tensioned tendon layout, and finite element stress redistribution.
+              {valCms.savingsDesc || 'Achieved through member slenderness optimization, post-tensioned tendon layout, and finite element stress redistribution.'}
             </p>
 
             {/* Metrics Grid */}
@@ -242,17 +245,17 @@ export const ValueEngineeringCalculator = () => {
           <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div>
               <div className="text-xs font-mono font-bold text-[#1E2025] uppercase dark:text-[#F8F9FA]">
-                Want a Capstone Quantity &amp; Value Engineering Review?
+                {valCms.ctaHeadline || 'Want a Capstone Quantity & Value Engineering Review?'}
               </div>
               <div className="text-[11px] text-[#1E2025]/75 dark:text-[#F8F9FA]/70 font-mono mt-0.5">
-                Consult with our ASTU 5th-year student cohort for independent rebar tonnage and concrete volume audit.
+                {valCms.ctaSubtitle || 'Consult with our ASTU 5th-year student cohort for independent rebar tonnage and concrete volume audit.'}
               </div>
             </div>
             <button
               onClick={() => navigate('/contact#contact-form')}
               className="rounded-full bg-[#D3AE36] text-[#12151C] hover:bg-[#C29F2F] px-6 py-3 text-xs font-mono font-extrabold uppercase tracking-wider transition-all shrink-0 flex items-center gap-1.5 cursor-pointer"
             >
-              Connect With Brothers <ArrowUpRight size={13} />
+              {valCms.ctaButton || 'Connect With Brothers'} <ArrowUpRight size={13} />
             </button>
           </div>
 

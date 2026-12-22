@@ -14,8 +14,11 @@ import {
   RefreshCw,
   Compass
 } from 'lucide-react';
+import { usePageContent } from '../../context/PageContentContext';
 
 export const SeismicShakeTable = () => {
+  const { section } = usePageContent('labs');
+  const shakeCms = section('shakeTable');
   const [selectedEarthquake, setSelectedEarthquake] = useState('northridge');
   const [dampingSystem, setDampingSystem] = useState('fvd'); // 'fixed', 'fvd', 'base-isolation', 'tmd'
   const [pgaMultiplier, setPgaMultiplier] = useState(1.0); // 0.5x to 2.0x
@@ -171,13 +174,13 @@ export const SeismicShakeTable = () => {
         <div>
           <div className="flex items-center gap-2 mb-2 font-mono text-xs uppercase tracking-[0.2em] text-[#D3AE36] font-bold">
             <Activity size={14} className="animate-pulse" />
-            <span>Non-Linear Response History Analysis (NLRHA)</span>
+            <span>{shakeCms.eyebrow || 'Non-Linear Response History Analysis (NLRHA)'}</span>
           </div>
           <h3 className="text-2xl lg:text-3xl font-extrabold text-[#1E2025] dark:text-[#F8F9FA] tracking-tight">
-            Earthquake Shake Table &amp; <span className="text-[#D3AE36]">Seismic Dissipation</span> Simulator
+            {shakeCms.titlePrefix || 'Earthquake Shake Table &'} <span className="text-[#D3AE36]">{shakeCms.titleAccent || 'Seismic Dissipation'}</span> {shakeCms.titleSuffix || 'Simulator'}
           </h3>
           <p className="text-xs sm:text-sm text-[#1E2025]/80 dark:text-[#F8F9FA]/80 mt-1 max-w-2xl leading-relaxed">
-            Test a 40-story structural tower against recorded earthquake accelerograms. Evaluate the dramatic energy dissipation achieved through base isolation, viscous dampers, and tuned mass dampers.
+            {shakeCms.subtitle || 'Test a 40-story structural tower against recorded earthquake accelerograms. Evaluate the dramatic energy dissipation achieved through base isolation, viscous dampers, and tuned mass dampers.'}
           </p>
         </div>
 
@@ -321,7 +324,7 @@ export const SeismicShakeTable = () => {
               Status: <strong className="text-[#1E2025] dark:text-[#F8F9FA]">{isSimulating ? 'SEISMIC MOTION INJECTED' : 'STATIC EQUILIBRIUM'}</strong>
             </span>
             <span className="text-[10px] text-[#D3AE36] font-bold">
-              Tower H = 160m (40 Stories) · T₁ = 2.45s
+              {shakeCms.towerSpec || 'Tower H = 160m (40 Stories) · T₁ = 2.45s'}
             </span>
           </div>
 
@@ -522,9 +525,9 @@ export const SeismicShakeTable = () => {
           {/* Code Reference Stamp */}
           <div className="pt-3 border-t border-black/5 dark:border-white/5 flex items-center justify-between text-[10px] font-mono text-zinc-500 dark:text-[#F8F9FA]/60">
             <span className="flex items-center gap-1 text-[#D3AE36] font-bold">
-              <ShieldCheck size={13} /> FEMA P-58 Validated
+              <ShieldCheck size={13} /> {shakeCms.validationLeft || 'FEMA P-58 Validated'}
             </span>
-            <span>ASCE 7-22 CHAPTER 17 &amp; 18</span>
+            <span>{shakeCms.validationRight || 'ASCE 7-22 CHAPTER 17 & 18'}</span>
           </div>
 
         </div>

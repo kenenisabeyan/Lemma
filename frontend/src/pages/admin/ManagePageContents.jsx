@@ -452,10 +452,21 @@ export const ManagePageContents = () => {
         {/* Page Selector Strip Divided by Site Pages */}
         <div className="mb-8">
           <span className="block text-[10px] font-mono uppercase tracking-widest text-[#9CA3AF] mb-2.5 font-bold">
-            Step 1 · Select Site Page (00–10)
+            Step 1 · Select Site Page (00–11)
           </span>
           <div className="flex flex-wrap gap-2">
-            {filteredPages.map((pg) => {
+            {filteredPages.length === 0 ? (
+              <div className="w-full p-4 rounded-xl bg-[#181C26] border border-[#2D3137] flex items-center justify-between text-xs font-mono text-[#9CA3AF]">
+                <span>No pages or sections match "{searchQuery}".</span>
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  className="text-[#D3AE36] font-bold hover:underline cursor-pointer"
+                >
+                  Clear Filter
+                </button>
+              </div>
+            ) : filteredPages.map((pg) => {
               const selected = pg.pageKey === activePage.pageKey;
               const customizedCount = pg.sections.filter((s) => isSectionCustomized(pg.pageKey, s.sectionKey)).length;
               return (
@@ -528,7 +539,7 @@ export const ManagePageContents = () => {
                 >
                   <div className="flex items-center justify-between gap-2 mb-1">
                     <span className="text-[10px] font-mono text-[#D3AE36] uppercase font-bold">
-                      Section 0{secOrder + 1}
+                      Section {String(secOrder + 1).padStart(2, '0')}
                     </span>
                     <span
                       className={`text-[9px] font-mono px-2 py-0.5 rounded-full uppercase font-bold ${

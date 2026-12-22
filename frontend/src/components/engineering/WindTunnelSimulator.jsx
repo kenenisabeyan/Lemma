@@ -12,8 +12,11 @@ import {
   TrendingDown,
   Compass
 } from 'lucide-react';
+import { usePageContent } from '../../context/PageContentContext';
 
 export const WindTunnelSimulator = () => {
+  const { section } = usePageContent('labs');
+  const windCms = section('windTunnel');
   const [towerShape, setTowerShape] = useState('chamfered'); // 'square', 'chamfered', 'elliptical', 'vented'
   const [windSpeedMph, setWindSpeedMph] = useState(120); // 80 to 180 mph
   const [isTunnelActive, setIsTunnelActive] = useState(true);
@@ -97,13 +100,13 @@ export const WindTunnelSimulator = () => {
         <div>
           <div className="flex items-center gap-2 mb-2 font-mono text-xs uppercase tracking-[0.2em] text-[#D3AE36] font-semibold">
             <Wind size={14} className="animate-pulse" />
-            <span>Boundary Layer Wind Tunnel Laboratory (BLWT)</span>
+            <span>{windCms.eyebrow || 'Boundary Layer Wind Tunnel Laboratory (BLWT)'}</span>
           </div>
           <h3 className="text-2xl lg:text-3xl font-extrabold text-[#1E2025] dark:text-[#F8F9FA] tracking-tight">
-            High-Rise Wind Aerodynamics &amp; <span className="text-[#D3AE36]">Vortex Shedding</span> Simulator
+            {windCms.titlePrefix || 'High-Rise Wind Aerodynamics &'} <span className="text-[#D3AE36]">{windCms.titleAccent || 'Vortex Shedding'}</span> {windCms.titleSuffix || 'Simulator'}
           </h3>
           <p className="text-xs sm:text-sm text-[#1E2025]/80 dark:text-[#F8F9FA]/80 mt-1 max-w-2xl leading-relaxed">
-            Simulate aerodynamic wind flow past skyscraper geometries. Evaluate boundary layer separation, across-wind lock-in frequencies, and ISO 10137 occupant acceleration limits.
+            {windCms.subtitle || 'Simulate aerodynamic wind flow past skyscraper geometries. Evaluate boundary layer separation, across-wind lock-in frequencies, and ISO 10137 occupant acceleration limits.'}
           </p>
         </div>
 
@@ -198,7 +201,7 @@ export const WindTunnelSimulator = () => {
               <span className="text-xs font-mono uppercase tracking-widest text-[#D3AE36] font-semibold">
                 Aerodynamic Boundary Layer Profile
               </span>
-              <span className="text-[10px] font-mono text-[#1E2025]/75">ASCE 7-22 CHAPTER 31</span>
+              <span className="text-[10px] font-mono text-[#1E2025]/75 dark:text-[#F8F9FA]/70">{windCms.codeRef || 'ASCE 7-22 CHAPTER 31'}</span>
             </div>
             <h4 className="text-lg font-bold text-[#1E2025] mb-2">{currentShape.name}</h4>
             <p className="text-xs text-[#1E2025] leading-relaxed mb-4">{currentShape.description}</p>
@@ -330,7 +333,7 @@ export const WindTunnelSimulator = () => {
               Top Floor Acceleration (a<sub>max</sub>)
             </h4>
             <p className="text-xs text-[#1E2025]/85 dark:text-[#F8F9FA]/80 leading-relaxed mb-4">
-              Wind turbulence causes upper stories to sway. ISO 10137 mandates peak horizontal acceleration remain under 15 milli-g to prevent occupant nausea.
+              {windCms.comfortNote || 'Wind turbulence causes upper stories to sway. ISO 10137 mandates peak horizontal acceleration remain under 15 milli-g to prevent occupant nausea.'}
             </p>
 
             <div className="py-2 space-y-3">
@@ -372,7 +375,7 @@ export const WindTunnelSimulator = () => {
               <span className="flex items-center gap-1 text-[#D3AE36]">
                 <ShieldCheck size={12} /> Stamped PE Review
               </span>
-              <span>ETABS & RWDI TUNNEL VERIFIED</span>
+              <span>{windCms.footerStamp || 'ETABS & RWDI TUNNEL VERIFIED'}</span>
             </div>
           </div>
 

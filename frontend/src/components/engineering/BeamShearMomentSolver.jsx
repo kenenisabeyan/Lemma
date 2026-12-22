@@ -15,6 +15,7 @@ import {
   Printer
 } from 'lucide-react';
 import { SlidingFilterTab, ScrollListGroup, ScrollListItem } from '../common/ScrollMotion';
+import { usePageContent } from '../../context/PageContentContext';
 
 export const BeamShearMomentSolver = () => {
   const [supportType, setSupportType] = useState('simply-supported'); // 'simply-supported', 'cantilever', 'fixed-fixed'
@@ -23,6 +24,8 @@ export const BeamShearMomentSolver = () => {
   const [pointLoadP, setPointLoadP] = useState(120); // kN (0 to 300)
   const [pointLoadA, setPointLoadA] = useState(6); // meters from left
   const [sectionProfile, setSectionProfile] = useState('w30x116');
+  const { section } = usePageContent('labs');
+  const beamCms = section('beamSolver');
 
   // Structural Section Properties: E (GPa), I (10^6 mm^4 = cm^4 * 10^2)
   const sections = {
@@ -258,13 +261,13 @@ export const BeamShearMomentSolver = () => {
         <div>
           <div className="flex items-center gap-2 mb-2 font-mono text-xs uppercase tracking-[0.2em] text-[#D3AE36] font-bold">
             <Calculator size={14} className="animate-pulse" />
-            <span>Interactive Euler-Bernoulli Structural Mechanics Solver</span>
+            <span>{beamCms.eyebrow || 'Interactive Euler-Bernoulli Structural Mechanics Solver'}</span>
           </div>
           <h3 className="text-2xl lg:text-3xl font-extrabold text-[#1E2025] tracking-tight dark:text-[#F8F9FA]">
-            Beam Shear (V), Bending Moment (M) &amp; <span className="text-[#D3AE36]">Deflection (Δ)</span> Laboratory
+            {beamCms.titlePrefix || 'Beam Shear (V), Bending Moment (M) &'} <span className="text-[#D3AE36]">{beamCms.titleAccent || 'Deflection (Δ)'}</span> {beamCms.titleSuffix || 'Laboratory'}
           </h3>
           <p className="text-xs sm:text-sm text-[#1E2025]/80 dark:text-[#F8F9FA]/80 mt-1 max-w-2xl leading-relaxed">
-            Real-time finite element matrix solver for indeterminate and determinate structural framing spans. Adjust loads, boundary conditions, and cross-section profiles to inspect live internal stresses.
+            {beamCms.subtitle || 'Real-time finite element matrix solver for indeterminate and determinate structural framing spans. Adjust loads, boundary conditions, and cross-section profiles to inspect live internal stresses.'}
           </p>
         </div>
 
@@ -596,10 +599,10 @@ export const BeamShearMomentSolver = () => {
       <div className="relative z-10 pt-6 border-t border-black/5 dark:border-white/5 flex flex-wrap items-center justify-between text-[11px] font-mono text-zinc-500 dark:text-[#F8F9FA]/60 gap-4">
         <div className="flex items-center gap-2">
           <ShieldCheck size={14} className="text-[#D3AE36]" />
-          <span>Euler-Bernoulli Elastic Formulation: EI · (d⁴w / dx⁴) = q(x)</span>
+          <span>{beamCms.footerFormula || 'Euler-Bernoulli Elastic Formulation: EI · (d⁴w / dx⁴) = q(x)'}</span>
         </div>
         <div>
-          <span>AISC 360-22 SPECIFICATION FOR STRUCTURAL STEEL BUILDINGS · CHAPTER F &amp; L</span>
+          <span>{beamCms.footerSpec || 'AISC 360-22 SPECIFICATION FOR STRUCTURAL STEEL BUILDINGS · CHAPTER F & L'}</span>
         </div>
       </div>
 

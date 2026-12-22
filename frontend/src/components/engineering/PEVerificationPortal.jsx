@@ -12,8 +12,11 @@ import {
   Sparkles,
   Lock
 } from 'lucide-react';
+import { usePageContent } from '../../context/PageContentContext';
 
 export const PEVerificationPortal = () => {
+  const { section } = usePageContent('labs');
+  const peCms = section('pePortal');
   const [projectName, setProjectName] = useState('B+G+10 Mixed-Use RC Capstone Tower (Adama CBD)');
   const [jurisdiction, setJurisdiction] = useState('Adama Science & Technology University (ASTU SoCEA)');
   const [systemType, setSystemType] = useState('Reinforced Concrete Dual Frame (Shear Walls + Moment Frames)');
@@ -70,25 +73,25 @@ export const PEVerificationPortal = () => {
         <div>
           <div className="flex items-center gap-2 mb-2 font-mono text-xs uppercase tracking-[0.2em] text-[#D3AE36]">
             <Award size={14} className="animate-pulse" />
-            <span>ASTU SoCEA Capstone & Academic Verification Portal</span>
+            <span>{peCms.eyebrow || 'ASTU SoCEA Capstone & Academic Verification Portal'}</span>
           </div>
           <h3 className="text-2xl lg:text-3xl font-extrabold text-[#1E2025] tracking-tight dark:text-[#F8F9FA]">
-            Official ASTU 5th Year Civil Engineering Verification System
+            {peCms.title || 'Official ASTU 5th Year Civil Engineering Verification System'}
           </h3>
           <p className="text-xs sm:text-sm text-[#1E2025]/80 dark:text-[#F8F9FA]/75 mt-1 max-w-2xl leading-relaxed">
-            Verify 5th-year graduating civil engineering status, B.Sc. capstone project defense eligibility, and technical compliance with Ethiopian Building Code Standards (EBCS) and ERA manuals.
+            {peCms.subtitle || 'Verify 5th-year graduating civil engineering status, B.Sc. capstone project defense eligibility, and technical compliance with Ethiopian Building Code Standards (EBCS) and ERA manuals.'}
           </p>
         </div>
 
         {/* Live Standing Badges */}
         <div className="flex flex-wrap gap-4 shrink-0 font-mono text-xs">
           <div>
-            <span className="text-[10px] text-[#1E2025]/70 dark:text-[#F8F9FA]/60 uppercase block">ASTU SoCEA</span>
-            <span className="text-[#D3AE36] font-bold">5TH YEAR B.SC. · CANDIDATE</span>
+            <span className="text-[10px] text-[#1E2025]/70 dark:text-[#F8F9FA]/60 uppercase block">{peCms.standing1Label || 'ASTU SoCEA'}</span>
+            <span className="text-[#D3AE36] font-bold">{peCms.standing1Value || '5TH YEAR B.SC. · CANDIDATE'}</span>
           </div>
           <div>
-            <span className="text-[10px] text-[#1E2025]/70 dark:text-[#F8F9FA]/60 uppercase block">Class of 2026</span>
-            <span className="text-[#D3AE36] font-bold">DEFENSE READY · VERIFIED</span>
+            <span className="text-[10px] text-[#1E2025]/70 dark:text-[#F8F9FA]/60 uppercase block">{peCms.standing2Label || 'Class of 2026'}</span>
+            <span className="text-[#D3AE36] font-bold">{peCms.standing2Value || 'DEFENSE READY · VERIFIED'}</span>
           </div>
         </div>
       </div>
@@ -186,20 +189,20 @@ export const PEVerificationPortal = () => {
             {/* Certificate Header */}
             <div className="text-center pb-6 relative">
               <span className="text-[10px] font-mono text-[#D3AE36] uppercase tracking-[0.25em] block mb-1 font-bold">
-                ADAMA SCIENCE AND TECHNOLOGY UNIVERSITY · SCHOOL OF CIVIL ENGINEERING & ARCHITECTURE
+                {peCms.universityHeader || 'ADAMA SCIENCE AND TECHNOLOGY UNIVERSITY · SCHOOL OF CIVIL ENGINEERING & ARCHITECTURE'}
               </span>
               <h4 className="text-xl sm:text-2xl font-extrabold text-[#1E2025] tracking-wide uppercase font-serif dark:text-[#F8F9FA]">
-                Certificate of Capstone Structural Verification
+                {peCms.certificateTitle || 'Certificate of Capstone Structural Verification'}
               </h4>
               <p className="text-[11px] font-mono text-[#1E2025]/75 dark:text-[#F8F9FA]/70 mt-1">
-                Issued Under Jurisdiction of ASTU SoCEA Department of Civil Engineering · Adama, Ethiopia
+                {peCms.issuedLine || 'Issued Under Jurisdiction of ASTU SoCEA Department of Civil Engineering · Adama, Ethiopia'}
               </p>
             </div>
 
             {/* Certificate Body */}
             <div className="py-4 space-y-4 text-xs">
               <p className="text-[#1E2025]/85 dark:text-[#F8F9FA]/85 leading-relaxed italic">
-                "This certifies that the structural analysis, finite element mathematical modeling, geotechnical soil investigations, and construction documentation for the specified project have been conducted by Lemma Amensisa & fellow 5th-year engineering brothers in rigorous accordance with Ethiopian standards (EBCS & ERA) under academic faculty supervision."
+                {peCms.attestationQuote || '"This certifies that the structural analysis, finite element mathematical modeling, geotechnical soil investigations, and construction documentation for the specified project have been conducted by Lemma Amensisa & fellow 5th-year engineering brothers in rigorous accordance with Ethiopian standards (EBCS & ERA) under academic faculty supervision."'}
               </p>
 
               <div className="grid sm:grid-cols-2 gap-4 py-2 text-[11px] font-mono">
@@ -253,9 +256,9 @@ export const PEVerificationPortal = () => {
               </div>
 
               <div className="text-xs font-mono">
-                <div className="text-[#1E2025] font-bold text-sm dark:text-[#F8F9FA]">Lemma Amensisa & Brothers</div>
-                <div className="text-[10px] text-[#1E2025]/75 dark:text-[#F8F9FA]/75">5th Year Civil Engineering Candidates</div>
-                <div className="text-[10px] text-[#D3AE36] font-semibold mt-0.5">ASTU SoCEA · Adama Science & Tech Univ.</div>
+                <div className="text-[#1E2025] font-bold text-sm dark:text-[#F8F9FA]">{peCms.signerName || 'Lemma Amensisa & Brothers'}</div>
+                <div className="text-[10px] text-[#1E2025]/75 dark:text-[#F8F9FA]/75">{peCms.signerRole || '5th Year Civil Engineering Candidates'}</div>
+                <div className="text-[10px] text-[#D3AE36] font-semibold mt-0.5">{peCms.signerOrg || 'ASTU SoCEA · Adama Science & Tech Univ.'}</div>
                 <div className="text-[9px] text-[#1E2025]/60 dark:text-[#F8F9FA]/60 mt-1">Date: {timestamp}</div>
               </div>
             </div>
@@ -291,7 +294,7 @@ export const PEVerificationPortal = () => {
             <span className="flex items-center gap-1">
               <Lock size={10} className="text-emerald-500" /> Academic Digital Verification Hash: {verificationHash}
             </span>
-            <span>VERIFIED BY ASTU SOCEA ACADEMIC DEFENSE BOARD</span>
+            <span>{peCms.defenseBoardStamp || 'VERIFIED BY ASTU SOCEA ACADEMIC DEFENSE BOARD'}</span>
           </div>
 
         </div>
