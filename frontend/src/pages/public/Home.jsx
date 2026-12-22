@@ -27,6 +27,15 @@ import { resolveMediaUrl } from '../../services/api';
 import { TechMarquee } from '../../components/common/TechMarquee';
 import { Hero3DCanvas } from '../../components/engineering/Hero3DCanvas';
 import { LoadPathSimulator } from '../../components/engineering/LoadPathSimulator';
+import { BlueprintReveal } from '../../components/engineering/BlueprintReveal';
+import {
+  ScrollReveal,
+  ScrollTextMask,
+  KineticWords,
+  ScrollSpotlightCard,
+  ScrollParallax,
+  ScrollDatumDivider
+} from '../../components/common/ScrollMotion';
 import { CaseStudyModal } from './CaseStudy';
 import lemmaImg from '../../assets/lemma.JPG';
 import lemmaTwoImg from '../../assets/lemma-two.jpg';
@@ -424,6 +433,7 @@ export const Home = () => {
 
             {/* Right Column: Architectural Capstone Showcase Card */}
             <div className="lg:col-span-6 relative flex flex-col justify-center pointer-events-auto">
+              <ScrollParallax offsetPx={18} scaleRange={[0.985, 1.02]}>
               <motion.div
                 initial={{ opacity: 0, y: 25 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -521,6 +531,7 @@ export const Home = () => {
                   })}
                 </div>
               </motion.div>
+              </ScrollParallax>
             </div>
 
           </div>
@@ -538,16 +549,22 @@ export const Home = () => {
           
           {/* Section Header */}
           <div className="mx-auto max-w-3xl text-center">
-            <div className="inline-flex items-center gap-2 px-3 py-1 text-xs font-mono text-[#D3AE36] mb-3 font-semibold">
-              <span className="w-2 h-2 rounded-full bg-[#D3AE36] animate-pulse" />
-              Core Disciplines &amp; Academic Synergy
-            </div>
-            <h2 className="text-3xl md:text-5xl font-extrabold text-[#1E2025] tracking-tight mb-4 dark:text-[#F8F9FA]">
-              Design Rigor. <span className="text-[#D3AE36]">Site Execution.</span>
-            </h2>
-            <p className="text-[#1E2025]/85 dark:text-[#F8F9FA]/85 text-sm md:text-base leading-relaxed">
-              At ASTU, we bridge finite element theoretical modeling with real construction practice — turning complex codes into durable, buildable physical assets.
-            </p>
+            <ScrollReveal variant="fade">
+              <div className="inline-flex items-center gap-2 px-3 py-1 text-xs font-mono text-[#D3AE36] mb-3 font-semibold">
+                <span className="w-2 h-2 rounded-full bg-[#D3AE36] animate-pulse" />
+                Core Disciplines &amp; Academic Synergy
+              </div>
+            </ScrollReveal>
+            <ScrollTextMask showRule ruleAlign="center">
+              <h2 className="text-3xl md:text-5xl font-extrabold text-[#1E2025] tracking-tight mb-4 dark:text-[#F8F9FA]">
+                Design Rigor. <span className="text-[#D3AE36]">Site Execution.</span>
+              </h2>
+            </ScrollTextMask>
+            <ScrollReveal variant="rise" delay={0.12}>
+              <p className="text-[#1E2025]/85 dark:text-[#F8F9FA]/85 text-sm md:text-base leading-relaxed mt-4">
+                <KineticWords text="At ASTU, we bridge finite element theoretical modeling with real construction practice — turning complex codes into durable, buildable physical assets." />
+              </p>
+            </ScrollReveal>
           </div>
 
           {/* 4 Core Specializations Grid */}
@@ -555,8 +572,9 @@ export const Home = () => {
             {coreDisciplines.map((d, idx) => {
               const Icon = d.icon;
               return (
-                <div
+                <ScrollSpotlightCard
                   key={idx}
+                  delay={idx * 0.08}
                   className="bg-black/[0.03] dark:bg-white/[0.04] rounded-2xl p-6 transition-all flex flex-col justify-between group"
                 >
                   <div className="space-y-4">
@@ -588,40 +606,52 @@ export const Home = () => {
                       <span className="truncate">{d.spec2}</span>
                     </div>
                   </div>
-                </div>
+                </ScrollSpotlightCard>
               );
             })}
           </div>
 
           {/* Brotherhood Cohort Spotlight Bar */}
+          <ScrollReveal variant="zoom" delay={0.1}>
           <div className="bg-black/[0.03] dark:bg-white/[0.04] rounded-3xl p-6 sm:p-8">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
               
               {/* Left Profile Preview */}
               <div className="lg:col-span-5 flex items-center gap-5">
-                <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden shrink-0 shadow-md">
-                  <img
-                    src={brotherhoodMembers[activeBrotherIndex].img}
-                    alt={brotherhoodMembers[activeBrotherIndex].name}
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-mono text-[#D3AE36] font-bold uppercase tracking-wider">
-                      {brotherhoodMembers[activeBrotherIndex].badge}
-                    </span>
-                  </div>
-                  <h4 className="font-extrabold text-lg text-[#1E2025] dark:text-[#F8F9FA] leading-tight">
-                    {brotherhoodMembers[activeBrotherIndex].name}
-                  </h4>
-                  <p className="text-xs text-[#1E2025]/75 dark:text-[#F8F9FA]/75">
-                    {brotherhoodMembers[activeBrotherIndex].role}
-                  </p>
-                  <p className="text-[10px] font-mono text-[#1E2025]/60 dark:text-[#F8F9FA]/60">
-                    {brotherhoodMembers[activeBrotherIndex].sub}
-                  </p>
-                </div>
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={activeBrotherIndex}
+                    initial={{ opacity: 0, x: -12 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: 12 }}
+                    transition={{ duration: 0.25 }}
+                    className="flex items-center gap-5 w-full"
+                  >
+                    <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden shrink-0 shadow-md">
+                      <img
+                        src={brotherhoodMembers[activeBrotherIndex].img}
+                        alt={brotherhoodMembers[activeBrotherIndex].name}
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs font-mono text-[#D3AE36] font-bold uppercase tracking-wider">
+                          {brotherhoodMembers[activeBrotherIndex].badge}
+                        </span>
+                      </div>
+                      <h4 className="font-extrabold text-lg text-[#1E2025] dark:text-[#F8F9FA] leading-tight">
+                        {brotherhoodMembers[activeBrotherIndex].name}
+                      </h4>
+                      <p className="text-xs text-[#1E2025]/75 dark:text-[#F8F9FA]/75">
+                        {brotherhoodMembers[activeBrotherIndex].role}
+                      </p>
+                      <p className="text-[10px] font-mono text-[#1E2025]/60 dark:text-[#F8F9FA]/60">
+                        {brotherhoodMembers[activeBrotherIndex].sub}
+                      </p>
+                    </div>
+                  </motion.div>
+                </AnimatePresence>
               </div>
 
               {/* Right: Cohort Selector Strip & Bio */}
@@ -656,6 +686,7 @@ export const Home = () => {
 
             </div>
           </div>
+          </ScrollReveal>
 
         </div>
       </section>
@@ -664,8 +695,11 @@ export const Home = () => {
       {/* 3. INTERACTIVE STRUCTURAL MECHANICS LAB                                   */}
       {/* ========================================================================= */}
       <section className="py-20 md:py-24 relative transition-colors bg-[#F8F9FA] dark:bg-[#12151C]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <LoadPathSimulator />
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+          <ScrollDatumDivider label="Interactive Mechanics Lab" />
+          <ScrollReveal variant="rise" delay={0.08}>
+            <LoadPathSimulator />
+          </ScrollReveal>
         </div>
       </section>
 
@@ -677,31 +711,40 @@ export const Home = () => {
           
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 text-xs font-mono text-[#D3AE36] mb-3 font-semibold">
-                <span className="w-2 h-2 rounded-full bg-[#D3AE36] animate-pulse" />
-                Featured B.Sc. Capstone Works
-              </div>
-              <h2 className="text-3xl md:text-5xl font-extrabold text-[#1E2025] tracking-tight dark:text-[#F8F9FA]">
-                Selected Milestone <span className="text-[#D3AE36]">Projects.</span>
-              </h2>
-              <p className="text-[#1E2025]/85 dark:text-[#F8F9FA]/85 text-sm md:text-base mt-2 max-w-2xl leading-relaxed">
-                Engineering multi-story RC frames, prestressed bridges, and expansive clay mat footings designed to Ethiopian Building Code Standards (EBCS) &amp; ERA Manuals.
-              </p>
+              <ScrollReveal variant="fade">
+                <div className="inline-flex items-center gap-2 px-3 py-1 text-xs font-mono text-[#D3AE36] mb-3 font-semibold">
+                  <span className="w-2 h-2 rounded-full bg-[#D3AE36] animate-pulse" />
+                  Featured B.Sc. Capstone Works
+                </div>
+              </ScrollReveal>
+              <ScrollTextMask showRule ruleAlign="left">
+                <h2 className="text-3xl md:text-5xl font-extrabold text-[#1E2025] tracking-tight dark:text-[#F8F9FA]">
+                  Selected Milestone <span className="text-[#D3AE36]">Projects.</span>
+                </h2>
+              </ScrollTextMask>
+              <ScrollReveal variant="rise" delay={0.12}>
+                <p className="text-[#1E2025]/85 dark:text-[#F8F9FA]/85 text-sm md:text-base mt-3 max-w-2xl leading-relaxed">
+                  Engineering multi-story RC frames, prestressed bridges, and expansive clay mat footings designed to Ethiopian Building Code Standards (EBCS) &amp; ERA Manuals.
+                </p>
+              </ScrollReveal>
             </div>
 
-            <Link 
-              to="/projects" 
-              className="rounded-full bg-black/[0.04] dark:bg-white/[0.06] px-6 py-3 text-xs font-mono font-bold uppercase tracking-wider text-[#1E2025] dark:text-[#F8F9FA] hover:text-[#D3AE36] transition-all flex items-center gap-2 shrink-0 self-start md:self-auto"
-            >
-              <span>View All 25+ Works</span>
-              <ArrowUpRight size={14} className="text-[#D3AE36]" />
-            </Link>
+            <ScrollReveal variant="slideRight" delay={0.15}>
+              <Link 
+                to="/projects" 
+                className="rounded-full bg-black/[0.04] dark:bg-white/[0.06] px-6 py-3 text-xs font-mono font-bold uppercase tracking-wider text-[#1E2025] dark:text-[#F8F9FA] hover:text-[#D3AE36] transition-all flex items-center gap-2 shrink-0 self-start md:self-auto"
+              >
+                <span>View All 25+ Works</span>
+                <ArrowUpRight size={14} className="text-[#D3AE36]" />
+              </Link>
+            </ScrollReveal>
           </div>
 
           <div className="grid md:grid-cols-3 gap-6 sm:gap-8">
-            {featuredProjects.map((p) => (
-              <div
+            {featuredProjects.map((p, idx) => (
+              <ScrollSpotlightCard
                 key={p.id}
+                delay={idx * 0.09}
                 onClick={() => setSelectedCaseStudy(p)}
                 className="bg-transparent rounded-3xl overflow-hidden transition-all duration-300 flex flex-col justify-between group cursor-pointer"
               >
@@ -746,7 +789,7 @@ export const Home = () => {
                     Case Study ↗
                   </span>
                 </div>
-              </div>
+              </ScrollSpotlightCard>
             ))}
           </div>
 
@@ -763,8 +806,9 @@ export const Home = () => {
           {/* Faculty Endorsement Cards */}
           <div className="grid md:grid-cols-2 gap-8">
             {endorsements.map((e, idx) => (
-              <div 
+              <ScrollSpotlightCard 
                 key={idx}
+                delay={idx * 0.1}
                 className="bg-transparent sm:bg-black/[0.02] sm:dark:bg-white/[0.03] rounded-3xl p-7 sm:p-8 flex flex-col justify-between group"
               >
                 <div>
@@ -792,11 +836,12 @@ export const Home = () => {
                     VERIFIED
                   </span>
                 </div>
-              </div>
+              </ScrollSpotlightCard>
             ))}
           </div>
 
           {/* Integrated Collaboration & Direct Channel Banner */}
+          <BlueprintReveal>
           <div className="bg-transparent sm:bg-black/[0.02] sm:dark:bg-white/[0.03] rounded-3xl p-8 sm:p-12">
             <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
               
@@ -834,6 +879,7 @@ export const Home = () => {
 
             </div>
           </div>
+          </BlueprintReveal>
 
         </div>
       </section>

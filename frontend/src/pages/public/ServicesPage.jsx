@@ -18,6 +18,14 @@ import {
 } from 'lucide-react';
 import { useFetch } from '../../hooks/useFetch';
 import { TechMarquee } from '../../components/common/TechMarquee';
+import { BlueprintReveal } from '../../components/engineering/BlueprintReveal';
+import {
+  ScrollReveal,
+  ScrollTextMask,
+  KineticWords,
+  ScrollSpotlightCard,
+  ScrollParallax
+} from '../../components/common/ScrollMotion';
 import lemmaFour from '../../assets/lemma-four.jpg';
 
 export const ServicesPage = () => {
@@ -229,11 +237,13 @@ export const ServicesPage = () => {
             </div>
 
             {/* Right Column: Interactive 4-Pillar Capability Matrix */}
+            <div className="lg:col-span-5">
+            <ScrollParallax offsetPx={16} scaleRange={[0.985, 1.015]}>
             <motion.div
               initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.7, delay: 0.2 }}
-              className="lg:col-span-5 flex flex-col gap-3"
+              className="flex flex-col gap-3"
             >
               <div className="w-full">
                 
@@ -303,6 +313,8 @@ export const ServicesPage = () => {
 
               </div>
             </motion.div>
+            </ScrollParallax>
+            </div>
 
           </div>
         </div>
@@ -318,16 +330,22 @@ export const ServicesPage = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
           <div className="mb-12 text-center max-w-3xl mx-auto">
-            <div className="inline-flex items-center gap-2 rounded-full bg-black/[0.04] dark:bg-white/[0.06] px-4 py-1.5 text-xs font-mono text-[#D3AE36] mb-4 font-bold">
-              <span className="w-2 h-2 rounded-full bg-[#D3AE36] animate-pulse"></span>
-              Technical Specifications & Scope
-            </div>
-            <h2 className="text-3xl md:text-5xl font-black text-[#1E2025] dark:text-[#F8F9FA] tracking-tight mb-4">
-              Four Core <span className="text-[#D3AE36]">Engineering Capabilities.</span>
-            </h2>
-            <p className="text-[#1E2025]/85 dark:text-[#F8F9FA]/80 text-sm md:text-base leading-relaxed">
-              Every deliverable adheres to rigorous structural mechanics and finite element verification, delivering code-compliant design packages for Ethiopian infrastructure.
-            </p>
+            <ScrollReveal variant="fade">
+              <div className="inline-flex items-center gap-2 rounded-full bg-black/[0.04] dark:bg-white/[0.06] px-4 py-1.5 text-xs font-mono text-[#D3AE36] mb-4 font-bold">
+                <span className="w-2 h-2 rounded-full bg-[#D3AE36] animate-pulse"></span>
+                Technical Specifications & Scope
+              </div>
+            </ScrollReveal>
+            <ScrollTextMask showRule ruleAlign="center">
+              <h2 className="text-3xl md:text-5xl font-black text-[#1E2025] dark:text-[#F8F9FA] tracking-tight mb-4">
+                Four Core <span className="text-[#D3AE36]">Engineering Capabilities.</span>
+              </h2>
+            </ScrollTextMask>
+            <ScrollReveal variant="rise" delay={0.12}>
+              <p className="text-[#1E2025]/85 dark:text-[#F8F9FA]/80 text-sm md:text-base leading-relaxed mt-3">
+                <KineticWords text="Every deliverable adheres to rigorous structural mechanics and finite element verification, delivering code-compliant design packages for Ethiopian infrastructure." />
+              </p>
+            </ScrollReveal>
           </div>
 
           <div className="flex flex-col gap-6 sm:gap-8 mb-20">
@@ -345,8 +363,12 @@ export const ServicesPage = () => {
               const Icon = iconMap[index % 4] || Building2;
 
               return (
-                <div 
-                  key={srv.id || index} 
+                <ScrollReveal
+                  key={srv.id || index}
+                  variant={index % 2 === 0 ? 'slideLeft' : 'slideRight'}
+                  delay={index * 0.06}
+                >
+                <ScrollSpotlightCard
                   className="group rounded-3xl bg-black/[0.03] dark:bg-white/[0.04] p-6 sm:p-8 transition-all duration-300 relative"
                 >
                   <div className="grid lg:grid-cols-12 gap-8 items-start">
@@ -386,7 +408,8 @@ export const ServicesPage = () => {
                     </div>
 
                   </div>
-                </div>
+                </ScrollSpotlightCard>
+                </ScrollReveal>
               );
             })}
           </div>
@@ -401,6 +424,7 @@ export const ServicesPage = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
           {/* Consultation Banner Architectural DIV Card */}
+          <BlueprintReveal>
           <div className="p-8 sm:p-10 rounded-3xl bg-transparent sm:bg-black/[0.02] sm:dark:bg-white/[0.03] transition-all flex flex-col sm:flex-row justify-between items-center gap-8">
             <div className="text-left max-w-2xl space-y-2">
               <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-[#D3AE36] font-bold">
@@ -422,6 +446,7 @@ export const ServicesPage = () => {
               <ArrowUpRight size={15} />
             </button>
           </div>
+          </BlueprintReveal>
 
         </div>
       </section>

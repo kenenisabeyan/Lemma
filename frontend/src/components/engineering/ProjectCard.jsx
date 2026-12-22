@@ -1,7 +1,7 @@
 import React from 'react';
-import { motion } from 'framer-motion';
 import { MapPin, ArrowUpRight, Building2, ShieldCheck } from 'lucide-react';
 import { resolveMediaUrl } from '../../services/api';
+import { ScrollSpotlightCard } from '../common/ScrollMotion';
 
 export const ProjectCard = ({ project, onClick, index = 0, className = '' }) => {
   let softwareList = [];
@@ -17,8 +17,8 @@ export const ProjectCard = ({ project, onClick, index = 0, className = '' }) => 
   }
 
   return (
-    <motion.div
-      whileHover={{ y: -5 }}
+    <ScrollSpotlightCard
+      delay={Math.min(index * 0.07, 0.35)}
       onClick={() => onClick && onClick(project)}
       className={`group cursor-pointer rounded-3xl bg-transparent p-5 sm:p-6 transition-all duration-300 flex flex-col justify-between ${className}`}
     >
@@ -86,6 +86,6 @@ export const ProjectCard = ({ project, onClick, index = 0, className = '' }) => 
           Case Study <ArrowUpRight size={13} />
         </span>
       </div>
-    </motion.div>
+    </ScrollSpotlightCard>
   );
 };

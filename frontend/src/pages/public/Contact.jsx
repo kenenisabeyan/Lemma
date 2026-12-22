@@ -23,6 +23,12 @@ import {
 } from 'lucide-react';
 import api from '../../services/api';
 import { StructuralScopeEstimator } from '../../components/engineering/StructuralScopeEstimator';
+import {
+  ScrollReveal,
+  ScrollTextMask,
+  ScrollParallax,
+  ScrollDatumDivider
+} from '../../components/common/ScrollMotion';
 import lemmaFour from '../../assets/lemma-four.jpg';
 
 export const Contact = () => {
@@ -302,6 +308,7 @@ export const Contact = () => {
               </div>
 
               {/* Google Map Embed Card */}
+            <ScrollParallax offsetPx={10} scaleRange={[0.99, 1.01]}>
             <div className="bg-black/[0.03] dark:bg-white/[0.04] rounded-2xl overflow-hidden relative">
               
               {/* "Open in Maps" Link Overlay in Top-Left */}
@@ -332,6 +339,7 @@ export const Contact = () => {
                 />
               </div>
             </div>
+            </ScrollParallax>
 
           </div>
 
@@ -339,13 +347,16 @@ export const Contact = () => {
           {/* RIGHT COLUMN: "WE'D LOVE TO HEAR FROM YOU" CONTACT FORM                 */}
           {/* ----------------------------------------------------------------------- */}
           <div ref={formRef} className="lg:col-span-7">
+            <ScrollReveal variant="slideRight" delay={0.08}>
             <div className="bg-transparent sm:bg-black/[0.02] sm:dark:bg-white/[0.03] rounded-2xl p-8 sm:p-10">
               
               {/* Form Heading & Subtitle */}
+              <ScrollTextMask showRule ruleAlign="left">
               <h2 className="text-2xl sm:text-3xl font-black text-[#1E2025] dark:text-[#F8F9FA] tracking-tight">
                 We'd Love to Hear From You
               </h2>
-              <p className="text-xs sm:text-sm text-zinc-500 dark:text-[#F8F9FA]/70 mt-1 mb-8">
+              </ScrollTextMask>
+              <p className="text-xs sm:text-sm text-zinc-500 dark:text-[#F8F9FA]/70 mt-2 mb-8">
                 Fill in the form below and our team will respond within 24 hours.
               </p>
 
@@ -472,6 +483,7 @@ export const Contact = () => {
               </form>
 
             </div>
+            </ScrollReveal>
           </div>
 
         </div>
@@ -483,6 +495,7 @@ export const Contact = () => {
       {/* ========================================================================= */}
       <section id="scope-estimator" className="py-20 sm:py-24 bg-[#F8F9FA] dark:bg-[#12151C] transition-colors scroll-mt-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <ScrollDatumDivider label="Interactive Project Estimator" className="mb-8" />
           <div className="flex flex-col items-center">
             <button
               onClick={() => setShowEstimator(!showEstimator)}
@@ -492,16 +505,19 @@ export const Contact = () => {
               <span>{showEstimator ? 'Hide Interactive Scope Estimator' : 'Need Instant Calculations? Open Interactive Scope Estimator'}</span>
             </button>
 
+            <AnimatePresence>
             {showEstimator && (
               <motion.div 
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: 'auto' }}
                 exit={{ opacity: 0, height: 0 }}
-                className="w-full mt-8"
+                transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+                className="w-full mt-8 overflow-hidden"
               >
                 <StructuralScopeEstimator onApplyScope={handleApplyEstimatorScope} />
               </motion.div>
             )}
+            </AnimatePresence>
           </div>
         </div>
       </section>

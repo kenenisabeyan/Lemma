@@ -18,6 +18,8 @@ import { useFetch } from '../../hooks/useFetch';
 import { resolveMediaUrl } from '../../services/api';
 import { Hero3DCanvas } from '../../components/engineering/Hero3DCanvas';
 import { TechMarquee } from '../../components/common/TechMarquee';
+import { BlueprintReveal } from '../../components/engineering/BlueprintReveal';
+import { ScrollSpotlightCard, ScrollDatumDivider } from '../../components/common/ScrollMotion';
 
 export const TestimonialsPage = () => {
   const navigate = useNavigate();
@@ -363,9 +365,10 @@ export const TestimonialsPage = () => {
               </div>
             ) : (
               <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-                {filteredTestimonials.map((t) => (
-                  <div 
-                    key={t.id} 
+                {filteredTestimonials.map((t, idx) => (
+                  <ScrollSpotlightCard 
+                    key={t.id}
+                    delay={Math.min(idx * 0.08, 0.32)}
                     className="group rounded-3xl bg-black/[0.03] dark:bg-white/[0.04] p-6 sm:p-7 transition-all duration-300 flex flex-col justify-between"
                   >
                     <div>
@@ -403,7 +406,7 @@ export const TestimonialsPage = () => {
                         </span>
                       </div>
                     </div>
-                  </div>
+                  </ScrollSpotlightCard>
                 ))}
               </div>
             )}
@@ -416,7 +419,9 @@ export const TestimonialsPage = () => {
       {/* 3. COLLABORATION & RECRUITMENT BANNER SECTION                             */}
       {/* ========================================================================= */}
       <section className="py-20 sm:py-24 bg-[#F8F9FA] dark:bg-[#12151C] transition-colors">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+          <ScrollDatumDivider label="Graduate & Faculty Collaboration" />
+          <BlueprintReveal>
           <div className="rounded-3xl bg-transparent sm:bg-black/[0.02] sm:dark:bg-white/[0.03] p-8 sm:p-10 flex flex-col sm:flex-row justify-between items-center gap-8">
             <div className="text-left max-w-2xl">
               <span className="text-[10px] font-mono uppercase text-[#D3AE36] tracking-wider block mb-1 font-bold">Academic Collaboration &amp; Careers</span>
@@ -435,6 +440,7 @@ export const TestimonialsPage = () => {
               <ArrowUpRight size={15} className="text-[#12151C]" />
             </button>
           </div>
+          </BlueprintReveal>
         </div>
       </section>
     </div>

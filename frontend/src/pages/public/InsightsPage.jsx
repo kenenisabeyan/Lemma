@@ -19,6 +19,13 @@ import { resolveMediaUrl } from '../../services/api';
 import { formatDate } from '../../utils/formatDates';
 import { Hero3DCanvas } from '../../components/engineering/Hero3DCanvas';
 import { TechMarquee } from '../../components/common/TechMarquee';
+import { BlueprintReveal } from '../../components/engineering/BlueprintReveal';
+import {
+  ScrollReveal,
+  ScrollSpotlightCard,
+  ScrollParallax,
+  ScrollDatumDivider
+} from '../../components/common/ScrollMotion';
 
 export const InsightsPage = () => {
   const navigate = useNavigate();
@@ -234,11 +241,13 @@ export const InsightsPage = () => {
             </div>
 
             {/* Right Column: Featured Research Spotlight */}
+            <div className="lg:col-span-5">
+            <ScrollParallax offsetPx={16} scaleRange={[0.985, 1.015]}>
             <motion.div
               initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.7, delay: 0.2 }}
-              className="lg:col-span-5 flex flex-col gap-4"
+              className="flex flex-col gap-4"
             >
               <div className="relative w-full overflow-hidden group rounded-3xl bg-black/[0.03] dark:bg-white/[0.04] p-5">
                 
@@ -288,6 +297,8 @@ export const InsightsPage = () => {
 
               </div>
             </motion.div>
+            </ScrollParallax>
+            </div>
 
           </div>
         </div>
@@ -373,11 +384,15 @@ export const InsightsPage = () => {
               </div>
             ) : (
               <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 mb-16">
-                {filteredArticles.map((item) => (
-                  <Link
+                {filteredArticles.map((item, idx) => (
+                  <ScrollSpotlightCard
                     key={item.id}
+                    delay={Math.min(idx * 0.08, 0.32)}
+                    className="rounded-3xl bg-transparent sm:bg-black/[0.02] sm:dark:bg-white/[0.03] p-5 sm:p-6 transition-all duration-300 flex flex-col justify-between group overflow-hidden"
+                  >
+                  <Link
                     to={`/insights/${item.slug || 'ebcs-en-1998-seismic-design-rift-valley'}`}
-                    className="rounded-3xl bg-transparent sm:bg-black/[0.02] sm:dark:bg-white/[0.03] p-5 sm:p-6 transition-all duration-300 flex flex-col justify-between group cursor-pointer overflow-hidden"
+                    className="flex flex-col justify-between h-full cursor-pointer"
                   >
                     <div>
                       <div className="aspect-[16/10] bg-[#12151C] overflow-hidden relative rounded-2xl mb-4">
@@ -420,6 +435,7 @@ export const InsightsPage = () => {
                       </span>
                     </div>
                   </Link>
+                  </ScrollSpotlightCard>
                 ))}
               </div>
             )}
@@ -432,7 +448,9 @@ export const InsightsPage = () => {
       {/* 3. TECHNICAL RESEARCH COLLABORATION & ADVISORY SECTION                    */}
       {/* ========================================================================= */}
       <section className="py-20 sm:py-24 bg-[#F8F9FA] dark:bg-[#12151C] transition-colors">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+          <ScrollDatumDivider label="Research Collaboration" />
+          <BlueprintReveal>
           <div className="p-8 sm:p-10 rounded-3xl bg-transparent sm:bg-black/[0.02] sm:dark:bg-white/[0.03] transition-all flex flex-col sm:flex-row justify-between items-center gap-8">
             <div className="text-left max-w-2xl space-y-2">
               <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-[#D3AE36] font-bold">
@@ -454,6 +472,7 @@ export const InsightsPage = () => {
               <ArrowUpRight size={15} />
             </button>
           </div>
+          </BlueprintReveal>
         </div>
       </section>
     </div>

@@ -25,6 +25,14 @@ import { CaseStudyModal } from './CaseStudy';
 import { PROJECT_CATEGORIES } from '../../utils/constants';
 import { Hero3DCanvas } from '../../components/engineering/Hero3DCanvas';
 import { TechMarquee } from '../../components/common/TechMarquee';
+import { BlueprintReveal } from '../../components/engineering/BlueprintReveal';
+import {
+  ScrollReveal,
+  ScrollTextMask,
+  KineticWords,
+  ScrollParallax,
+  ScrollDatumDivider
+} from '../../components/common/ScrollMotion';
 
 export const Portfolio = () => {
   const navigate = useNavigate();
@@ -247,11 +255,13 @@ export const Portfolio = () => {
             </div>
 
             {/* Right Hero Column: Interactive Landmark Spotlight */}
+            <div className="lg:col-span-5">
+            <ScrollParallax offsetPx={16} scaleRange={[0.985, 1.015]}>
             <motion.div
               initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.7, delay: 0.2 }}
-              className="lg:col-span-5 flex flex-col gap-4"
+              className="flex flex-col gap-4"
             >
               <div className="relative w-full overflow-hidden group">
                 
@@ -334,6 +344,8 @@ export const Portfolio = () => {
 
               </div>
             </motion.div>
+            </ScrollParallax>
+            </div>
 
           </div>
         </div>
@@ -439,24 +451,34 @@ export const Portfolio = () => {
       {/* ========================================================================= */}
       <section id="cad-inspector" className="py-20 sm:py-24 bg-[#F8F9FA] dark:bg-[#12151C] transition-colors scroll-mt-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <ScrollDatumDivider label="CAD Layer Telemetry" className="mb-10" />
           
           <div className="mb-10 text-center max-w-3xl mx-auto">
-            <div className="inline-flex items-center gap-2 rounded-full bg-black/[0.04] dark:bg-white/[0.06] px-4 py-1.5 text-xs font-mono text-[#D3AE36] mb-4 font-bold">
-              <span className="w-2 h-2 rounded-full bg-[#D3AE36] animate-pulse"></span>
-              Multi-Layer CAD Telemetry Board
-            </div>
-            <h2 className="text-3xl md:text-5xl font-black text-[#1E2025] dark:text-[#F8F9FA] tracking-tight mb-4">
-              Interactive Drawing <span className="text-[#D3AE36]">Dossier &amp; FEA Inspector.</span>
-            </h2>
-            <p className="text-[#1E2025]/85 dark:text-[#F8F9FA]/80 text-sm md:text-base leading-relaxed">
-              Examine capstone project documentation layers: toggle between 3D non-linear stress wireframes, physical architectural finishes, and high-strength rebar / post-tensioning profiles.
-            </p>
+            <ScrollReveal variant="fade">
+              <div className="inline-flex items-center gap-2 rounded-full bg-black/[0.04] dark:bg-white/[0.06] px-4 py-1.5 text-xs font-mono text-[#D3AE36] mb-4 font-bold">
+                <span className="w-2 h-2 rounded-full bg-[#D3AE36] animate-pulse"></span>
+                Multi-Layer CAD Telemetry Board
+              </div>
+            </ScrollReveal>
+            <ScrollTextMask showRule ruleAlign="center">
+              <h2 className="text-3xl md:text-5xl font-black text-[#1E2025] dark:text-[#F8F9FA] tracking-tight mb-4">
+                Interactive Drawing <span className="text-[#D3AE36]">Dossier &amp; FEA Inspector.</span>
+              </h2>
+            </ScrollTextMask>
+            <ScrollReveal variant="rise" delay={0.12}>
+              <p className="text-[#1E2025]/85 dark:text-[#F8F9FA]/80 text-sm md:text-base leading-relaxed mt-3">
+                <KineticWords text="Examine capstone project documentation layers: toggle between 3D non-linear stress wireframes, physical architectural finishes, and high-strength rebar / post-tensioning profiles." />
+              </p>
+            </ScrollReveal>
           </div>
 
-          <BlueprintInspector />
+          <ScrollReveal variant="rise" delay={0.08}>
+            <BlueprintInspector />
+          </ScrollReveal>
 
           {/* High-Stakes Consultation Banner */}
-          <div className="p-8 sm:p-10 rounded-3xl bg-transparent sm:bg-black/[0.02] sm:dark:bg-white/[0.03] transition-all flex flex-col md:flex-row items-center justify-between gap-8 mt-16">
+          <BlueprintReveal className="mt-16">
+          <div className="p-8 sm:p-10 rounded-3xl bg-transparent sm:bg-black/[0.02] sm:dark:bg-white/[0.03] transition-all flex flex-col md:flex-row items-center justify-between gap-8">
             <div className="text-left max-w-2xl space-y-2">
               <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-[#D3AE36] font-bold">
                 <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
@@ -477,6 +499,7 @@ export const Portfolio = () => {
               <ArrowUpRight size={15} />
             </button>
           </div>
+          </BlueprintReveal>
 
         </div>
       </section>

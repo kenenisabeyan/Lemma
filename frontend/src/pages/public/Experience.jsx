@@ -24,6 +24,14 @@ import { downloadEngineeringDossier } from '../../utils/dossierExport';
 import { SeismicShakeTable } from '../../components/engineering/SeismicShakeTable';
 import { Hero3DCanvas } from '../../components/engineering/Hero3DCanvas';
 import { TechMarquee } from '../../components/common/TechMarquee';
+import { BlueprintReveal } from '../../components/engineering/BlueprintReveal';
+import {
+  ScrollReveal,
+  ScrollTextMask,
+  KineticWords,
+  ScrollSpotlightCard,
+  ScrollDatumDivider
+} from '../../components/common/ScrollMotion';
 
 export const Experience = () => {
   const navigate = useNavigate();
@@ -321,8 +329,10 @@ export const Experience = () => {
       {/* ========================================================================= */}
       <section id="experience-tabs" className="py-20 sm:py-24 bg-[#DFE2EB] dark:bg-[#1E2025] transition-colors scroll-mt-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <ScrollDatumDivider label="Engineering Career & Capstone Dossier" className="mb-8" />
           
           {/* Navigation Tabs */}
+          <ScrollReveal variant="fade">
           <div className="flex flex-wrap gap-2.5 mb-10 pb-4">
             <button
               onClick={() => setActiveTab('milestones')}
@@ -357,14 +367,24 @@ export const Experience = () => {
               Core Competencies
             </button>
           </div>
+          </ScrollReveal>
 
+        <AnimatePresence mode="wait">
         {/* Tab 1: Major Milestones */}
         {activeTab === 'milestones' && (
-          <div className="flex flex-col gap-8 mb-24">
+          <motion.div
+            key="milestones-tab"
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -12 }}
+            transition={{ duration: 0.28 }}
+            className="flex flex-col gap-8 mb-24"
+          >
             {engineeringMilestones.map((item, index) => (
-              <div 
-                key={index} 
-                className="rounded-3xl bg-transparent p-6 sm:p-8 transition-all duration-300 group"
+              <ScrollSpotlightCard 
+                key={index}
+                delay={index * 0.08}
+                className="rounded-3xl bg-transparent sm:bg-black/[0.02] sm:dark:bg-white/[0.03] p-6 sm:p-8 transition-all duration-300 group"
               >
                 <div className="flex flex-col lg:flex-row justify-between lg:items-center gap-4 mb-5 pb-5">
                   <div>
@@ -417,17 +437,24 @@ export const Experience = () => {
                     ))}
                   </div>
                 </div>
-              </div>
+              </ScrollSpotlightCard>
             ))}
-          </div>
+          </motion.div>
         )}
 
         {/* Tab 2: Career Timeline */}
         {activeTab === 'timeline' && (
-          <div className="mb-24">
+          <motion.div
+            key="timeline-tab"
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -12 }}
+            transition={{ duration: 0.28 }}
+            className="mb-24"
+          >
             <div className="flex flex-col gap-8 relative border-l-2 border-[#1E2025]/15 dark:border-white/15 pl-8 ml-4">
               {CAREER_TIMELINE.map((item, index) => (
-                <div key={index} className="relative group">
+                <ScrollReveal key={index} variant="slideRight" delay={index * 0.08} className="relative group">
                   <div className="absolute -left-[45px] top-6 w-5 h-5 rounded-full bg-[#DFE2EB] dark:bg-[#1E2025] border-2 border-[#D3AE36] group-hover:scale-125 transition-transform shadow-xs flex items-center justify-center">
                     <div className="w-2 h-2 rounded-full bg-[#D3AE36]" />
                   </div>
@@ -457,19 +484,27 @@ export const Experience = () => {
                       <span className="px-2.5 py-1 rounded-lg bg-black/[0.04] dark:bg-white/[0.05] text-zinc-700 dark:text-[#F8F9FA]/70">✦ Multi-Disciplinary BIM</span>
                     </div>
                   </div>
-                </div>
+                </ScrollReveal>
               ))}
             </div>
-          </div>
+          </motion.div>
         )}
 
         {/* Tab 3: Core Competencies */}
         {activeTab === 'competencies' && (
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-24">
+          <motion.div
+            key="competencies-tab"
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -12 }}
+            transition={{ duration: 0.28 }}
+            className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-24"
+          >
             {structuralCompetencies.map((comp, index) => (
-              <div 
-                key={index} 
-                className="group rounded-3xl bg-transparent p-6 sm:p-7 transition-all duration-300 flex flex-col justify-between"
+              <ScrollSpotlightCard 
+                key={index}
+                delay={index * 0.06}
+                className="group rounded-3xl bg-transparent sm:bg-black/[0.02] sm:dark:bg-white/[0.03] p-6 sm:p-7 transition-all duration-300 flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-center justify-between mb-3">
@@ -488,10 +523,11 @@ export const Experience = () => {
                 <div className="mt-5 pt-3.5 flex items-center gap-2 text-[10px] uppercase font-mono text-[#D3AE36] font-bold">
                   <ShieldCheck size={14} /> Rigorous Engineering Verified
                 </div>
-              </div>
+              </ScrollSpotlightCard>
             ))}
-          </div>
+          </motion.div>
         )}
+        </AnimatePresence>
 
         </div>
       </section>
@@ -503,22 +539,31 @@ export const Experience = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
           <div className="mb-10 text-center max-w-3xl mx-auto">
-            <div className="inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-mono text-[#D3AE36] mb-4 font-bold bg-black/[0.04] dark:bg-white/[0.06]">
-              <span className="w-2 h-2 rounded-full bg-[#D3AE36] animate-pulse"></span>
-              Live Physics &amp; Non-Linear Dynamics
-            </div>
-            <h2 className="text-3xl md:text-5xl font-black text-zinc-900 dark:text-zinc-100 tracking-tight mb-4">
-              Dynamic Seismic <span className="text-[#D3AE36]">Shake Table Laboratory.</span>
-            </h2>
-            <p className="text-zinc-600 dark:text-zinc-400 text-sm md:text-base leading-relaxed">
-              Experience how high-performance structural systems withstand historical earthquake accelerograms through advanced base isolation, viscous fluid dampers, and tuned mass dampers.
-            </p>
+            <ScrollReveal variant="fade">
+              <div className="inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-mono text-[#D3AE36] mb-4 font-bold bg-black/[0.04] dark:bg-white/[0.06]">
+                <span className="w-2 h-2 rounded-full bg-[#D3AE36] animate-pulse"></span>
+                Live Physics &amp; Non-Linear Dynamics
+              </div>
+            </ScrollReveal>
+            <ScrollTextMask showRule ruleAlign="center">
+              <h2 className="text-3xl md:text-5xl font-black text-zinc-900 dark:text-zinc-100 tracking-tight mb-4">
+                Dynamic Seismic <span className="text-[#D3AE36]">Shake Table Laboratory.</span>
+              </h2>
+            </ScrollTextMask>
+            <ScrollReveal variant="rise" delay={0.12}>
+              <p className="text-zinc-600 dark:text-zinc-400 text-sm md:text-base leading-relaxed mt-3">
+                <KineticWords text="Experience how high-performance structural systems withstand historical earthquake accelerograms through advanced base isolation, viscous fluid dampers, and tuned mass dampers." />
+              </p>
+            </ScrollReveal>
           </div>
 
-          <SeismicShakeTable />
+          <ScrollReveal variant="rise" delay={0.08}>
+            <SeismicShakeTable />
+          </ScrollReveal>
 
           {/* Credentials & Call to Action Banner */}
-          <div className="mt-16 rounded-3xl bg-transparent sm:bg-black/[0.02] sm:dark:bg-white/[0.03] p-8 sm:p-10 flex flex-col lg:flex-row justify-between items-center gap-8">
+          <BlueprintReveal className="mt-16">
+          <div className="rounded-3xl bg-transparent sm:bg-black/[0.02] sm:dark:bg-white/[0.03] p-8 sm:p-10 flex flex-col lg:flex-row justify-between items-center gap-8">
             <div className="text-left max-w-2xl">
               <span className="text-[10px] font-mono uppercase text-[#D3AE36] tracking-widest block mb-2 font-bold">Ready to Collaborate &amp; Recruit</span>
               <h3 className="text-2xl lg:text-3xl font-black text-[#1E2025] dark:text-[#F8F9FA] mb-2">Need Civil Engineering Talent or <span className="text-[#D3AE36]">Capstone Collaborations</span>?</h3>
@@ -545,6 +590,7 @@ export const Experience = () => {
               </button>
             </div>
           </div>
+          </BlueprintReveal>
 
         </div>
       </section>

@@ -23,6 +23,14 @@ import { SOFTWARE_STACK, CAREER_TIMELINE, CERTIFICATIONS } from '../../utils/con
 import { downloadEngineeringDossier } from '../../utils/dossierExport';
 import { Hero3DCanvas } from '../../components/engineering/Hero3DCanvas';
 import { TechMarquee } from '../../components/common/TechMarquee';
+import { BlueprintReveal } from '../../components/engineering/BlueprintReveal';
+import {
+  ScrollReveal,
+  ScrollTextMask,
+  KineticWords,
+  ScrollSpotlightCard,
+  ScrollDatumDivider
+} from '../../components/common/ScrollMotion';
 import lemmaImg from '../../assets/lemma.JPG';
 import lemmaTwoImg from '../../assets/lemma-two.jpg';
 import lemmaThreeImg from '../../assets/lemma-three.jpg';
@@ -301,27 +309,36 @@ export const About = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
           
           <div className="mx-auto max-w-3xl text-center">
-            <div className="inline-flex items-center gap-2 px-3 py-1 text-xs font-mono text-[#D3AE36] mb-3 font-semibold">
-              <span className="w-2 h-2 rounded-full bg-[#D3AE36] animate-pulse" />
-              Theory Meets Practical Construction
-            </div>
-            <h2 className="text-3xl md:text-5xl font-black text-[#1E2025] dark:text-[#F8F9FA] tracking-tight mb-4">
-              Field Execution <span className="text-[#D3AE36]">&amp; Computational Rigor.</span>
-            </h2>
-            <p className="text-[#1E2025]/85 dark:text-[#F8F9FA]/80 text-sm md:text-base leading-relaxed">
-              Bridging academic FEA calculations with real jobsite supervision during university-industry internships at <strong className="text-[#D3AE36] font-bold">Oromia Construction Corporation (OCC)</strong>.
-            </p>
+            <ScrollReveal variant="fade">
+              <div className="inline-flex items-center gap-2 px-3 py-1 text-xs font-mono text-[#D3AE36] mb-3 font-semibold">
+                <span className="w-2 h-2 rounded-full bg-[#D3AE36] animate-pulse" />
+                Theory Meets Practical Construction
+              </div>
+            </ScrollReveal>
+            <ScrollTextMask showRule ruleAlign="center">
+              <h2 className="text-3xl md:text-5xl font-black text-[#1E2025] dark:text-[#F8F9FA] tracking-tight mb-4">
+                Field Execution <span className="text-[#D3AE36]">&amp; Computational Rigor.</span>
+              </h2>
+            </ScrollTextMask>
+            <ScrollReveal variant="rise" delay={0.12}>
+              <p className="text-[#1E2025]/85 dark:text-[#F8F9FA]/80 text-sm md:text-base leading-relaxed mt-3">
+                Bridging academic FEA calculations with real jobsite supervision during university-industry internships at <strong className="text-[#D3AE36] font-bold">Oromia Construction Corporation (OCC)</strong>.
+              </p>
+            </ScrollReveal>
           </div>
 
           {/* 4 Field Practice Modules */}
           <div>
-            <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-[#D3AE36] mb-6 flex items-center gap-2">
-              <span>✦</span> On-Site Practical Construction Competencies (OCC Internship)
-            </h3>
+            <ScrollReveal variant="slideLeft">
+              <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-[#D3AE36] mb-6 flex items-center gap-2">
+                <span>✦</span> On-Site Practical Construction Competencies (OCC Internship)
+              </h3>
+            </ScrollReveal>
             <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
               {siteCapabilities.map((item, idx) => (
-                <div
+                <ScrollSpotlightCard
                   key={idx}
+                  delay={idx * 0.08}
                   className="bg-black/[0.03] dark:bg-white/[0.04] rounded-2xl p-6 flex flex-col justify-between group"
                 >
                   <div className="space-y-3">
@@ -338,7 +355,7 @@ export const About = () => {
                   <div className="mt-4 pt-3 text-[10px] font-mono text-[#D3AE36] font-bold">
                     ✓ Verified on OCC Sites
                   </div>
-                </div>
+                </ScrollSpotlightCard>
               ))}
             </div>
           </div>
@@ -348,13 +365,16 @@ export const About = () => {
             
             {/* Left: Software Stack (6 cols) */}
             <div className="lg:col-span-6 space-y-4">
-              <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-[#D3AE36] flex items-center gap-2">
-                <span>✦</span> FEA Numerical Modeling Stack
-              </h3>
+              <ScrollReveal variant="slideLeft">
+                <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-[#D3AE36] flex items-center gap-2">
+                  <span>✦</span> FEA Numerical Modeling Stack
+                </h3>
+              </ScrollReveal>
               <div className="grid sm:grid-cols-2 gap-4">
-                {SOFTWARE_STACK.slice(0, 4).map((soft) => (
-                  <div 
-                    key={soft.name} 
+                {SOFTWARE_STACK.slice(0, 4).map((soft, idx) => (
+                  <ScrollSpotlightCard 
+                    key={soft.name}
+                    delay={idx * 0.07}
                     className="p-5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] flex flex-col justify-between"
                   >
                     <div>
@@ -366,31 +386,36 @@ export const About = () => {
                       </div>
                       <p className="text-xs text-[#1E2025]/75 dark:text-[#F8F9FA]/75 leading-relaxed">{soft.desc}</p>
                     </div>
-                  </div>
+                  </ScrollSpotlightCard>
                 ))}
               </div>
             </div>
 
             {/* Right: Academic Milestones Timeline (6 cols) */}
             <div className="lg:col-span-6 space-y-4">
-              <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-[#D3AE36] flex items-center gap-2">
-                <span>✦</span> Academic &amp; Field Milestones
-              </h3>
+              <ScrollReveal variant="slideRight">
+                <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-[#D3AE36] flex items-center gap-2">
+                  <span>✦</span> Academic &amp; Field Milestones
+                </h3>
+              </ScrollReveal>
               <div className="space-y-3">
                 {CAREER_TIMELINE.slice(0, 3).map((item, idx) => (
-                  <div 
+                  <ScrollReveal
                     key={idx}
-                    className="p-4 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] flex items-start gap-4"
+                    variant="slideRight"
+                    delay={idx * 0.09}
                   >
-                    <span className="text-xs font-mono text-[#D3AE36] font-bold px-2 py-1 rounded-lg bg-[#D3AE36]/10 shrink-0">
-                      {item.year}
-                    </span>
-                    <div>
-                      <h4 className="font-bold text-sm text-[#1E2025] dark:text-[#F8F9FA] leading-tight">{item.role}</h4>
-                      <p className="text-[11px] text-[#D3AE36] font-mono font-semibold mt-0.5">{item.company}</p>
-                      <p className="text-xs text-[#1E2025]/70 dark:text-[#F8F9FA]/70 mt-1 leading-snug">{item.description}</p>
+                    <div className="p-4 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] flex items-start gap-4">
+                      <span className="text-xs font-mono text-[#D3AE36] font-bold px-2 py-1 rounded-lg bg-[#D3AE36]/10 shrink-0">
+                        {item.year}
+                      </span>
+                      <div>
+                        <h4 className="font-bold text-sm text-[#1E2025] dark:text-[#F8F9FA] leading-tight">{item.role}</h4>
+                        <p className="text-[11px] text-[#D3AE36] font-mono font-semibold mt-0.5">{item.company}</p>
+                        <p className="text-xs text-[#1E2025]/70 dark:text-[#F8F9FA]/70 mt-1 leading-snug">{item.description}</p>
+                      </div>
                     </div>
-                  </div>
+                  </ScrollReveal>
                 ))}
               </div>
             </div>
@@ -405,25 +430,33 @@ export const About = () => {
       {/* ========================================================================= */}
       <section id="brotherhood" className="py-20 sm:py-24 bg-[#F8F9FA] dark:bg-[#12151C] transition-colors scroll-mt-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
+          <ScrollDatumDivider label="ASTU SoCEA Class of 2026" />
           
           <div className="mx-auto max-w-3xl text-center">
-            <div className="inline-flex items-center gap-2 px-3 py-1 text-xs font-mono text-[#D3AE36] mb-3 font-semibold">
-              <span className="w-2 h-2 rounded-full bg-[#D3AE36] animate-pulse" />
-              ASTU SoCEA Civil Engineering Brotherhood · Class of 2026
-            </div>
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-zinc-900 dark:text-[#F8F9FA] tracking-tight mb-4">
-              United in Rigor. <span className="text-[#D3AE36]">Graduating as Brother Engineers.</span>
-            </h2>
-            <p className="text-sm sm:text-base text-[#1E2025]/85 dark:text-[#F8F9FA]/80 leading-relaxed">
-              From 1st-year statics to 5th-year multi-story ETABS capstone defense, surveying camps in Adama, and field internships at OCC — meet the team that stands shoulder to shoulder with Lemma Amensisa.
-            </p>
+            <ScrollReveal variant="fade">
+              <div className="inline-flex items-center gap-2 px-3 py-1 text-xs font-mono text-[#D3AE36] mb-3 font-semibold">
+                <span className="w-2 h-2 rounded-full bg-[#D3AE36] animate-pulse" />
+                ASTU SoCEA Civil Engineering Brotherhood · Class of 2026
+              </div>
+            </ScrollReveal>
+            <ScrollTextMask showRule ruleAlign="center">
+              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-zinc-900 dark:text-[#F8F9FA] tracking-tight mb-4">
+                United in Rigor. <span className="text-[#D3AE36]">Graduating as Brother Engineers.</span>
+              </h2>
+            </ScrollTextMask>
+            <ScrollReveal variant="rise" delay={0.12}>
+              <p className="text-sm sm:text-base text-[#1E2025]/85 dark:text-[#F8F9FA]/80 leading-relaxed mt-3">
+                <KineticWords text="From 1st-year statics to 5th-year multi-story ETABS capstone defense, surveying camps in Adama, and field internships at OCC — meet the team that stands shoulder to shoulder with Lemma Amensisa." />
+              </p>
+            </ScrollReveal>
           </div>
 
           {/* 6-Card Brotherhood Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {brotherhoodCohort.map((member) => (
-              <div
+            {brotherhoodCohort.map((member, idx) => (
+              <ScrollSpotlightCard
                 key={member.id}
+                delay={idx * 0.08}
                 className="group relative rounded-2xl bg-transparent sm:bg-black/[0.02] sm:dark:bg-white/[0.03] p-5 transition-all duration-300 flex flex-col justify-between"
               >
                 <div>
@@ -472,11 +505,12 @@ export const About = () => {
                   <span className="truncate">"{member.quote}"</span>
                   <ArrowUpRight size={14} className="text-[#D3AE36] shrink-0 ml-2 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                 </div>
-              </div>
+              </ScrollSpotlightCard>
             ))}
           </div>
 
           {/* Consolidated Single Consultation & Recruitment Banner */}
+          <BlueprintReveal>
           <div className="p-8 sm:p-10 rounded-3xl bg-transparent sm:bg-black/[0.02] sm:dark:bg-white/[0.03] flex flex-col md:flex-row items-center justify-between gap-8">
             <div className="text-left max-w-2xl space-y-2">
               <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-[#D3AE36] font-bold">
@@ -508,6 +542,7 @@ export const About = () => {
               </button>
             </div>
           </div>
+          </BlueprintReveal>
 
         </div>
       </section>

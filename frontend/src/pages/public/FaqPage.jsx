@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { 
   ChevronDown, 
   HelpCircle, 
@@ -19,6 +19,8 @@ import { useFetch } from '../../hooks/useFetch';
 import { EngineeringGlossary } from '../../components/engineering/EngineeringGlossary';
 import { Hero3DCanvas } from '../../components/engineering/Hero3DCanvas';
 import { TechMarquee } from '../../components/common/TechMarquee';
+import { BlueprintReveal } from '../../components/engineering/BlueprintReveal';
+import { ScrollReveal, ScrollDatumDivider } from '../../components/common/ScrollMotion';
 
 export const FaqPage = () => {
   const navigate = useNavigate();
@@ -337,9 +339,13 @@ export const FaqPage = () => {
             ) : filteredFaqs.map((faq, index) => {
               const isOpen = openIndex === index;
               return (
+                <ScrollReveal
+                  key={faq.id || index}
+                  variant="rise"
+                  delay={Math.min(index * 0.05, 0.25)}
+                >
                 <div 
-                  key={faq.id || index} 
-                  className={`rounded-3xl transition-all duration-300 bg-black/[0.03] dark:bg-white/[0.04] p-6 sm:p-7 group`}
+                  className="rounded-3xl transition-all duration-300 bg-black/[0.03] dark:bg-white/[0.04] p-6 sm:p-7 group"
                 >
                 <button
                   onClick={() => setOpenIndex(isOpen ? null : index)}
@@ -356,8 +362,16 @@ export const FaqPage = () => {
                   </div>
                 </button>
 
+                <AnimatePresence initial={false}>
                 {isOpen && (
-                  <div className="mt-5 pt-5 animate-in fade-in duration-300">
+                  <motion.div
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: 'auto' }}
+                    exit={{ opacity: 0, height: 0 }}
+                    transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+                    className="overflow-hidden"
+                  >
+                  <div className="mt-5 pt-5">
                     <div className="p-4 sm:p-5 rounded-2xl bg-black/[0.02] dark:bg-white/[0.03] mb-3">
                       <p className="text-sm sm:text-base text-[#1E2025]/90 dark:text-[#F8F9FA]/90 leading-relaxed font-sans">
                         <strong className="text-[#D3AE36] font-semibold">✦ Technical Clarification: </strong>
@@ -373,8 +387,11 @@ export const FaqPage = () => {
                       </span>
                     </div>
                   </div>
+                  </motion.div>
                 )}
+                </AnimatePresence>
               </div>
+              </ScrollReveal>
             );
           })}
           </div>
@@ -387,13 +404,15 @@ export const FaqPage = () => {
       {/* ========================================================================= */}
       <section id="glossary" className="py-20 sm:py-24 bg-[#F8F9FA] dark:bg-[#12151C] transition-colors scroll-mt-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <ScrollDatumDivider label="Engineering Glossary & Reference" className="mb-10" />
           
-          <div className="mb-12">
+          <ScrollReveal variant="rise" className="mb-12">
             <EngineeringGlossary />
-          </div>
+          </ScrollReveal>
 
           {/* Bottom Consultation Banner */}
-          <div className="mt-16 rounded-3xl bg-transparent sm:bg-black/[0.02] sm:dark:bg-white/[0.03] p-8 sm:p-10 flex flex-col sm:flex-row justify-between items-center gap-8">
+          <BlueprintReveal className="mt-16">
+          <div className="rounded-3xl bg-transparent sm:bg-black/[0.02] sm:dark:bg-white/[0.03] p-8 sm:p-10 flex flex-col sm:flex-row justify-between items-center gap-8">
             <div className="text-left max-w-2xl">
               <span className="text-[10px] font-mono uppercase text-[#D3AE36] tracking-wider block mb-1 font-bold">Academic Collaboration &amp; Careers</span>
               <h3 className="text-2xl sm:text-3xl font-black text-[#1E2025] dark:text-[#F8F9FA] mb-2">
@@ -411,6 +430,7 @@ export const FaqPage = () => {
               <ArrowUpRight size={15} className="text-[#12151C]" />
             </button>
           </div>
+          </BlueprintReveal>
 
         </div>
       </section>
