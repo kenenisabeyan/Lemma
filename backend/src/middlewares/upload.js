@@ -19,8 +19,8 @@ const storage = multer.diskStorage({
 });
 
 const fileFilter = (req, file, cb) => {
-  const allowedExtensions = /jpeg|jpg|png|webp|svg|gif|mp4|webm|pdf|doc|docx/;
-  const allowedMimeTypes = /image|video|pdf|msword|document/;
+  const allowedExtensions = /\.(jpeg|jpg|png|webp|svg|gif|mp4|webm|pdf|doc|docx|xls|xlsx|csv|txt|dwg|dxf|zip)$/i;
+  const allowedMimeTypes = /image|video|pdf|msword|document|excel|spreadsheet|text\/plain|text\/csv|zip|dwg|acad/i;
 
   const extName = allowedExtensions.test(path.extname(file.originalname).toLowerCase());
   const mimeType = allowedMimeTypes.test(file.mimetype);
@@ -28,7 +28,7 @@ const fileFilter = (req, file, cb) => {
   if (extName || mimeType) {
     return cb(null, true);
   }
-  cb(new Error('File upload rejected: Unsupported file type. Only images, videos, and PDFs are allowed.'));
+  cb(new Error('File upload rejected: Unsupported file type. Allowed formats: images, videos, PDFs, Word, Excel/CSV, TXT, and CAD/DWG files.'));
 };
 
 const upload = multer({
