@@ -1,17 +1,23 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Video, Upload, CheckCircle2, Play, Sparkles, Film, ArrowUpRight } from 'lucide-react';
 import { AdminSidebar } from '../../components/layout/AdminSidebar';
 import { useFetch } from '../../hooks/useFetch';
-import api from '../../services/api';
+import api, { resolveMediaUrl } from '../../services/api';
 
 export const ManageMedia = () => {
   const { data, setData } = useFetch('/settings');
   const settings = data?.settings || {};
 
-  const [videoUrl, setVideoUrl] = useState(settings.introVideoUrl || '');
+  const [videoUrl, setVideoUrl] = useState('');
   const [videoFile, setVideoFile] = useState(null);
   const [loading, setLoading] = useState(false);
   const [msg, setMsg] = useState('');
+
+  useEffect(() => {
+    if (data?.settings?.introVideoUrl) {
+      setVideoUrl(data.settings.introVideoUrl);
+    }
+  }, [data]);
 
   const presetReels = [
     {
@@ -183,14 +189,31 @@ export const ManageMedia = () => {
               </div>
 
               <div className="aspect-video bg-black rounded-xl border border-[#333] overflow-hidden shadow-2xl relative">
-                <video
-                  src={videoFile ? URL.createObjectURL(videoFile) : (videoUrl || settings.introVideoUrl)}
-                  autoPlay
-                  loop
-                  muted
-                  playsInline
-                  className="w-full h-full object-cover"
-                />
+                {(() => {
+                  const previewSrc = videoFile
+                    ? URL.createObjectURL(videoFile)
+                    : resolveMediaUrl(videoUrl || settings.introVideoUrl || '');
+                  const isDirectFile = !previewSrc || /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(previewSrc) || previewSrc.startsWith('blob:') || previewSrc.includes('/uploads/');
+                  return isDirectFile ? (
+                    <video
+                      src={previewSrc}
+                      autoPlay
+                      loop
+                      muted
+                      controls
+                      playsInline
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <iframe
+                      src={previewSrc}
+                      title="Video Preview"
+                      className="w-full h-full"
+                      allow="autoplay; encrypted-media"
+                      allowFullScreen
+                    />
+                  );
+                })()}
               </div>
 
               <div className="mt-4 pt-4 border-t border-[#26282D] text-xs font-mono text-[#9CA3AF] flex flex-col gap-2">

@@ -14,11 +14,12 @@ import {
 import { AdminSidebar } from '../../components/layout/AdminSidebar';
 import { Modal } from '../../components/common/Modal';
 import { useFetch } from '../../hooks/useFetch';
-import api from '../../services/api';
+import api, { getApiBaseUrl } from '../../services/api';
 
 export const ManageResources = () => {
   const { data, refetch } = useFetch('/resources');
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [fileUpload, setFileUpload] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
 
@@ -27,7 +28,7 @@ export const ManageResources = () => {
     category: 'Design Guides',
     format: 'PDF',
     fileSize: '2.5 MB',
-    fileUrl: '/uploads/sample-guide.pdf',
+    fileUrl: '',
     description: '',
     isPublic: true
   });
@@ -69,9 +70,10 @@ export const ManageResources = () => {
     }
   ];
 
-  const resources = data?.resources?.length ? data.resources : defaultResources;
+  const resources = data ? (data.resources || []) : defaultResources;
 
-  const categories = ['All', 'Design Guides', 'Technical Specifications', 'CAD / BIM Templates', 'Engineering Calculations'];
+  const baseCategories = ['Design Guides', 'Technical Specifications', 'CAD / BIM Templates', 'Engineering Calculations'];
+  const categories = ['All', ...new Set([...baseCategories, ...resources.map(r => r.category).filter(Boolean)])];
 
   const filteredResources = resources.filter(item => {
     const matchesCat = selectedCategory === 'All' || item.category === selectedCategory;
@@ -83,12 +85,13 @@ export const ManageResources = () => {
 
   const handleOpenAdd = () => {
     setEditId(null);
+    setFileUpload(null);
     setFormData({
       title: '',
       category: 'Design Guides',
       format: 'PDF',
       fileSize: '2.5 MB',
-      fileUrl: '/uploads/sample-guide.pdf',
+      fileUrl: '',
       description: '',
       isPublic: true
     });
@@ -97,12 +100,13 @@ export const ManageResources = () => {
 
   const handleEdit = (res) => {
     setEditId(res.id);
+    setFileUpload(null);
     setFormData({
       title: res.title,
       category: res.category,
       format: res.format,
       fileSize: res.fileSize || '2.5 MB',
-      fileUrl: res.fileUrl || '/uploads/sample-guide.pdf',
+      fileUrl: res.fileUrl || '',
       description: res.description,
       isPublic: res.isPublic !== false
     });
@@ -116,25 +120,40 @@ export const ManageResources = () => {
       setStatusMessage({ type: 'success', text: 'Resource document removed successfully.' });
       refetch();
     } catch (err) {
-      setStatusMessage({ type: 'error', text: 'Failed to delete resource.' });
+      setStatusMessage({ type: 'error', text: err.response?.data?.message || 'Failed to delete resource.' });
     }
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
+      const payload = new FormData();
+      Object.entries(formData).forEach(([key, val]) => {
+        if (val !== undefined && val !== null) {
+          payload.append(key, val);
+        }
+      });
+      if (fileUpload) {
+        payload.append('file', fileUpload);
+      }
+
       if (editId) {
-        await api.put(`/resources/${editId}`, formData);
+        await api.put(`/resources/${editId}`, payload, {
+          headers: { 'Content-Type': 'multipart/form-data' }
+        });
         setStatusMessage({ type: 'success', text: 'Resource updated successfully!' });
       } else {
-        await api.post('/resources', formData);
+        await api.post('/resources', payload, {
+          headers: { 'Content-Type': 'multipart/form-data' }
+        });
         setStatusMessage({ type: 'success', text: 'New resource published successfully!' });
       }
       setIsModalOpen(false);
       setEditId(null);
+      setFileUpload(null);
       refetch();
     } catch (err) {
-      setStatusMessage({ type: 'error', text: 'Error saving resource document.' });
+      setStatusMessage({ type: 'error', text: err.response?.data?.message || 'Error saving resource document.' });
     }
   };
 
@@ -268,6 +287,15 @@ export const ManageResources = () => {
                   ID: #{item.id?.toString().substring(0, 6)}
                 </span>
                 <div className="flex items-center gap-2">
+                  {data?.resources && (
+                    <a
+                      href={`${getApiBaseUrl()}/resources/${item.id}/download`}
+                      className="rounded-xl p-2 bg-[#12151C] text-emerald-400 border border-[#333] hover:border-emerald-500 hover:scale-105 active:scale-95 transition-all shadow-sm"
+                      title="Download File"
+                    >
+                      <Download size={13} />
+                    </a>
+                  )}
                   <button
                     onClick={() => handleEdit(item)}
                     className="rounded-xl p-2 bg-[#12151C] text-[#D3AE36] border border-[#333] hover:border-[#D3AE36] hover:scale-105 active:scale-95 transition-all shadow-sm"
@@ -369,6 +397,32 @@ export const ManageResources = () => {
               placeholder="Outline IBC codes, ASCE guidelines, calculation equations, and target engineering disciplines..."
               className="w-full bg-[#12151C] rounded-xl border border-[#333] p-3 text-[#F8F9FA] focus:border-[#D3AE36] focus:outline-none transition-colors font-sans"
             ></textarea>
+          </div>
+
+          <div className="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label className="text-[10px] uppercase text-[#9CA3AF] tracking-wider mb-1.5 font-bold block">
+                Upload Document File (PDF / DOC / CAD)
+              </label>
+              <input
+                type="file"
+                accept=".pdf,.doc,.docx,.dwg,.xlsx,.txt,image/*"
+                onChange={(e) => setFileUpload(e.target.files[0])}
+                className="w-full bg-[#12151C] rounded-xl border border-[#333] p-2.5 text-[#9CA3AF] text-xs file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-mono file:bg-[#232936] file:text-[#D3AE36]"
+              />
+            </div>
+            <div>
+              <label className="text-[10px] uppercase text-[#9CA3AF] tracking-wider mb-1.5 font-bold block">
+                Or Document Path / External URL
+              </label>
+              <input
+                type="text"
+                value={formData.fileUrl}
+                onChange={(e) => setFormData({ ...formData, fileUrl: e.target.value })}
+                placeholder="/uploads/document.pdf"
+                className="w-full bg-[#12151C] rounded-xl border border-[#333] p-3 text-[#F8F9FA] focus:border-[#D3AE36] focus:outline-none transition-colors"
+              />
+            </div>
           </div>
 
           <button

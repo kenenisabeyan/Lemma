@@ -17,6 +17,8 @@ import {
 import { AdminSidebar } from '../../components/layout/AdminSidebar';
 import { Modal } from '../../components/common/Modal';
 import { useFetch } from '../../hooks/useFetch';
+import { resolveMediaUrl } from '../../services/api';
+import { PROJECT_CATEGORIES } from '../../utils/constants';
 import { createProject, updateProject, deleteProject } from '../../services/projectApi';
 
 export const ManageProjects = () => {
@@ -32,7 +34,7 @@ export const ManageProjects = () => {
 
   const [formData, setFormData] = useState({
     title: '',
-    category: 'Commercial High-Rise',
+    category: 'Structural & Buildings',
     location: '',
     year: new Date().getFullYear().toString(),
     client: '',
@@ -45,11 +47,12 @@ export const ManageProjects = () => {
     solution: '',
     result: '',
     imageUrl: '',
-    softwareUsed: 'ETABS, SAP2000, REVIT Structure',
+    softwareUsed: 'ETABS, SAP2000, AutoCAD',
     isFeatured: false
   });
 
-  const categories = ['All', 'Commercial High-Rise', 'Infrastructure & Bridges', 'Special Structures', 'Seismic Rehabilitation', 'Residential & Mixed-Use'];
+  const baseCategories = PROJECT_CATEGORIES.filter(c => c !== 'All');
+  const categories = ['All', ...new Set([...baseCategories, ...projects.map(p => p.category).filter(Boolean)])];
 
   const filteredProjects = projects.filter((p) => {
     const matchesCat = selectedCategory === 'All' || p.category === selectedCategory;
@@ -67,7 +70,7 @@ export const ManageProjects = () => {
     setImageFile(null);
     setFormData({
       title: '',
-      category: 'Commercial High-Rise',
+      category: 'Structural & Buildings',
       location: '',
       year: new Date().getFullYear().toString(),
       client: '',
@@ -80,7 +83,7 @@ export const ManageProjects = () => {
       solution: '',
       result: '',
       imageUrl: '',
-      softwareUsed: 'ETABS, SAP2000, REVIT Structure',
+      softwareUsed: 'ETABS, SAP2000, AutoCAD',
       isFeatured: false
     });
     setIsModalOpen(true);
@@ -101,7 +104,7 @@ export const ManageProjects = () => {
 
     setFormData({
       title: proj.title || '',
-      category: proj.category || 'Commercial High-Rise',
+      category: proj.category || 'Structural & Buildings',
       location: proj.location || '',
       year: proj.year || '',
       client: proj.client || '',
@@ -237,19 +240,19 @@ export const ManageProjects = () => {
             </div>
           </div>
           <div className="rounded-2xl bg-[#232936] border border-[#333]/80 p-5 shadow-lg">
-            <span className="text-[10px] font-mono uppercase text-[#9CA3AF] tracking-wider block mb-1">High-Rise Towers</span>
+            <span className="text-[10px] font-mono uppercase text-[#9CA3AF] tracking-wider block mb-1">Structural & Buildings</span>
             <div className="flex items-baseline justify-between">
               <span className="text-2xl sm:text-3xl font-mono font-extrabold text-[#F8F9FA]">
-                {projects.filter(p => p.category?.includes('High-Rise')).length}
+                {projects.filter(p => p.category?.includes('Structural') || p.category?.includes('High-Rise')).length}
               </span>
               <Layers size={18} className="text-[#D3AE36]" />
             </div>
           </div>
           <div className="rounded-2xl bg-[#232936] border border-[#333]/80 p-5 shadow-lg">
-            <span className="text-[10px] font-mono uppercase text-[#9CA3AF] tracking-wider block mb-1">Infrastructure</span>
+            <span className="text-[10px] font-mono uppercase text-[#9CA3AF] tracking-wider block mb-1">Highway &amp; Bridges</span>
             <div className="flex items-baseline justify-between">
               <span className="text-2xl sm:text-3xl font-mono font-extrabold text-[#F8F9FA]">
-                {projects.filter(p => p.category?.includes('Bridges') || p.category?.includes('Infrastructure')).length}
+                {projects.filter(p => p.category?.includes('Highway') || p.category?.includes('Bridges') || p.category?.includes('Infrastructure')).length}
               </span>
               <span className="text-xs font-mono text-[#D3AE36] px-2 py-0.5 rounded-full bg-[#12151C] border border-[#D3AE36]/30">Active</span>
             </div>
@@ -308,7 +311,7 @@ export const ManageProjects = () => {
                   <div className="relative h-44 bg-[#12151C] overflow-hidden">
                     {proj.imageUrl ? (
                       <img 
-                        src={proj.imageUrl} 
+                        src={resolveMediaUrl(proj.imageUrl)} 
                         alt={proj.title}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" 
                       />
@@ -406,7 +409,7 @@ export const ManageProjects = () => {
                     <td className="p-4 text-[#F8F9FA]">
                       <div className="flex items-center gap-3">
                         {proj.imageUrl && (
-                          <img src={proj.imageUrl} alt="" className="w-11 h-9 rounded-lg object-cover border border-[#333]" />
+                          <img src={resolveMediaUrl(proj.imageUrl)} alt="" className="w-11 h-9 rounded-lg object-cover border border-[#333]" />
                         )}
                         <div>
                           <span className="font-bold block text-sm font-sans">{proj.title}</span>
@@ -485,11 +488,9 @@ export const ManageProjects = () => {
                 onChange={(e) => setFormData({ ...formData, category: e.target.value })}
                 className="w-full bg-[#12151C] rounded-xl border border-[#333] p-3 text-[#F8F9FA] focus:border-[#D3AE36] focus:outline-none transition-colors"
               >
-                <option value="Reinforced Concrete High-Rise">Reinforced Concrete High-Rise</option>
-                <option value="Highway & Bridge Infrastructure">Highway & Bridge Infrastructure</option>
-                <option value="Geotechnical & Soil Mechanics">Geotechnical & Soil Mechanics</option>
-                <option value="Hydraulic & Water Resources">Hydraulic & Water Resources</option>
-                <option value="Academic Capstone (ASTU)">Academic Capstone (ASTU)</option>
+                {[...new Set([...baseCategories, formData.category].filter(Boolean))].map((cat) => (
+                  <option key={cat} value={cat}>{cat}</option>
+                ))}
               </select>
             </div>
           </div>

@@ -1,31 +1,55 @@
-import React, { useState } from 'react';
-import { Save, CheckCircle2, Globe, ShieldCheck, Search, Sparkles, Building2, Phone, Mail, MapPin } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Save, CheckCircle2, Globe, ShieldCheck, Search, Sparkles, Building2, Phone, Mail, MapPin, Lock, AlertCircle } from 'lucide-react';
 import { AdminSidebar } from '../../components/layout/AdminSidebar';
 import { useFetch } from '../../hooks/useFetch';
+import { updateAdminPassword } from '../../services/authApi';
 import api from '../../services/api';
 
 export const Settings = () => {
   const { data, setData } = useFetch('/settings');
-  const initialSettings = data?.settings || {};
 
   const [formData, setFormData] = useState({
-    engineerName: initialSettings.engineerName || 'Lemma Amensisa & Brothers',
-    title: initialSettings.title || '5th Year Civil Engineering | ASTU SoCEA Class of 2026',
-    heroTagline: initialSettings.heroTagline || 'Engineering Ethiopia. Precision in Every Structure.',
-    heroBio: initialSettings.heroBio || '5th-year Civil Engineering team at ASTU SoCEA specializing in reinforced concrete design, ERA highway modeling, and expansive soil stabilization.',
-    yearsExp: initialSettings.yearsExp || '5th Year',
-    projectsCount: initialSettings.projectsCount || '25+',
-    safetyRecord: initialSettings.safetyRecord || '100% Defense Readiness',
-    clientsCount: initialSettings.clientsCount || 'ASTU SoCEA',
-    email: initialSettings.email || 'lemmayezedlij21@gmail.com',
-    phone: initialSettings.phone || '+251 934 830 919',
-    officeAddress: initialSettings.officeAddress || 'Main Campus, SoCEA Building, Adama Science and Technology University, Adama, Ethiopia',
-    metaTitle: initialSettings.metaTitle || 'Lemma Amensisa & Brothers | 5th Year Civil Engineering at ASTU',
-    metaDescription: initialSettings.metaDescription || 'Academic capstone portfolio and technical dossier of 5th-year Civil Engineering students at Adama Science and Technology University (ASTU).'
+    engineerName: 'Lemma Amensisa & Brothers',
+    title: '5th Year Civil Engineering | ASTU SoCEA Class of 2026',
+    heroTagline: 'Engineering Ethiopia. Precision in Every Structure.',
+    heroBio: '5th-year Civil Engineering team at ASTU SoCEA specializing in reinforced concrete design, ERA highway modeling, and expansive soil stabilization.',
+    yearsExp: '5th Year',
+    projectsCount: '25+',
+    safetyRecord: '100% Defense Readiness',
+    clientsCount: 'ASTU SoCEA',
+    email: 'lemmayezedlij21@gmail.com',
+    phone: '+251 934 830 919',
+    officeAddress: 'Main Campus, SoCEA Building, Adama Science and Technology University, Adama, Ethiopia',
+    metaTitle: 'Lemma Amensisa & Brothers | 5th Year Civil Engineering at ASTU',
+    metaDescription: 'Academic capstone portfolio and technical dossier of 5th-year Civil Engineering students at Adama Science and Technology University (ASTU).'
   });
+
+  useEffect(() => {
+    if (data?.settings) {
+      const s = data.settings;
+      setFormData((prev) => ({
+        engineerName: s.engineerName ?? prev.engineerName,
+        title: s.title ?? prev.title,
+        heroTagline: s.heroTagline ?? prev.heroTagline,
+        heroBio: s.heroBio ?? prev.heroBio,
+        yearsExp: s.yearsExp ?? prev.yearsExp,
+        projectsCount: s.projectsCount ?? prev.projectsCount,
+        safetyRecord: s.safetyRecord ?? prev.safetyRecord,
+        clientsCount: s.clientsCount ?? prev.clientsCount,
+        email: s.email ?? prev.email,
+        phone: s.phone ?? prev.phone,
+        officeAddress: s.officeAddress ?? prev.officeAddress,
+        metaTitle: s.metaTitle ?? prev.metaTitle,
+        metaDescription: s.metaDescription ?? prev.metaDescription
+      }));
+    }
+  }, [data]);
 
   const [loading, setLoading] = useState(false);
   const [msg, setMsg] = useState('');
+  const [pwForm, setPwForm] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' });
+  const [pwStatus, setPwStatus] = useState(null);
+  const [pwLoading, setPwLoading] = useState(false);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -43,9 +67,33 @@ export const Settings = () => {
         setData({ ...data, settings: res.data.settings });
       }
     } catch (err) {
-      alert('Failed to save settings.');
+      alert('Failed to save settings: ' + (err.response?.data?.message || err.message));
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handlePasswordSubmit = async (e) => {
+    e.preventDefault();
+    setPwStatus(null);
+    if (pwForm.newPassword !== pwForm.confirmPassword) {
+      setPwStatus({ type: 'error', text: 'New password and confirmation do not match.' });
+      return;
+    }
+    setPwLoading(true);
+    try {
+      const res = await updateAdminPassword({
+        currentPassword: pwForm.currentPassword,
+        newPassword: pwForm.newPassword
+      });
+      if (res.success) {
+        setPwStatus({ type: 'success', text: 'Admin password updated successfully!' });
+        setPwForm({ currentPassword: '', newPassword: '', confirmPassword: '' });
+      }
+    } catch (err) {
+      setPwStatus({ type: 'error', text: err.response?.data?.message || 'Failed to update password.' });
+    } finally {
+      setPwLoading(false);
     }
   };
 
@@ -304,13 +352,81 @@ export const Settings = () => {
             <button
               type="submit"
               disabled={loading}
-              className="rounded-full bg-[#D3AE36] text-[#12151C] px-8 py-4 font-mono font-extrabold uppercase tracking-widest hover:bg-white hover:scale-105 active:scale-95 transition-all shadow-[0_0_20px_rgba(211,174,54,0.25)] flex items-center gap-2"
+              className="rounded-full bg-[#D3AE36] text-[#12151C] px-8 py-4 font-mono font-extrabold uppercase tracking-widest hover:bg-white hover:scale-105 active:scale-95 transition-all shadow-[0_0_20px_rgba(211,174,54,0.25)] flex items-center gap-2 cursor-pointer"
             >
               <Save size={16} />
               {loading ? 'Saving Configurations...' : 'Save Site Settings & SEO'}
             </button>
           </div>
 
+        </form>
+
+        {/* Section 5: Security & Admin Password */}
+        <form onSubmit={handlePasswordSubmit} className="rounded-2xl bg-[#232936] border border-[#333]/80 p-6 sm:p-8 shadow-xl max-w-5xl mb-12">
+          <h3 className="text-sm font-mono font-bold uppercase text-[#D3AE36] tracking-wider mb-6 flex items-center gap-2">
+            <Lock size={18} /> 5. Administrator Security &amp; Password Update
+          </h3>
+
+          {pwStatus && (
+            <div className={`mb-5 p-3.5 rounded-xl text-xs font-mono font-bold flex items-center gap-2 ${
+              pwStatus.type === 'success'
+                ? 'bg-emerald-950/40 border border-emerald-500/50 text-emerald-300'
+                : 'bg-red-950/40 border border-red-500/50 text-red-300'
+            }`}>
+              {pwStatus.type === 'success' ? <CheckCircle2 size={16} /> : <AlertCircle size={16} />}
+              {pwStatus.text}
+            </div>
+          )}
+
+          <div className="grid sm:grid-cols-3 gap-4 font-mono text-xs mb-6">
+            <div>
+              <label className="block uppercase text-[#9CA3AF] text-[10px] tracking-wider mb-1.5 font-bold">
+                Current Password *
+              </label>
+              <input
+                type="password"
+                required
+                value={pwForm.currentPassword}
+                onChange={(e) => setPwForm({ ...pwForm, currentPassword: e.target.value })}
+                className="w-full bg-[#12151C] rounded-xl border border-[#333] p-3 text-[#F8F9FA] focus:border-[#D3AE36] focus:outline-none"
+              />
+            </div>
+            <div>
+              <label className="block uppercase text-[#9CA3AF] text-[10px] tracking-wider mb-1.5 font-bold">
+                New Password (8+ chars) *
+              </label>
+              <input
+                type="password"
+                required
+                minLength={8}
+                value={pwForm.newPassword}
+                onChange={(e) => setPwForm({ ...pwForm, newPassword: e.target.value })}
+                className="w-full bg-[#12151C] rounded-xl border border-[#333] p-3 text-[#F8F9FA] focus:border-[#D3AE36] focus:outline-none"
+              />
+            </div>
+            <div>
+              <label className="block uppercase text-[#9CA3AF] text-[10px] tracking-wider mb-1.5 font-bold">
+                Confirm New Password *
+              </label>
+              <input
+                type="password"
+                required
+                minLength={8}
+                value={pwForm.confirmPassword}
+                onChange={(e) => setPwForm({ ...pwForm, confirmPassword: e.target.value })}
+                className="w-full bg-[#12151C] rounded-xl border border-[#333] p-3 text-[#F8F9FA] focus:border-[#D3AE36] focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            disabled={pwLoading}
+            className="rounded-full bg-[#12151C] border border-[#D3AE36]/50 hover:bg-[#D3AE36] hover:text-[#12151C] text-[#D3AE36] px-7 py-3 text-xs font-mono font-extrabold uppercase tracking-wider transition-all flex items-center gap-2 cursor-pointer"
+          >
+            <ShieldCheck size={15} />
+            {pwLoading ? 'Updating Password...' : 'Update Admin Password'}
+          </button>
         </form>
 
       </main>
