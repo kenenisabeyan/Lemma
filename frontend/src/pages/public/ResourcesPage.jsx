@@ -15,11 +15,21 @@ import {
   Layers, 
   ArrowUpRight,
   X,
-  ArrowRight
+  ArrowRight,
+  Wind,
+  Award,
+  TrendingDown,
+  Compass
 } from 'lucide-react';
 import { useFetch } from '../../hooks/useFetch';
 import { getApiBaseUrl } from '../../services/api';
 import { BeamShearMomentSolver } from '../../components/engineering/BeamShearMomentSolver';
+import { CodeComplianceMatrix } from '../../components/engineering/CodeComplianceMatrix';
+import { EngineeringPrinciplesMatrix } from '../../components/engineering/EngineeringPrinciplesMatrix';
+import { ValueEngineeringCalculator } from '../../components/engineering/ValueEngineeringCalculator';
+import { PEVerificationPortal } from '../../components/engineering/PEVerificationPortal';
+import { WindTunnelSimulator } from '../../components/engineering/WindTunnelSimulator';
+import { ErrorBoundary } from '../../components/common/ErrorBoundary';
 import { Hero3DCanvas } from '../../components/engineering/Hero3DCanvas';
 import { TechMarquee } from '../../components/common/TechMarquee';
 
@@ -28,6 +38,7 @@ export const ResourcesPage = () => {
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [downloadNotification, setDownloadNotification] = useState(null);
+  const [activeStudioLab, setActiveStudioLab] = useState('beam');
 
   const { data } = useFetch('/resources');
 
@@ -498,23 +509,61 @@ Phone: +251 934 830 919
       {/* ========================================================================= */}
       {/* 3. INTERACTIVE BEAM MECHANICS LABORATORY & BANNER SECTION                 */}
       {/* ========================================================================= */}
+      {/* 3. COMPUTATIONAL ENGINEERING STUDIO (6 INTERACTIVE LABS)                  */}
+      {/* ========================================================================= */}
       <section id="beam-solver" className="py-20 sm:py-24 bg-[#F8F9FA] dark:bg-[#12151C] transition-colors scroll-mt-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
-          <div className="mb-10 text-center max-w-3xl mx-auto">
+          <div className="mb-8 text-center max-w-3xl mx-auto">
             <div className="inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-mono text-[#D3AE36] mb-4 font-bold bg-black/[0.04] dark:bg-white/[0.06]">
               <span className="w-2 h-2 rounded-full bg-[#D3AE36] animate-pulse"></span>
-              Computational Structural Analysis
+              Computational Engineering Studio · 6 Live Modules
             </div>
             <h2 className="text-3xl md:text-5xl font-black text-[#1E2025] dark:text-[#F8F9FA] tracking-tight mb-4">
-              <span className="text-[#D3AE36]">Beam Shear, Moment</span> &amp; Deflection Laboratory.
+              <span className="text-[#D3AE36]">Interactive Structural</span> &amp; Code Compliance Studio.
             </h2>
             <p className="text-zinc-600 dark:text-[#F8F9FA]/70 text-sm md:text-base leading-relaxed">
-              Solve indeterminate and determinate structural framing spans. Evaluate live shear force envelopes, bending moments, and elastic deflections against EBCS EN 1992 and design standards.
+              Explore beam mechanics, EBCS EN &amp; ERA compliance audits, first-principles dynamic formulas, boundary-layer wind tunnel telemetry, and value engineering optimization in one unified workspace.
             </p>
           </div>
 
-          <BeamShearMomentSolver />
+          {/* Interactive Lab Switcher */}
+          <div className="flex flex-wrap justify-center gap-2 mb-10">
+            {[
+              { id: 'beam', label: 'Beam V / M / Δ Solver', Icon: Calculator },
+              { id: 'compliance', label: 'EBCS & Code Matrix', Icon: ShieldCheck },
+              { id: 'principles', label: 'First-Principles Lab', Icon: Compass },
+              { id: 'value', label: 'Value Engineering & CO2', Icon: TrendingDown },
+              { id: 'wind', label: 'BLWT Wind Tunnel', Icon: Wind },
+              { id: 'verify', label: 'Capstone QA Seal', Icon: Award }
+            ].map(({ id, label, Icon }) => {
+              const active = activeStudioLab === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setActiveStudioLab(id)}
+                  className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-mono font-bold transition-all cursor-pointer ${
+                    active
+                      ? 'bg-[#D3AE36] text-[#12151C] shadow-md'
+                      : 'bg-black/[0.04] dark:bg-white/[0.05] text-[#1E2025]/80 dark:text-[#F8F9FA]/75 hover:text-[#D3AE36]'
+                  }`}
+                >
+                  <Icon size={14} />
+                  <span>{label}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <ErrorBoundary key={activeStudioLab} label="Computational Studio Module">
+            {activeStudioLab === 'beam' && <BeamShearMomentSolver />}
+            {activeStudioLab === 'compliance' && <CodeComplianceMatrix />}
+            {activeStudioLab === 'principles' && <EngineeringPrinciplesMatrix />}
+            {activeStudioLab === 'value' && <ValueEngineeringCalculator />}
+            {activeStudioLab === 'wind' && <WindTunnelSimulator />}
+            {activeStudioLab === 'verify' && <PEVerificationPortal />}
+          </ErrorBoundary>
 
           {/* Bottom Custom Specifications Banner */}
           <div className="mt-16 rounded-3xl bg-transparent sm:bg-black/[0.02] sm:dark:bg-white/[0.03] p-8 sm:p-10 flex flex-col sm:flex-row justify-between items-center gap-8">

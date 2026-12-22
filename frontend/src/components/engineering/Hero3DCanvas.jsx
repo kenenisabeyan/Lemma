@@ -3,18 +3,44 @@ import * as THREE from 'three';
 import { useTheme } from '../../context/ThemeContext';
 import { Activity, Layers, Cpu, Eye, Compass, RotateCcw, ShieldCheck, Zap } from 'lucide-react';
 
-export const Hero3DCanvas = ({ className = '' }) => {
+const TELEMETRY_MODES = [
+  { id: 'all', label: 'Full Model', Icon: Layers },
+  { id: 'fea', label: 'FEA Nodes', Icon: Activity },
+  { id: 'loadpath', label: 'Load Path', Icon: Zap },
+  { id: 'crane', label: 'Erection', Icon: Compass },
+  { id: 'scan', label: 'LiDAR Scan', Icon: Cpu }
+];
+
+export const Hero3DCanvas = ({ className = '', showControls = true }) => {
   const containerRef = useRef(null);
   const { isDark } = useTheme();
 
   // Active engineering process visualization mode
   const [activeMode, setActiveMode] = useState('all');
+  const [webglUnavailable, setWebglUnavailable] = useState(false);
   const activeModeRef = useRef(activeMode);
+  const resetViewRef = useRef(null);
   activeModeRef.current = activeMode;
 
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
+
+    const width = Math.max(container.clientWidth, 1);
+    const height = Math.max(container.clientHeight, 1);
+
+    let renderer = null;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        alpha: true,
+        antialias: true,
+        powerPreference: 'high-performance'
+      });
+      setWebglUnavailable(false);
+    } catch {
+      setWebglUnavailable(true);
+      return;
+    }
 
     // 1. SCENE, CAMERA, RENDERER
     const scene = new THREE.Scene();
@@ -25,7 +51,7 @@ export const Hero3DCanvas = ({ className = '' }) => {
 
     const camera = new THREE.PerspectiveCamera(
       45,
-      container.clientWidth / container.clientHeight,
+      width / height,
       0.1,
       1000
     );
@@ -33,12 +59,7 @@ export const Hero3DCanvas = ({ className = '' }) => {
     camera.position.set(0, 2.5, 40);
     camera.lookAt(0, 1.2, 0);
 
-    const renderer = new THREE.WebGLRenderer({
-      alpha: true,
-      antialias: true,
-      powerPreference: 'high-performance'
-    });
-    renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     container.appendChild(renderer.domElement);
 
@@ -632,11 +653,14 @@ export const Hero3DCanvas = ({ className = '' }) => {
 
       // PROCESS 4: FEA Stress Tensor Nodes
       const feaActive = currentMode === 'all' || currentMode === 'fea';
+      nodeInstanced.visible = feaActive;
       if (nodeInstanced.instanceColor) {
         nodeColors.forEach(({ idx, stress }) => {
           // In FEA mode, pulse critical stress concentration nodes
           let targetHex = stress;
-          if (stress === feaCritical) {
+          if (currentMode === 'fea' && stress === feaCritical) {
+            targetHex = Math.sin(elapsedTime * 5.0) > 0 ? feaCritical : feaWarning;
+          } else if (stress === feaCritical) {
             targetHex = Math.sin(elapsedTime * 5.0) > 0 ? feaCritical : feaWarning;
           }
           nodeInstanced.setColorAt(idx, new THREE.Color(targetHex));
@@ -650,12 +674,20 @@ export const Hero3DCanvas = ({ className = '' }) => {
       renderer.render(scene, camera);
     };
 
+    resetViewRef.current = () => {
+      targetRotationY = Math.PI / 5;
+      targetRotationX = 0.08;
+      setActiveMode('all');
+    };
+
     animate();
 
     // Resize handler
     const handleResize = () => {
       if (!container) return;
-      camera.aspect = container.clientWidth / container.clientHeight;
+      const w = Math.max(container.clientWidth, 1);
+      const h = Math.max(container.clientHeight, 1);
+      camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(container.clientWidth, container.clientHeight);
     };
@@ -673,20 +705,77 @@ export const Hero3DCanvas = ({ className = '' }) => {
       window.removeEventListener('touchend', handleTouchEnd);
       window.removeEventListener('resize', handleResize);
 
-      if (container.contains(renderer.domElement)) {
+      if (renderer && container.contains(renderer.domElement)) {
         container.removeChild(renderer.domElement);
       }
-      renderer.dispose();
+      renderer?.dispose();
     };
   }, [isDark]);
 
   return (
     <div className={`relative w-full h-full select-none ${className}`}>
-      {/* Three.js Canvas Mount */}
-      <div 
-        ref={containerRef} 
-        className="w-full h-full cursor-grab active:cursor-grabbing pointer-events-auto"
-      />
+      {webglUnavailable ? (
+        <div
+          aria-hidden="true"
+          className="w-full h-full flex items-center justify-center bg-[#F8F9FA] dark:bg-[#12151C] opacity-80 pointer-events-none"
+        >
+          <svg viewBox="0 0 800 500" className="w-full max-w-4xl h-auto text-[#D3AE36]/30">
+            <defs>
+              <pattern id="cad-fallback-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+                <path d="M 40 0 L 0 0 0 40" fill="none" stroke="currentColor" strokeWidth="0.6" opacity="0.35" />
+              </pattern>
+            </defs>
+            <rect width="800" height="500" fill="url(#cad-fallback-grid)" />
+            <g stroke="currentColor" fill="none" strokeWidth="1.2">
+              <rect x="330" y="90" width="140" height="300" />
+              <line x1="330" y1="150" x2="470" y2="150" />
+              <line x1="330" y1="210" x2="470" y2="210" />
+              <line x1="330" y1="270" x2="470" y2="270" />
+              <line x1="330" y1="330" x2="470" y2="330" />
+              <line x1="330" y1="90" x2="470" y2="390" strokeDasharray="4 4" />
+              <line x1="470" y1="90" x2="330" y2="390" strokeDasharray="4 4" />
+              <line x1="280" y1="390" x2="520" y2="390" strokeWidth="2" />
+            </g>
+          </svg>
+        </div>
+      ) : (
+        <div
+          ref={containerRef}
+          className="w-full h-full cursor-grab active:cursor-grabbing pointer-events-auto"
+        />
+      )}
+
+      {showControls && !webglUnavailable && (
+        <div className="hidden md:flex items-center gap-1 absolute bottom-5 left-1/2 -translate-x-1/2 z-20 px-2 py-1.5 rounded-full bg-white/80 dark:bg-[#1E232E]/85 backdrop-blur-md shadow-sm pointer-events-auto">
+          <Eye className="w-3.5 h-3.5 text-[#D3AE36] ml-2 mr-1 shrink-0" />
+          {TELEMETRY_MODES.map(({ id, label, Icon }) => {
+            const active = activeMode === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setActiveMode(id)}
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono font-bold transition-colors ${
+                  active
+                    ? 'bg-[#D3AE36] text-white'
+                    : 'text-[#64748B] dark:text-[#94A3B8] hover:text-[#1E2025] dark:hover:text-white'
+                }`}
+              >
+                <Icon className="w-3 h-3" />
+                {label}
+              </button>
+            );
+          })}
+          <button
+            type="button"
+            title="Reset 3D viewport"
+            onClick={() => resetViewRef.current?.()}
+            className="p-1.5 rounded-full text-[#64748B] dark:text-[#94A3B8] hover:text-[#D3AE36] transition-colors"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
     </div>
   );
 };

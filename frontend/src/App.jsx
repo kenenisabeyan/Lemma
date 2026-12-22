@@ -3,6 +3,8 @@ import { Routes, Route, useLocation, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthProvider';
 import { ThemeProvider } from './context/ThemeContext';
 import { useAuth } from './hooks/useAuth';
+import api from './services/api';
+import { ErrorBoundary } from './components/common/ErrorBoundary';
 
 // Public Layout
 import { Navbar } from './components/layout/Navbar';
@@ -100,6 +102,31 @@ const ScrollToTop = () => {
   return null;
 };
 
+// Synchronizes document meta description once from CMS SiteSettings
+const SiteMetadataSync = () => {
+  useEffect(() => {
+    let active = true;
+    api.get('/settings')
+      .then((res) => {
+        if (!active) return;
+        const s = res.data?.settings || res.data || {};
+        const desc = s.metaDescription || s.tagline || '';
+        if (desc) {
+          let tag = document.querySelector('meta[name="description"]');
+          if (!tag) {
+            tag = document.createElement('meta');
+            tag.setAttribute('name', 'description');
+            document.head.appendChild(tag);
+          }
+          tag.setAttribute('content', desc);
+        }
+      })
+      .catch(() => {});
+    return () => { active = false; };
+  }, []);
+  return null;
+};
+
 // Protected Admin Route Component
 const ProtectedRoute = ({ children }) => {
   const { user, loading } = useAuth();
@@ -143,7 +170,9 @@ export default function App() {
     <ThemeProvider>
       <AuthProvider>
         <ScrollToTop />
-        <Routes>
+        <SiteMetadataSync />
+        <ErrorBoundary label="Application Route View">
+          <Routes>
         {/* Public Visitor Routes */}
         <Route path="/" element={<PublicLayout><Home /></PublicLayout>} />
         <Route path="/about" element={<PublicLayout><About /></PublicLayout>} />
@@ -182,7 +211,8 @@ export default function App() {
             </a>
           </div>
         } />
-      </Routes>
+        </Routes>
+        </ErrorBoundary>
     </AuthProvider>
     </ThemeProvider>
   );
