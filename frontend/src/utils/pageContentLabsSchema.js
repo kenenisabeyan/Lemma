@@ -455,7 +455,8 @@ export const LABS_PAGE_SCHEMA = {
         { name: 'savingsDesc', label: 'Savings Note Paragraph', type: 'textarea' },
         { name: 'ctaHeadline', label: 'CTA Headline', type: 'text' },
         { name: 'ctaSubtitle', label: 'CTA Subtitle', type: 'text' },
-        { name: 'ctaButton', label: 'Button Label', type: 'text' }
+        { name: 'ctaButton', label: 'Button Label', type: 'text' },
+        { name: 'ctaPath', label: 'Button Link / Route', type: 'text' }
       ],
       defaults: {
         badge: 'Value Engineering & Carbon Optimization Matrix',
@@ -464,7 +465,8 @@ export const LABS_PAGE_SCHEMA = {
         savingsDesc: 'Achieved through member slenderness optimization, post-tensioned tendon layout, and finite element stress redistribution.',
         ctaHeadline: 'Want a Capstone Quantity & Value Engineering Review?',
         ctaSubtitle: 'Consult with our ASTU 5th-year student cohort for independent rebar tonnage and concrete volume audit.',
-        ctaButton: 'Connect With Brothers'
+        ctaButton: 'Connect With Brothers',
+        ctaPath: '/contact#contact-form'
       }
     },
     {
@@ -536,6 +538,10 @@ export const LABS_PAGE_SCHEMA = {
         { name: 'signerName', label: 'Signer Team Name', type: 'text' },
         { name: 'signerRole', label: 'Signer Role', type: 'text' },
         { name: 'signerOrg', label: 'Signer Institution', type: 'text' },
+        { name: 'sealLine1', label: 'Round Seal Curved Top Text', type: 'text' },
+        { name: 'sealLine2', label: 'Round Seal Center Bold Name', type: 'text' },
+        { name: 'sealLine3', label: 'Round Seal Middle Line', type: 'text' },
+        { name: 'sealLine4', label: 'Round Seal Bottom Line', type: 'text' },
         { name: 'defenseBoardStamp', label: 'Bottom Right Defense Stamp', type: 'text' }
       ],
       defaults: {
@@ -553,6 +559,10 @@ export const LABS_PAGE_SCHEMA = {
         signerName: 'Lemma Amensisa & Brothers',
         signerRole: '5th Year Civil Engineering Candidates',
         signerOrg: 'ASTU SoCEA · Adama Science & Tech Univ.',
+        sealLine1: 'ASTU CIVIL ENG · 5TH YR',
+        sealLine2: 'LEMMA AMENSISA',
+        sealLine3: 'ASTU / SoCEA',
+        sealLine4: 'CLASS OF 2026',
         defenseBoardStamp: 'VERIFIED BY ASTU SOCEA ACADEMIC DEFENSE BOARD'
       }
     },

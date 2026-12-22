@@ -1,18 +1,24 @@
 /**
  * Generates and downloads a structured engineering & capstone dossier brief
- * for Lemma Amensisa and the ASTU 5th-year civil engineering cohort.
+ * populated with live CMS contact, identity, and campus coordinates.
  */
-export const downloadEngineeringDossier = () => {
+export const downloadEngineeringDossier = (meta = {}) => {
   const generatedOn = new Date().toISOString().split('T')[0];
+  const candidate = meta.name || 'Lemma Amensisa & ASTU SoCEA 5th-Year Engineering Cohort';
+  const institution = meta.institution || 'Adama Science & Technology University (ASTU SoCEA)';
+  const location = meta.location || 'Adama CBD, Oromia, Ethiopia (Great Rift Valley Corridor)';
+  const email = meta.email || 'lemmayezedlij21@gmail.com';
+  const phone = meta.phone || '+251 934 830 919';
+
   const content = [
     '========================================================================',
     'CIVIL & STRUCTURAL ENGINEERING DOSSIER · B.SC. CANDIDATE BRIEF',
     '========================================================================',
-    'Candidate       : Lemma Amensisa & ASTU SoCEA 5th-Year Engineering Cohort',
-    'Institution     : Adama Science & Technology University (ASTU SoCEA)',
-    'Location        : Adama CBD, Oromia, Ethiopia (Great Rift Valley Corridor)',
-    'Email           : lemmayezedlij21@gmail.com',
-    'Direct Phone    : +251 934 830 919',
+    `Candidate       : ${candidate}`,
+    `Institution     : ${institution}`,
+    `Location        : ${location}`,
+    `Email           : ${email}`,
+    `Direct Phone    : ${phone}`,
     `Exported On     : ${generatedOn}`,
     '',
     '1. CORE TECHNICAL PROFICIENCIES & DESIGN CODES',
@@ -38,11 +44,12 @@ export const downloadEngineeringDossier = () => {
     '========================================================================'
   ].join('\n');
 
+  const safeSlug = String(candidate).split('&')[0].trim().toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'astu-civil';
   const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = 'Lemma-Amensisa-ASTU-Civil-Engineering-Dossier.txt';
+  a.download = `${safeSlug}-ASTU-Civil-Engineering-Dossier.txt`;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);

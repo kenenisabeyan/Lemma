@@ -38,8 +38,10 @@ export const PAGE_CMS_CONFIG = [
           { name: 'brandName', label: 'Navbar Brand Name', type: 'text' },
           { name: 'brandSubtitle', label: 'Navbar Gold Subtitle', type: 'text' },
           { name: 'avatarImage', label: 'Header Brand Photo (URL or asset:lemma)', type: 'image' },
+          { name: 'brandPath', label: 'Brand Logo Link (/...)', type: 'text' },
           { name: 'statusBadge', label: 'Drawer Availability Pill', type: 'text' },
           { name: 'drawerCtaLabel', label: 'Drawer Primary Button', type: 'text' },
+          { name: 'drawerCtaPath', label: 'Drawer Button Link / URL', type: 'text' },
           { name: 'campusTag', label: 'Drawer Footer Left Tag', type: 'text' },
           { name: 'timezoneTag', label: 'Drawer Footer Right Tag', type: 'text' },
           {
@@ -59,8 +61,10 @@ export const PAGE_CMS_CONFIG = [
           brandName: 'Lemma',
           brandSubtitle: 'CIVIL ENG | ASTU',
           avatarImage: '',
+          brandPath: '/',
           statusBadge: 'Available for 2026 Graduate Roles, Research & Projects',
           drawerCtaLabel: 'Connect with Us',
+          drawerCtaPath: '/contact#contact-form',
           campusTag: 'ASTU Campus, Adama',
           timezoneTag: 'EAT / UTC+3',
           navLinks: [
@@ -123,8 +127,10 @@ export const PAGE_CMS_CONFIG = [
           { name: 'avatarImage', label: 'Footer Avatar Photo', type: 'image' },
           { name: 'bio', label: 'Footer Bio Statement', type: 'textarea' },
           { name: 'ctaLabel', label: 'Primary Button Label', type: 'text' },
+          { name: 'ctaPath', label: 'Primary Button Link / URL', type: 'text' },
           { name: 'copyButtonLabel', label: 'Copy Email Button Text', type: 'text' },
-          { name: 'copyEmail', label: 'Email Copied by Button', type: 'text' },
+          { name: 'copyEmail', label: 'Email Address (Copy & Display)', type: 'text' },
+          { name: 'emailHref', label: 'Email Social Link (mailto: address)', type: 'text' },
           { name: 'location', label: 'City / Country Label', type: 'text' },
           { name: 'linkedinUrl', label: 'LinkedIn URL', type: 'text' },
           { name: 'telegramUrl', label: 'Telegram URL', type: 'text' },
@@ -150,8 +156,10 @@ export const PAGE_CMS_CONFIG = [
           avatarImage: 'asset:lemma',
           bio: 'Civil Engineering Student at ASTU SoCEA · Open for graduate engineering roles, B.Sc. capstone collaborations, and structural consultations.',
           ctaLabel: 'Say Hello',
+          ctaPath: '/contact#contact-form',
           copyButtonLabel: 'Copy Email',
           copyEmail: 'lemmayezedlij21@gmail.com',
+          emailHref: 'lemmayezedlij21@gmail.com',
           location: 'Adama, Ethiopia',
           linkedinUrl: 'https://linkedin.com',
           telegramUrl: 'https://t.me/lemmaamensisa',
@@ -196,11 +204,14 @@ export const PAGE_CMS_CONFIG = [
           { name: 'activeFocusLabel', label: 'Rotating Focus Prefix', type: 'text' },
           { name: 'rotatingList', label: 'Rotating Focus Topics (one per line)', type: 'textarea' },
           { name: 'primaryCta', label: 'Primary Button Label', type: 'text' },
+          { name: 'primaryCtaPath', label: 'Primary Button Link / URL', type: 'text' },
           { name: 'secondaryCta', label: 'Secondary Button Label', type: 'text' },
           { name: 'kpi1Label', label: 'KPI 1 Caption', type: 'text' },
           { name: 'kpi2Label', label: 'KPI 2 Caption', type: 'text' },
           { name: 'kpi3Value', label: 'KPI 3 Value', type: 'text' },
           { name: 'kpi3Label', label: 'KPI 3 Caption', type: 'text' },
+          { name: 'showcaseAvatar', label: 'Right Card Avatar Photo', type: 'image' },
+          { name: 'showcaseName', label: 'Right Card Name (optional)', type: 'text' },
           { name: 'showcaseSub', label: 'Right Card Header Subtitle', type: 'text' },
           { name: 'ebcsBadge', label: 'Right Card Verified Pill', type: 'text' },
           { name: 'viewStudyLabel', label: 'Right Card Hover Pill', type: 'text' }
@@ -215,11 +226,14 @@ export const PAGE_CMS_CONFIG = [
           activeFocusLabel: 'Active Focus:',
           rotatingList: 'Reinforced Concrete & Multi-Story Frames (EBCS EN 1992)\nHighway Geometric Design & Drainage (AutoCAD Civil 3D)\nGeotechnical Soil & Expansive Clay Foundations\nPractical Site Supervision & Concrete QC (OCC)',
           primaryCta: 'EXPLORE PROJECTS',
+          primaryCtaPath: '/projects',
           secondaryCta: 'WATCH SHOWREEL',
           kpi1Label: 'Academic Level',
           kpi2Label: 'Capstone Works',
           kpi3Value: '100%',
           kpi3Label: 'Defense Ready',
+          showcaseAvatar: 'asset:lemma',
+          showcaseName: '',
           showcaseSub: 'ASTU Civil Engineering · Class of 2026',
           ebcsBadge: 'EBCS VERIFIED',
           viewStudyLabel: 'View Case Study'
@@ -359,6 +373,7 @@ export const PAGE_CMS_CONFIG = [
         fields: [
           { name: 'barLabel', label: 'Cohort Strip Heading', type: 'text' },
           { name: 'linkLabel', label: 'Link Button Text', type: 'text' },
+          { name: 'linkPath', label: 'Link Route / URL', type: 'text' },
           {
             name: 'members',
             label: 'Spotlight Members',
@@ -383,6 +398,7 @@ export const PAGE_CMS_CONFIG = [
         defaults: {
           barLabel: 'ASTU SoCEA Civil Engineering Brotherhood · Class of 2026',
           linkLabel: 'Full Cohort',
+          linkPath: '/about',
           members: [
             {
               name: 'Lemma Amensisa',
@@ -439,6 +455,7 @@ export const PAGE_CMS_CONFIG = [
           { name: 'titleAccent', label: 'Heading Highlight (Gold)', type: 'text' },
           { name: 'subtitle', label: 'Subtitle Paragraph', type: 'textarea' },
           { name: 'viewAllLabel', label: 'View All Button Label', type: 'text' },
+          { name: 'viewAllPath', label: 'View All Link / Route', type: 'text' },
           { name: 'cardBadgeLabel', label: 'Card Image Pill Label', type: 'text' },
           { name: 'cardActionLabel', label: 'Card Bottom Action Text', type: 'text' }
         ],
@@ -448,6 +465,7 @@ export const PAGE_CMS_CONFIG = [
           titleAccent: 'Projects.',
           subtitle: 'Engineering multi-story RC frames, prestressed bridges, and expansive clay mat footings designed to Ethiopian Building Code Standards (EBCS) & ERA Manuals.',
           viewAllLabel: 'View All 25+ Works',
+          viewAllPath: '/projects',
           cardBadgeLabel: 'View Study',
           cardActionLabel: 'Case Study ↗'
         }
@@ -462,6 +480,7 @@ export const PAGE_CMS_CONFIG = [
           { name: 'titleAccent', label: 'Heading Gold Word', type: 'text' },
           { name: 'subtitle', label: 'Section Subtitle', type: 'textarea' },
           { name: 'viewAllLabel', label: 'View All Link Label', type: 'text' },
+          { name: 'viewAllPath', label: 'View All Route / URL', type: 'text' },
           { name: 'readPostLabel', label: 'Card Action Label', type: 'text' }
         ],
         defaults: {
@@ -470,6 +489,7 @@ export const PAGE_CMS_CONFIG = [
           titleAccent: 'News & Blogs.',
           subtitle: 'Recent ASTU capstone defense updates, OCC field supervision blogs, and EBCS technical notes authored by Lemma Amensisa & Brothers.',
           viewAllLabel: 'All News & Blogs',
+          viewAllPath: '/insights',
           readPostLabel: 'Read Post ↗'
         }
       },
@@ -483,7 +503,8 @@ export const PAGE_CMS_CONFIG = [
           { name: 'description', label: 'Banner Description', type: 'textarea' },
           { name: 'phoneLabel', label: 'Phone Button Text', type: 'text' },
           { name: 'phoneHref', label: 'Phone Dial Number (+251...)', type: 'text' },
-          { name: 'inquiryLabel', label: 'Inquiry Button Text', type: 'text' }
+          { name: 'inquiryLabel', label: 'Inquiry Button Text', type: 'text' },
+          { name: 'inquiryPath', label: 'Inquiry Link / URL', type: 'text' }
         ],
         defaults: {
           badge: 'Direct Consultation & Graduate Recruitment',
@@ -491,7 +512,8 @@ export const PAGE_CMS_CONFIG = [
           description: 'Connect directly with Lemma Amensisa & ASTU SoCEA Civil Engineering Team. Available for graduate structural roles, B.Sc. capstone collaborations, and site supervision across Ethiopia.',
           phoneLabel: 'Call +251 934 830 919',
           phoneHref: '+251934830919',
-          inquiryLabel: 'Send Inquiry'
+          inquiryLabel: 'Send Inquiry',
+          inquiryPath: '/contact#contact-form'
         }
       }
     ]
@@ -520,7 +542,9 @@ export const PAGE_CMS_CONFIG = [
           { name: 'bullet2Title', label: 'Highlight 2 Prefix', type: 'text' },
           { name: 'bullet2Text', label: 'Highlight 2 Details', type: 'text' },
           { name: 'primaryCta', label: 'Primary Button Label', type: 'text' },
+          { name: 'primaryCtaPath', label: 'Primary Button Link / URL', type: 'text' },
           { name: 'secondaryCta', label: 'Secondary Button Label', type: 'text' },
+          { name: 'secondaryCtaPath', label: 'Secondary Button Link / URL', type: 'text' },
           { name: 'kpi1Value', label: 'KPI 1 Value', type: 'text' },
           { name: 'kpi1Label', label: 'KPI 1 Label', type: 'text' },
           { name: 'kpi2Value', label: 'KPI 2 Value', type: 'text' },
@@ -545,7 +569,9 @@ export const PAGE_CMS_CONFIG = [
           bullet2Title: 'Site QC:',
           bullet2Text: 'Slump, BBS & Compaction',
           primaryCta: 'Explore Capstone Projects',
+          primaryCtaPath: '/projects',
           secondaryCta: 'Contact Our Team',
+          secondaryCtaPath: '/contact#contact-form',
           kpi1Value: '5th',
           kpi1Label: 'Academic Year',
           kpi2Value: '25+',
@@ -751,14 +777,16 @@ export const PAGE_CMS_CONFIG = [
           { name: 'headline', label: 'Banner Headline', type: 'text' },
           { name: 'description', label: 'Banner Copy', type: 'textarea' },
           { name: 'dossierLabel', label: 'Dossier Button Text', type: 'text' },
-          { name: 'ctaLabel', label: 'Primary CTA Text', type: 'text' }
+          { name: 'ctaLabel', label: 'Primary CTA Text', type: 'text' },
+          { name: 'ctaPath', label: 'Primary CTA Link / URL', type: 'text' }
         ],
         defaults: {
           badge: 'Available for Graduate Engagements & Capstone Defense',
           headline: 'Have an Infrastructure Project or Graduate Role in Mind?',
           description: "Connect directly with Lemma Amensisa & ASTU SoCEA Civil Engineering Team. Let's discuss structural RC frames, ERA highway corridors, or expansive soil foundations.",
           dossierLabel: 'Candidate Dossier',
-          ctaLabel: 'Connect With Us'
+          ctaLabel: 'Connect With Us',
+          ctaPath: '/contact#contact-form'
         }
       }
     ]
@@ -797,7 +825,9 @@ export const PAGE_CMS_CONFIG = [
           { name: 'kpi4Value', label: 'KPI 4 Value', type: 'text' },
           { name: 'kpi4Label', label: 'KPI 4 Label', type: 'text' },
           { name: 'primaryCta', label: 'Primary Button Label', type: 'text' },
+          { name: 'primaryCtaPath', label: 'Primary Button Link', type: 'text' },
           { name: 'secondaryCta', label: 'Secondary Button Label', type: 'text' },
+          { name: 'secondaryCtaPath', label: 'Secondary Button Link', type: 'text' },
           { name: 'spotlightTitle', label: 'Right Card Header', type: 'text' },
           { name: 'inspectBtnLabel', label: 'Inspect Study Button', type: 'text' },
           { name: 'searchPlaceholder', label: 'Search Input Placeholder', type: 'text' }
@@ -823,7 +853,9 @@ export const PAGE_CMS_CONFIG = [
           kpi4Value: 'ASTU',
           kpi4Label: 'SoCEA Brotherhood',
           primaryCta: 'FILTER 25+ CAPSTONES',
+          primaryCtaPath: '#project-grid',
           secondaryCta: 'LAUNCH CAD INSPECTOR',
+          secondaryCtaPath: '#cad-inspector',
           spotlightTitle: 'Landmark Spotlight',
           inspectBtnLabel: 'Inspect Case Study',
           searchPlaceholder: 'Search capstone, RC frame, highway, soil...'
@@ -854,13 +886,15 @@ export const PAGE_CMS_CONFIG = [
           { name: 'badge', label: 'Status Badge', type: 'text' },
           { name: 'headline', label: 'Banner Headline', type: 'text' },
           { name: 'description', label: 'Banner Copy', type: 'textarea' },
-          { name: 'ctaLabel', label: 'Button Text', type: 'text' }
+          { name: 'ctaLabel', label: 'Button Text', type: 'text' },
+          { name: 'ctaPath', label: 'Button Link / URL', type: 'text' }
         ],
         defaults: {
           badge: 'Available for Graduate Recruitment & Capstone Collaborations',
           headline: 'Interested in Capstone Research or Engineering Recruitment?',
           description: 'Open for graduate engineering roles, infrastructure project partnerships, and technical discussions on Ethiopian Building Code Standards (EBCS) and ERA implementations with our ASTU 5th-year student cohort.',
-          ctaLabel: 'Connect With Us'
+          ctaLabel: 'Connect With Us',
+          ctaPath: '/contact#contact-form'
         }
       }
     ]
@@ -881,6 +915,7 @@ export const PAGE_CMS_CONFIG = [
         fields: [
           { name: 'headlineStart', label: 'Headline Line 1', type: 'text' },
           { name: 'headlineAccent', label: 'Headline Line 2 (Gold)', type: 'text' },
+          { name: 'heroBgImage', label: 'Hero Background Photo', type: 'image' },
           { name: 'cardTitle', label: 'Card Tag', type: 'text' },
           { name: 'cardBadge', label: 'Card Pill', type: 'text' },
           { name: 'summary', label: 'Hero Narrative', type: 'textarea' },
@@ -889,7 +924,9 @@ export const PAGE_CMS_CONFIG = [
           { name: 'bullet2Title', label: 'Bullet 2 Bold Prefix', type: 'text' },
           { name: 'bullet2Text', label: 'Bullet 2 Text', type: 'text' },
           { name: 'primaryCta', label: 'Primary Button Label', type: 'text' },
+          { name: 'primaryCtaPath', label: 'Primary Button Link / URL', type: 'text' },
           { name: 'secondaryCta', label: 'Secondary Button Label', type: 'text' },
+          { name: 'secondaryCtaPath', label: 'Secondary Button Link / URL', type: 'text' },
           { name: 'kpi1Value', label: 'KPI 1 Value', type: 'text' },
           { name: 'kpi1Label', label: 'KPI 1 Label', type: 'text' },
           { name: 'kpi2Value', label: 'KPI 2 Value', type: 'text' },
@@ -900,6 +937,7 @@ export const PAGE_CMS_CONFIG = [
           { name: 'matrixActionLabel', label: 'Pillar Box Action Hint', type: 'text' },
           { name: 'matrixCodesTag', label: 'Pillar Box Footer Standards', type: 'text' },
           { name: 'matrixLinkLabel', label: 'Pillar Box Footer Link', type: 'text' },
+          { name: 'matrixLinkPath', label: 'Pillar Box Footer Target', type: 'text' },
           {
             name: 'pillars',
             label: 'Right Column Practice Pillars',
@@ -916,6 +954,7 @@ export const PAGE_CMS_CONFIG = [
         defaults: {
           headlineStart: 'Comprehensive',
           headlineAccent: 'Civil & Structural Solutions.',
+          heroBgImage: 'asset:lemma-four',
           cardTitle: 'ASTU SoCEA Specialization Suite',
           cardBadge: 'Class of 2026',
           summary: 'ASTU 5th-year civil engineering team delivering structural, highway, and geotechnical solutions compliant with EBCS and ERA standards.',
@@ -924,7 +963,9 @@ export const PAGE_CMS_CONFIG = [
           bullet2Title: 'ERA 2024:',
           bullet2Text: 'Geometry & Mass-Haul',
           primaryCta: 'CONNECT WITH US',
+          primaryCtaPath: '/contact#contact-form',
           secondaryCta: 'EXPLORE 4 DISCIPLINES',
+          secondaryCtaPath: '#service-modules',
           kpi1Value: '4',
           kpi1Label: 'Core Disciplines',
           kpi2Value: '5th',
@@ -935,6 +976,7 @@ export const PAGE_CMS_CONFIG = [
           matrixActionLabel: 'Select Module',
           matrixCodesTag: 'EBCS EN 1992 · EBCS EN 1998 · ERA 2024',
           matrixLinkLabel: 'View Full Specifications',
+          matrixLinkPath: '#service-modules',
           pillars: [
             { title: 'Structural RC & ETABS FEA', short: 'EBCS EN 1992/1998 3D dynamic simulations & framing', metric: 'B+G+10 Capstone' },
             { title: 'Highway Civil 3D & ERA', short: 'Route geometry, super-elevation & pavement layers', metric: '45 km Trunk Route' },
@@ -972,13 +1014,15 @@ export const PAGE_CMS_CONFIG = [
           { name: 'badge', label: 'Availability Status', type: 'text' },
           { name: 'headline', label: 'Banner Headline', type: 'text' },
           { name: 'description', label: 'Banner Description', type: 'textarea' },
-          { name: 'ctaLabel', label: 'Button Label', type: 'text' }
+          { name: 'ctaLabel', label: 'Button Label', type: 'text' },
+          { name: 'ctaPath', label: 'Button Link / URL', type: 'text' }
         ],
         defaults: {
           badge: 'Available for Technical Consultations & Capstone Defense',
           headline: 'Require Civil & Structural Engineering Collaboration?',
           description: "Let's discuss reinforced concrete analysis, ERA highway alignments, expansive soil foundation design, or capstone collaborations with our ASTU 5th-year student team.",
-          ctaLabel: 'Connect With Our Team'
+          ctaLabel: 'Connect With Our Team',
+          ctaPath: '/contact#contact-form'
         }
       }
     ]
@@ -1015,7 +1059,9 @@ export const PAGE_CMS_CONFIG = [
           { name: 'kpi4Label', label: 'KPI 4 Label', type: 'text' },
           { name: 'spotlightTitle', label: 'Right Card Label', type: 'text' },
           { name: 'primaryCta', label: 'Primary CTA', type: 'text' },
+          { name: 'primaryCtaPath', label: 'Primary CTA Link / #Anchor', type: 'text' },
           { name: 'secondaryCta', label: 'Secondary CTA', type: 'text' },
+          { name: 'secondaryCtaPath', label: 'Secondary CTA Link / #Anchor', type: 'text' },
           { name: 'tab1Label', label: 'Tab 1 Label', type: 'text' },
           { name: 'tab2Label', label: 'Tab 2 Label', type: 'text' },
           { name: 'tab3Label', label: 'Tab 3 Label', type: 'text' }
@@ -1041,7 +1087,9 @@ export const PAGE_CMS_CONFIG = [
           kpi4Label: 'Defense Ready',
           spotlightTitle: 'Milestone Spotlight',
           primaryCta: 'INSPECT MILESTONES',
+          primaryCtaPath: '#experience-tabs',
           secondaryCta: 'SEISMIC SHAKE TABLE',
+          secondaryCtaPath: '#shake-table',
           tab1Label: 'Major Project Milestones',
           tab2Label: 'Career Timeline & Roles',
           tab3Label: 'Core Competencies'
@@ -1224,7 +1272,8 @@ export const PAGE_CMS_CONFIG = [
           { name: 'ctaHeadline', label: 'CTA Headline', type: 'text' },
           { name: 'ctaDescription', label: 'CTA Copy', type: 'textarea' },
           { name: 'dossierLabel', label: 'Dossier Button Text', type: 'text' },
-          { name: 'connectLabel', label: 'Connect Button Text', type: 'text' }
+          { name: 'connectLabel', label: 'Connect Button Text', type: 'text' },
+          { name: 'connectPath', label: 'Connect Button Link / URL', type: 'text' }
         ],
         defaults: {
           badge: 'Live Physics & Non-Linear Dynamics',
@@ -1235,7 +1284,8 @@ export const PAGE_CMS_CONFIG = [
           ctaHeadline: 'Need Civil Engineering Talent or Capstone Collaborations?',
           ctaDescription: 'Available for graduate civil engineering positions, structural modeling projects, ERA highway alignment tasks, and technical consultations with our ASTU 5th-year student cohort.',
           dossierLabel: 'Download Student Dossier (.txt)',
-          connectLabel: 'Connect With Us'
+          connectLabel: 'Connect With Us',
+          connectPath: '/contact#contact-form'
         }
       }
     ]
@@ -1256,6 +1306,7 @@ export const PAGE_CMS_CONFIG = [
           { name: 'headlineStart', label: 'Headline Start', type: 'text' },
           { name: 'headlineAccent1', label: 'Accent Word', type: 'text' },
           { name: 'headlineEnd', label: 'Headline End', type: 'text' },
+          { name: 'heroBgImage', label: 'Hero Background Photo', type: 'image' },
           { name: 'subtitle', label: 'Intro Description', type: 'textarea' },
           { name: 'kpi1Value', label: 'KPI 1 Value', type: 'text' },
           { name: 'kpi1Label', label: 'KPI 1 Label', type: 'text' },
@@ -1269,6 +1320,7 @@ export const PAGE_CMS_CONFIG = [
           headlineStart: 'Contact Lemma.',
           headlineAccent1: 'ASTU',
           headlineEnd: 'Civil Engineering',
+          heroBgImage: 'asset:lemma-four',
           subtitle: 'Connect directly with Lemma Amensisa & ASTU SoCEA Civil Engineering Team. Available for graduate roles, B.Sc. capstone collaborations, and structural site consultations across Ethiopia.',
           kpi1Value: '5th Year',
           kpi1Label: 'ASTU SoCEA',
@@ -1407,7 +1459,9 @@ export const PAGE_CMS_CONFIG = [
           { name: 'kpi3Value', label: 'KPI 3 Value', type: 'text' },
           { name: 'kpi3Label', label: 'KPI 3 Label', type: 'text' },
           { name: 'primaryCta', label: 'Primary CTA Text', type: 'text' },
+          { name: 'primaryCtaPath', label: 'Primary CTA Link / URL', type: 'text' },
           { name: 'secondaryCta', label: 'Secondary CTA Text', type: 'text' },
+          { name: 'secondaryCtaPath', label: 'Secondary CTA Link / URL', type: 'text' },
           { name: 'spotlightHeader', label: 'Right Card Header', type: 'text' },
           { name: 'spotlightBtnLabel', label: 'Right Card Button', type: 'text' },
           { name: 'searchPlaceholder', label: 'Search Box Placeholder', type: 'text' }
@@ -1434,7 +1488,9 @@ export const PAGE_CMS_CONFIG = [
           kpi3Value: 'Free',
           kpi3Label: 'Open Access',
           primaryCta: 'Explore News & Blogs',
+          primaryCtaPath: '#articles-feed',
           secondaryCta: 'Engineering Tools',
+          secondaryCtaPath: '/resources',
           spotlightHeader: 'Featured Whitepaper',
           spotlightBtnLabel: 'Read Complete Paper',
           searchPlaceholder: 'Search research papers, EBCS codes, ERA manuals...'
@@ -1449,6 +1505,12 @@ export const PAGE_CMS_CONFIG = [
           { name: 'headline', label: 'Banner Headline', type: 'text' },
           { name: 'description', label: 'Banner Copy', type: 'textarea' },
           { name: 'ctaLabel', label: 'Button Text', type: 'text' },
+          { name: 'ctaPath', label: 'Button Link / URL', type: 'text' },
+          { name: 'authorName', label: 'Article Author Name', type: 'text' },
+          { name: 'authorInitials', label: 'Author Monogram (LA)', type: 'text' },
+          { name: 'authorRoleBadge', label: 'Author Role Badge', type: 'text' },
+          { name: 'authorSub', label: 'Author Subline', type: 'text' },
+          { name: 'citationAuthorPrefix', label: 'Academic Citation Prefix', type: 'text' },
           { name: 'detailQuestionTitle', label: 'Article Detail Question Prefix', type: 'text' },
           { name: 'detailQuestionAccent', label: 'Article Detail Question Accent', type: 'text' },
           { name: 'detailQuestionSub', label: 'Article Detail Question Copy', type: 'textarea' }
@@ -1458,6 +1520,12 @@ export const PAGE_CMS_CONFIG = [
           headline: 'Applying Advanced Engineering Research to Real Infrastructure',
           description: 'Need finite element analysis, EBCS seismic checks, ERA road alignments, or soil stabilization advice from our ASTU 5th-year student cohort?',
           ctaLabel: 'Connect With Our Team',
+          ctaPath: '/contact#contact-form',
+          authorName: 'Lemma Amensisa & Brothers',
+          authorInitials: 'LA',
+          authorRoleBadge: '· ASTU SoCEA 5th Year',
+          authorSub: '5th Year Civil Engineering Candidates · Class of 2026 · ASTU',
+          citationAuthorPrefix: 'Amensisa, L. & Brothers (2026)',
           detailQuestionTitle: 'Have questions about this',
           detailQuestionAccent: 'engineering methodology?',
           detailQuestionSub: 'Directly discuss EBCS compliance, structural modeling, or capstone collaboration with our ASTU student team.'
@@ -1488,7 +1556,9 @@ export const PAGE_CMS_CONFIG = [
           { name: 'bullet2Title', label: 'Highlight 2 Bold', type: 'text' },
           { name: 'bullet2Text', label: 'Highlight 2 Text', type: 'text' },
           { name: 'primaryCta', label: 'Primary CTA Text', type: 'text' },
+          { name: 'primaryCtaPath', label: 'Primary CTA Link / #Anchor', type: 'text' },
           { name: 'secondaryCta', label: 'Secondary CTA Text', type: 'text' },
+          { name: 'secondaryCtaPath', label: 'Secondary CTA Link / #Anchor', type: 'text' },
           { name: 'kpi1Value', label: 'KPI 1 Value', type: 'text' },
           { name: 'kpi1Label', label: 'KPI 1 Label', type: 'text' },
           { name: 'kpi2Value', label: 'KPI 2 Value', type: 'text' },
@@ -1522,7 +1592,9 @@ export const PAGE_CMS_CONFIG = [
           bullet2Title: 'Live Solvers:',
           bullet2Text: 'Shear, Moment & BBS',
           primaryCta: 'Download Resources',
+          primaryCtaPath: '#resources-feed',
           secondaryCta: 'Launch Beam Solver',
+          secondaryCtaPath: '#beam-solver',
           kpi1Value: '5th',
           kpi1Label: 'Academic Year',
           kpi2Value: '6',
@@ -1558,7 +1630,8 @@ export const PAGE_CMS_CONFIG = [
           { name: 'ctaEyebrow', label: 'Banner Eyebrow', type: 'text' },
           { name: 'ctaHeadline', label: 'Banner Headline', type: 'text' },
           { name: 'ctaDescription', label: 'Banner Copy', type: 'textarea' },
-          { name: 'ctaButton', label: 'Banner Button Text', type: 'text' }
+          { name: 'ctaButton', label: 'Banner Button Text', type: 'text' },
+          { name: 'ctaPath', label: 'Banner Button Link / URL', type: 'text' }
         ],
         defaults: {
           badge: 'Computational Engineering Studio · 6 Live Modules',
@@ -1574,7 +1647,8 @@ export const PAGE_CMS_CONFIG = [
           ctaEyebrow: 'Academic Collaboration & Capstones',
           ctaHeadline: 'Need Capstone Calculations, Soil Test Reviews, or Civil 3D Corridors?',
           ctaDescription: 'Our ASTU 5th-year graduating civil engineering team provides finite element analysis models, EBCS compliant calculation sheets, and AutoCAD Civil 3D highway drawings.',
-          ctaButton: 'Connect With Brothers'
+          ctaButton: 'Connect With Brothers',
+          ctaPath: '/contact#contact-form'
         }
       }
     ]
@@ -1603,7 +1677,9 @@ export const PAGE_CMS_CONFIG = [
           { name: 'bullet2Title', label: 'Highlight 2 Prefix', type: 'text' },
           { name: 'bullet2Text', label: 'Highlight 2 Text', type: 'text' },
           { name: 'primaryCta', label: 'Primary CTA Text', type: 'text' },
+          { name: 'primaryCtaPath', label: 'Primary CTA Link / #Anchor', type: 'text' },
           { name: 'secondaryCta', label: 'Secondary CTA Text', type: 'text' },
+          { name: 'secondaryCtaPath', label: 'Secondary CTA Link / URL', type: 'text' },
           { name: 'kpi1Value', label: 'KPI 1 Value', type: 'text' },
           { name: 'kpi1Label', label: 'KPI 1 Label', type: 'text' },
           { name: 'kpi2Value', label: 'KPI 2 Value', type: 'text' },
@@ -1624,7 +1700,9 @@ export const PAGE_CMS_CONFIG = [
           bullet2Title: 'OCC Site:',
           bullet2Text: 'Field Verified Honors',
           primaryCta: 'Read Endorsements',
+          primaryCtaPath: '#testimonials-grid',
           secondaryCta: 'Connect With Us',
+          secondaryCtaPath: '/contact#contact-form',
           kpi1Value: '5th',
           kpi1Label: 'Academic Year',
           kpi2Value: '5.0★',
@@ -1643,13 +1721,15 @@ export const PAGE_CMS_CONFIG = [
           { name: 'eyebrow', label: 'Eyebrow', type: 'text' },
           { name: 'headline', label: 'Headline', type: 'text' },
           { name: 'description', label: 'Description', type: 'textarea' },
-          { name: 'ctaLabel', label: 'Button Label', type: 'text' }
+          { name: 'ctaLabel', label: 'Button Label', type: 'text' },
+          { name: 'ctaPath', label: 'Button Link / URL', type: 'text' }
         ],
         defaults: {
           eyebrow: 'Academic Collaboration & Careers',
           headline: 'Collaborate with Our ASTU Civil Engineering Cohort',
           description: 'Whether you represent an engineering consultancy seeking top graduating talent or a project team needing capstone modeling, Lemma and the brothers are ready to contribute.',
-          ctaLabel: 'Connect With Brothers'
+          ctaLabel: 'Connect With Brothers',
+          ctaPath: '/contact#contact-form'
         }
       }
     ]
@@ -1678,7 +1758,9 @@ export const PAGE_CMS_CONFIG = [
           { name: 'bullet2Title', label: 'Highlight 2 Prefix', type: 'text' },
           { name: 'bullet2Text', label: 'Highlight 2 Text', type: 'text' },
           { name: 'primaryCta', label: 'Primary CTA Text', type: 'text' },
+          { name: 'primaryCtaPath', label: 'Primary CTA Link / #Anchor', type: 'text' },
           { name: 'secondaryCta', label: 'Secondary CTA Text', type: 'text' },
+          { name: 'secondaryCtaPath', label: 'Secondary CTA Link / #Anchor', type: 'text' },
           { name: 'kpi1Value', label: 'KPI 1 Value', type: 'text' },
           { name: 'kpi1Label', label: 'KPI 1 Label', type: 'text' },
           { name: 'kpi2Value', label: 'KPI 2 Value', type: 'text' },
@@ -1700,7 +1782,9 @@ export const PAGE_CMS_CONFIG = [
           bullet2Title: 'EBCS & ERA:',
           bullet2Text: 'Full Code Verification',
           primaryCta: 'Explore Questions',
+          primaryCtaPath: '#faq-accordion',
           secondaryCta: 'Engineering Glossary',
+          secondaryCtaPath: '#glossary',
           kpi1Value: '5th',
           kpi1Label: 'Academic Year',
           kpi2Value: '5',
@@ -1720,13 +1804,15 @@ export const PAGE_CMS_CONFIG = [
           { name: 'eyebrow', label: 'Eyebrow Label', type: 'text' },
           { name: 'headline', label: 'Banner Headline', type: 'text' },
           { name: 'description', label: 'Banner Description', type: 'textarea' },
-          { name: 'ctaLabel', label: 'Button Label', type: 'text' }
+          { name: 'ctaLabel', label: 'Button Label', type: 'text' },
+          { name: 'ctaPath', label: 'Button Link / URL', type: 'text' }
         ],
         defaults: {
           eyebrow: 'Academic Collaboration & Careers',
           headline: 'Have a Question for Our ASTU Civil Engineering Cohort?',
           description: 'Whether inquiring about our capstone structural calculation models, highway route designs, or career recruitment opportunities, reach out directly to Lemma and the brothers.',
-          ctaLabel: 'Connect With Brothers'
+          ctaLabel: 'Connect With Brothers',
+          ctaPath: '/contact#contact-form'
         }
       }
     ]
