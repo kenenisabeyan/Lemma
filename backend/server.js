@@ -81,6 +81,17 @@ app.use('*', (req, res) => {
 // Global Error Handling Middleware
 app.use(errorHandler);
 
-app.listen(PORT, () => {
+const server = app.listen(PORT, () => {
   console.log(`[Structural Engineering Server] Running in ${process.env.NODE_ENV || 'development'} mode on port ${PORT}`);
+});
+
+server.on('error', (err) => {
+  if (err && err.code === 'EADDRINUSE') {
+    console.error(
+      `[Structural Engineering Server] Port ${PORT} is already in use by another process.\n` +
+      `Stop the process holding port ${PORT} (e.g. another open backend terminal) or set a free PORT in backend/.env and matching proxy in frontend/vite.config.js.`
+    );
+    process.exit(1);
+  }
+  throw err;
 });
